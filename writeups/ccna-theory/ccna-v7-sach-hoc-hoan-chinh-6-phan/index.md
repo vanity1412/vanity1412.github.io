@@ -7,116 +7,101 @@ toc: true
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# CCNA v7 - Sách học hoàn chỉnh
+Loạt bài này xếp lại thành một cuốn sách sáu phần. Mỗi phần trả lời một câu hỏi. Trả lời được thì sang phần sau, chưa được thì mở bài tương ứng đọc lại.
 
-## Mục tiêu học tập
+## Phần 1. Nền tảng
 
-- Nắm vai trò của CCNA v7 - Sách học hoàn chỉnh trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+**Mạng gồm những gì và dữ liệu được đóng gói thế nào?**
 
-## 1. CCNA v7 Sach hoc hoan chinh 6 phan
+- [Buổi 1: Thành phần mạng](/writeups/ccna-theory/buoi-1-thanh-phan-mang-packettracer-formatted/)
+- [Buổi 2: Cisco IOS](/writeups/ccna-theory/buoi-2-cisco-ios/)
+- [Buổi 3: Giao thức và mô hình mạng](/writeups/ccna-theory/buoi-3-giao-thuc-va-mo-hinh-mang/)
+- [Buổi 4: Wireshark và OSI](/writeups/ccna-theory/buoi-4-wireshark-osi/)
+- [Buổi 5: Physical layer](/writeups/ccna-theory/buoi-5-physical-layer/)
+- [Buổi 6: Hệ cơ số và ICMP](/writeups/ccna-theory/buoi-6-he-co-so-packet-tracer-va-wireshark-icmp/)
 
-CCNA v7 Tài Liệu Học Tập Hoàn Chỉnh
+Qua được khi bạn giải thích được một lần ping đi qua các tầng ra sao.
 
-Từ nền tảng đến thực chiến
+## Phần 2. Data link và network
 
-Dành cho sinh viên CNTT học CCNA từ đầu và luyện thực hành trên Cisco Packet Tracer.
+**Frame tìm được máy trong LAN, packet tìm được mạng ở xa bằng cách nào?**
 
-Lời Mở Đầu
+- [Buổi 7: Ethernet và switching](/writeups/ccna-theory/buoi-7-data-link-ethernet-switching-tai-lieu-hoc-tap/)
+- [Buổi 8: MAC, ARP, SSH](/writeups/ccna-theory/buoi-8-switch-mac-arp-ssh/)
+- [Buổi 9: Network layer](/writeups/ccna-theory/buoi-9-network-layer-routing/)
+- [Buổi 10: ARP và NDP](/writeups/ccna-theory/buoi-10-phan-giai-dia-chi-arp-ndp/)
 
-Cuốn sách này được biên soạn lại từ bộ ghi chú CCNA v7 thành một mạch học thống nhất. Mục tiêu không chỉ là ghi nhớ khái niệm, mà là hiểu vì sao mỗi công nghệ tồn tại, khi nào dùng nó, và cách kiểm tra bằng lệnh hoặc...
+Qua được khi bạn nói được MAC nào và IP nào đổi qua mỗi router.
 
-## 2. Mục Lục
+## Phần 3. Địa chỉ và các tầng trên
 
-Lời Mở Đầu 2
+**Chia địa chỉ thế nào, và ứng dụng dùng mạng ra sao?**
 
-## 3. PHẦN 1. NỀN TẢNG MẠNG MÁY TÍNH 33
+- [Buổi 11: Subnetting](/writeups/ccna-theory/buoi-11-ipv4-subnetting/)
+- [Buổi 12: VLSM](/writeups/ccna-theory/buoi-12-vlsm-chia-mang-theo-nhu-cau/)
+- [Buổi 13: IPv6](/writeups/ccna-theory/buoi-13-ipv6/)
+- [Buổi 14: ICMP, ping, traceroute](/writeups/ccna-theory/buoi-14-icmp-ping-traceroute/)
+- [Buổi 15: Transport và application](/writeups/ccna-theory/buoi-15-transport-application-layer/)
+- [Buổi 16: DNS và mạng nhỏ](/writeups/ccna-theory/buoi-16-dns-network-security-small-network/)
 
-Chương 1. Thành phần mạng và Packet Tracer 33
+Qua được khi bạn chia một /24 cho bốn LAN khác kích thước mà không cần công cụ.
 
-## 4. Checklist tự đánh giá sau khi thực hành 59
+## Phần 4. Switching
 
-Chương 3. Giao thức và mô hình OSI/TCP-IP 60
+**Tách mạng, nối dự phòng mà không tạo vòng lặp thế nào?**
 
-## 5. Tổng kết cuối bài 78
+- [Buổi 17: Cấu hình cơ bản](/writeups/ccna-theory/buoi-17-switching-basic-device-config/)
+- [Buổi 18: VLAN và trunk](/writeups/ccna-theory/buoi-18-switching-vlan-trunk/)
+- [Buổi 19: Native VLAN và DTP](/writeups/ccna-theory/buoi-19-vlan-trunk-native-dtp/)
+- [Buổi 20: Inter-VLAN routing](/writeups/ccna-theory/buoi-20-intervlan-routing/)
+- [Buổi 21: STP](/writeups/ccna-theory/buoi-21-stp-spanning-tree-protocol/)
+- [Buổi 22: EtherChannel](/writeups/ccna-theory/buoi-22-stp-tuning-etherchannel/)
 
-Chương 4. Quan sát gói tin bằng Wireshark 78
+Qua được khi bạn đoán đúng cổng STP sẽ chặn trước khi gõ lệnh.
 
-## 6. KẾT LUẬN CUỐI BÀI 107
+## Phần 5. Dịch vụ và bảo mật LAN
 
-Chương 6. Hệ cơ số, Packet Tracer và ICMP 107
+**Cấp địa chỉ, giữ gateway sống và chặn thiết bị lạ thế nào?**
 
-## 7. PHẦN 2. DATA LINK & NETWORK LAYER 127
+- [Buổi 23: DHCPv4](/writeups/ccna-theory/buoi-23-dhcpv4-router-pool-relay/)
+- [Buổi 24: HSRP](/writeups/ccna-theory/buoi-24-fhrp-hsrp-default-gateway-redundancy/)
+- [Buổi 25: Ôn DHCP, HSRP, static route](/writeups/ccna-theory/buoi-25-dhcp-relay-hsrp-static-routing-review/)
+- [Buổi 26: AAA và 802.1X](/writeups/ccna-theory/buoi-26-lan-security-aaa-radius-8021x/)
+- [Buổi 27: Tấn công L2 và port security](/writeups/ccna-theory/buoi-27-layer2-attacks-port-security/)
+- [Buổi 28: Phòng chống L2 và wireless](/writeups/ccna-theory/buoi-28-l2-mitigation-wireless-lan/)
+- [Buổi 29: WRT300N](/writeups/ccna-theory/buoi-29-wireless-lan-wrt300n-packettracer/)
 
-Chương 7. Data Link, Ethernet và Switching 127
+Qua được khi bạn kể được mỗi đòn tấn công tầng 2 và thứ chặn nó.
 
-## 8. Checklist thực hành
+## Phần 6. Routing, dịch vụ biên và WAN
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
+**Nối nhiều mạng và đi ra Internet thế nào?**
 
-## 9. Bảng tham chiếu nhanh
+- [Buổi 31: Static route](/writeups/ccna-theory/buoi-31-routing-static-route-ipv4-ipv6/)
+- [Buổi 32: Floating route](/writeups/ccna-theory/buoi-32-static-route-floating-route/)
+- [Buổi 33: OSPF](/writeups/ccna-theory/buoi-33-single-area-ospf-dynamic-routing/)
+- [Buổi 34: OSPF nâng cao](/writeups/ccna-theory/buoi-34-ospf-advanced-pointtopoint-passive-drbdr/)
+- [Buổi 35: ACL](/writeups/ccna-theory/buoi-35-acl-access-control-list/)
+- [Buổi 36: NAT](/writeups/ccna-theory/buoi-36-nat-ipv4-static-dynamic-pat/)
+- [Buổi 37: WAN](/writeups/ccna-theory/buoi-37-nat-pat-wan-concepts/)
+- [Buổi 38: Project cuối](/writeups/ccna-theory/buoi-38-tong-ket-ccna-final-project/)
 
-| Thành phần | Nghĩa dễ hiểu | Ví dụ | Cần nhớ |
-| --- | --- | --- | --- |
-| End Device / Host | Nơi dữ liệu bắt đầu hoặc kết thúc. | PC, laptop, server, smartphone, printer. | Thường có địa chỉ IP. |
-| Intermediary Device | Thiết bị điều phối/chuyển tiếp dữ liệu. | Switch, router, hub, firewall. | Giúp dữ liệu đi đúng hướng. |
-| Network Media | Con đường để tín hiệu đi qua. | Cáp đồng, cáp quang, Wi-Fi, 4G/5G. | Chọn sai media có thể làm link không hoạt động. |
-| Protocol | Luật/ngôn ngữ chung để thiết bị hiểu nhau. | TCP/IP, HTTP, DNS, ICMP. | Không có protocol thì thiết bị không giao tiếp được. |
+Qua được khi bạn làm xong [project tích hợp](/writeups/ccna-theory/buoi-38-tong-ket-ccna-final-project/).
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | CCNA v7 - Sách học hoàn chỉnh |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+## Phần bổ sung: vận hành, bảo mật và kiến trúc
 
-## 10. Câu hỏi ôn tập
+**Giữ mạng chạy ổn và an toàn thế nào?** Học sau sáu phần trên, theo thứ tự nào cũng được.
 
-### Lý thuyết
+- [Buổi 39: Giám sát mạng](/writeups/ccna-theory/buoi-39-giam-sat-mang-syslog-snmp-ntp-cdp-lldp/)
+- [Buổi 40: OSPFv3 và VRRP](/writeups/ccna-theory/buoi-40-ospfv3-vrrp/)
+- [Buổi 41: VPN IPsec và bảo mật nâng cao](/writeups/ccna-theory/buoi-41-vpn-ipsec-bao-mat-nang-cao/)
+- [Buổi 42: Wi-Fi doanh nghiệp](/writeups/ccna-theory/buoi-42-wifi-doanh-nghiep-wlc-ap/)
+- [Buổi 43: Kiến trúc, ảo hóa, cloud, VRF](/writeups/ccna-theory/buoi-43-kien-truc-mang-ao-hoa-cloud-vrf/)
+- [Buổi 44: QoS và quản lý file IOS](/writeups/ccna-theory/buoi-44-qos-quan-ly-file-ios/)
 
-1. CCNA v7 - Sách học hoàn chỉnh giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+## Cách học một bài
 
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| CCNA v7 - Sách học hoàn chỉnh | Chủ đề chính | Khái niệm trọng tâm cần nắm trong bài. |
-| Topology | Sơ đồ mạng | Cách các thiết bị được kết nối trong lab. |
-| Verification | Kiểm tra | Bước xác nhận cấu hình hoạt động đúng. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
-
-## 12. Ghi nhớ nhanh
-
-🔑 CCNA v7 - Sách học hoàn chỉnh nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
-
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
-
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
-
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
-
-## Tham khảo
-
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+1. Đọc phần lý thuyết.
+2. Tự gõ lại lệnh trong Packet Tracer.
+3. Làm "Tự kiểm tra" trước khi mở đáp án.
+4. Cố tình làm sai một chỗ rồi sửa.

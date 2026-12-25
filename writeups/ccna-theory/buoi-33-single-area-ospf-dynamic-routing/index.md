@@ -1,151 +1,170 @@
 ---
 layout: page-toc
-title: "Buổi 33: Single-Area OSPF"
+title: "Buổi 33: OSPF single area"
 permalink: /writeups/ccna-theory/buoi-33-single-area-ospf-dynamic-routing/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Single-Area OSPF
+Ba router thì gõ static route được. Ba mươi router, mỗi router vài mạng, thêm một mạng mới là phải sửa ở khắp nơi. **Định tuyến động** để router tự nói cho nhau biết. OSPF là giao thức bạn sẽ gặp nhiều nhất.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Single-Area OSPF trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Giải thích OSPF hoạt động thế nào và giữ những bảng gì.
+- Kể được 5 loại gói OSPF và các trạng thái neighbor.
+- Cấu hình single-area OSPF bằng wildcard mask.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 33 trên YouTube](https://www.youtube.com/watch?v=d3aLG0KRC2w).
 
-Định tuyến động OSPF, Router ID, Wildcard Mask, OSPF Packets, DR/BDR và lab cấu hình Area 0
+## Từ router ảo đến định tuyến động
 
-| --- | --- |
-| Buổi số | Buổi 33 |
-| Nguồn video | https://www.youtube.com/watch?v=d3aLG0KRC2w |
-| Chủ đề trọng tâm | Dynamic Routing, Single-Area OSPF, OSPF packets, DR/BDR, Wildcard Mask, Lab OSPF Area 0 |
+Đầu buổi nhắc lại [HSRP](/writeups/ccna-theory/buoi-24-fhrp-hsrp-default-gateway-redundancy/): PC chỉ nhớ một IP ảo, router nào đang active thì giữ IP đó; có standby, priority, preempt. HSRP giải quyết chuyện **PC chọn gateway**. Còn **router chọn đường** đến mạng xa là việc của giao thức định tuyến.
 
-## 2. Nguồn và ghi chú
-
-Nhắc lại ý nghĩa của router ảo/Virtual IP trong HSRP để thấy khác biệt với định tuyến động.
-
-Hiểu OSPF là giao thức định tuyến động dạng link-state, hội tụ nhanh và phù hợp mạng vừa/lớn.
-
-Phân biệt Neighbor Table, Topology Table/LSDB và Routing Table.
-
-Nhớ 5 loại OSPF packet: Hello, DBD, LSR, LSU, LSAck.
-
-Hiểu vai trò DR/BDR trong mạng multiaccess để giảm số lượng adjacency và LSA.
-
-Thực hành lệnh router ospf, network wildcard area 0 và show ip route.
-
-## 3. Vì sao cần router ảo?
-
-Trong phần đầu buổi học, giảng viên nhắc lại khái niệm router ảo trong HSRP. Vấn đề là máy tính thường chỉ có một default gateway. Nếu gateway chính hỏng, người quản trị phải đổi gateway thủ công cho nhiều máy, gây gi...
-
-thay vì PC nhớ địa chỉ của R1 hoặc R2, PC chỉ nhớ một địa chỉ IP ảo. Router nào đang active thì router đó “giữ” IP ảo và xử lý dữ liệu.
-
-| Thành phần | Ý nghĩa |
-| --- | --- |
-| Virtual IP | Địa chỉ gateway ảo được cấu hình làm default gateway cho PC. |
-| Active Router | Router đang giữ Virtual IP và chuyển tiếp traffic. |
-| Standby Router | Router dự phòng, theo dõi Active Router và lên thay khi cần. |
-| Preempt/Priority | Cơ chế ưu tiên router có priority cao trở lại làm Active khi nó phục hồi. |
-
-## 4. Vì sao cần Dynamic Routing?
-
-Static route phù hợp mạng nhỏ, nhưng khi số router và số mạng tăng lên, người quản trị phải gõ rất nhiều lệnh ip route. Dynamic routing giúp router tự trao đổi thông tin định tuyến và tự cập nhật khi topology thay đổi.
-
-## 5. OSPF là gì?
-
-Link-state: router không chỉ biết “đi qua ai”, mà còn xây dựng được bản đồ topology trong cùng area.
-
-Hội tụ nhanh: khi đường link thay đổi, OSPF lan truyền LSA và tính lại route.
-
-Có khả năng mở rộng: có thể chia thành nhiều area, nhưng buổi này tập trung vào Single-Area OSPF area 0.
-
-Dễ cấu hình hơn static route khi mạng có nhiều router: mỗi router chỉ khai báo các mạng trực tiếp của mình.
-
-## 6. Ba bảng quan trọng trong OSPF
-
-| Bảng | Tên khác | Chức năng |
+| | Static | Động |
 | --- | --- | --- |
-| Neighbor Table | Adjacency Database | Lưu danh sách router hàng xóm và trạng thái quan hệ láng giềng. |
-| Routing Table | IP Routing Table | Chỉ chứa các tuyến tốt nhất sau khi OSPF chạy thuật toán SPF. |
+| Cấu hình | Từng route | Khai báo mạng của mình |
+| Đổi topology | Sửa tay | Tự tính lại |
+| Tài nguyên | Gần như không | Tốn CPU, RAM, băng thông |
+| Hợp với | Mạng nhỏ, stub | Mạng vừa và lớn |
 
-Topology Table có thể có nhiều đường đến một đích, nhưng Routing Table chỉ đưa vào đường tốt nhất để forward packet.
+## OSPF là gì?
 
-## 7. 5 loại OSPF packet
+**Open Shortest Path First**, giao thức **link-state** chuẩn mở. OSPFv2 cho IPv4, OSPFv3 cho IPv6.
 
-| Packet | Tên đầy đủ | Vai trò dễ hiểu |
-| --- | --- | --- |
-| Hello | Hello Packet | Chào hỏi, phát hiện neighbor, duy trì kết nối. |
-| DBD | Database Description | Tóm tắt cơ sở dữ liệu link-state để hai router so sánh. |
-| LSR | Link State Request | Yêu cầu thêm thông tin còn thiếu. |
-| LSU | Link State Update | Gửi thông tin cập nhật hoặc trả lời yêu cầu LSR. |
-| LSAck | Link State Acknowledgment | Xác nhận đã nhận thông tin OSPF. |
+- Mỗi router không chỉ biết "đi qua ai" mà dựng được **bản đồ** topology của area.
+- Link thay đổi thì loan **LSA** và tính lại bằng thuật toán **SPF** (Dijkstra), hội tụ nhanh.
+- Có thể chia nhiều area để mở rộng; buổi này chỉ dùng **area 0** (backbone).
+- AD là 110.
 
-## 8. Checklist thực hành
+## Ba bảng
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
+| Bảng | Tên khác | Chứa | Xem bằng |
+| --- | --- | --- | --- |
+| Neighbor table | Adjacency database | Router hàng xóm và trạng thái | `show ip ospf neighbor` |
+| Topology table | LSDB | Bản đồ cả area, mọi đường | `show ip ospf database` |
+| Routing table | Forwarding | Chỉ đường tốt nhất sau SPF | `show ip route ospf` |
 
-## 9. Bảng tham chiếu nhanh
+## Năm loại gói
 
+| Gói | Vai trò |
 | --- | --- |
-| Buổi số | Buổi 33 |
-| Nguồn video | https://www.youtube.com/watch?v=d3aLG0KRC2w |
-| Chủ đề trọng tâm | Dynamic Routing, Single-Area OSPF, OSPF packets, DR/BDR, Wildcard Mask, Lab OSPF Area 0 |
+| Hello | Phát hiện và giữ quan hệ hàng xóm |
+| DBD (Database Description) | Tóm tắt LSDB để so sánh |
+| LSR (Link State Request) | Xin phần còn thiếu |
+| LSU (Link State Update) | Gửi thông tin (chứa LSA) |
+| LSAck | Xác nhận đã nhận |
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | Single-Area OSPF |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+OSPF chạy trực tiếp trên IP (protocol 89), gửi tới multicast `224.0.0.5` (mọi router OSPF) và `224.0.0.6` (DR/BDR).
 
-## 10. Câu hỏi ôn tập
+## Trở thành hàng xóm
 
-### Lý thuyết
+Down → Init → **2-Way** → ExStart → Exchange → Loading → **Full**.
 
-1. Single-Area OSPF giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+Full là đã đồng bộ LSDB. Hai router muốn làm hàng xóm phải **khớp**: cùng area, cùng subnet và mask, cùng hello/dead (mặc định 10/40 giây trên Ethernet), cùng MTU, cùng khóa xác thực, và **Router ID khác nhau**.
 
-### Bài tập
+## Router ID
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+Số 32 bit viết giống IPv4, chọn theo thứ tự:
 
-## 11. Thuật ngữ quan trọng
+1. Lệnh `router-id`.
+2. IP cao nhất trên loopback.
+3. IP cao nhất trên cổng đang hoạt động.
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
+Đổi router-id xong phải `clear ip ospf process` mới áp dụng.
+
+## DR và BDR
+
+Trên mạng multiaccess như Ethernet, n router mà ai cũng kết thân với ai thì có n(n−1)/2 cặp. OSPF bầu **Designated Router** và **Backup** làm đầu mối để giảm adjacency và LSA. Chi tiết ở [Buổi 34](/writeups/ccna-theory/buoi-34-ospf-advanced-pointtopoint-passive-drbdr/).
+
+## Wildcard mask
+
+Đảo của subnet mask: **0 là phải khớp, 1 là bỏ qua**. Tính nhanh: 255.255.255.255 trừ subnet mask.
+
+| Prefix | Subnet mask | Wildcard |
 | --- | --- | --- |
-| OSPF | Giao thức định tuyến động | Link-state routing protocol dùng area và cost. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| /24 | 255.255.255.0 | 0.0.0.255 |
+| /26 | 255.255.255.192 | 0.0.0.63 |
+| /30 | 255.255.255.252 | 0.0.0.3 |
 
-## 12. Ghi nhớ nhanh
+## Lab: area 0
 
-🔑 Single-Area OSPF nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+```text
+10.0.1.0/24 ── R1 ──10.0.12.0/30── R2 ──10.0.23.0/30── R3 ── 10.0.3.0/24
+```
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+Đặt IP trước, và chắc chắn các router ping được hàng xóm trực tiếp:
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+| Router | Cổng | Địa chỉ |
+| --- | --- | --- |
+| R1 | G0/0 (LAN) | 10.0.1.1/24 |
+| R1 | G0/1 → R2 | 10.0.12.1/30 |
+| R2 | G0/0 → R1 | 10.0.12.2/30 |
+| R2 | G0/1 → R3 | 10.0.23.1/30 |
+| R3 | G0/0 → R2 | 10.0.23.2/30 |
+| R3 | G0/1 (LAN) | 10.0.3.1/24 |
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+```text
+! R1
+router ospf 1
+ router-id 1.1.1.1
+ network 10.0.1.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+! R2
+router ospf 1
+ router-id 2.2.2.2
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+! R3
+router ospf 1
+ router-id 3.3.3.3
+ network 10.0.23.0 0.0.0.3 area 0
+ network 10.0.3.0 0.0.0.255 area 0
+```
 
-## Tham khảo
+Mỗi router chỉ khai báo mạng **nối trực tiếp** của mình. Số `1` sau `router ospf` là process ID, chỉ có nghĩa nội bộ, các router không cần giống nhau. `network` nghĩa là "cổng nào có IP khớp thì bật OSPF trên đó". Cách khác: `ip ospf 1 area 0` ngay trên cổng.
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+Kiểm tra:
+
+```text
+show ip ospf neighbor
+show ip route
+show ip protocols
+show ip ospf interface brief
+```
+
+Trên R1, route học được hiện `O 10.0.3.0/24 [110/3] via 10.0.12.2`. Đọc con số `3` thế nào? Mỗi cổng Gigabit có cost 1, và R1 cộng cost các cổng **đi ra** trên đường tới đích: R1 → R2 (1) + R2 → R3 (1) + cổng LAN của R3 (1) = 3. `110` là AD.
+
+## Gặp lỗi thì xem gì?
+
+| Triệu chứng | Nguyên nhân hay gặp |
+| --- | --- |
+| Không có neighbor | Sai wildcard hoặc area, cổng down, `passive-interface`, lệch timer |
+| Kẹt ExStart/Exchange | Lệch MTU |
+| Kẹt 2-Way | Bình thường giữa hai DROTHER |
+| Có neighbor mà thiếu route | Chưa khai báo mạng đó |
+
+## Kinh nghiệm thực tế
+
+- Luôn đặt `router-id` bằng tay, để `show ip ospf neighbor` đọc là biết router nào.
+- Lỗi đầu tiên nên soát là gõ nhầm wildcard thành subnet mask.
+- Chạy `show ip ospf neighbor` trước `show ip route`: chưa có hàng xóm thì chưa thể có route.
+
+## Tự kiểm tra
+
+1. Wildcard của `/28`?
+2. Gói nào giữ quan hệ hàng xóm?
+3. Process ID hai router khác nhau có kết hàng xóm được không?
+4. AD của OSPF?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. 0.0.0.15.
+2. Hello.
+3. Được.
+4. 110.
+
+</details>
+
+[← Buổi 32](/writeups/ccna-theory/buoi-32-static-route-floating-route/) · [Buổi 34: OSPF nâng cao →](/writeups/ccna-theory/buoi-34-ospf-advanced-pointtopoint-passive-drbdr/)

@@ -1,131 +1,159 @@
 ---
 layout: page-toc
-title: "Buổi 34: OSPF Advanced"
+title: "Buổi 34: OSPF nâng cao"
 permalink: /writeups/ccna-theory/buoi-34-ospf-advanced-pointtopoint-passive-drbdr/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# OSPF Advanced
+OSPF đã chạy, route đã đủ. Nhưng router vẫn đang gửi Hello vào LAN nơi chỉ có PC, vẫn bầu DR trên đường nối chỉ có hai router, và coi cổng 1 Gbps ngang với cổng 100 Mbps. Buổi này dọn những thứ đó.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của OSPF Advanced trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Dùng point-to-point và passive interface đúng chỗ.
+- Điều khiển bầu DR/BDR.
+- Chỉnh cost, dùng loopback, quảng bá default route.
 
-## 1. TÀI LIỆU HỌC TẬP MẠNG MÁY TÍNH
+Nguồn bài giảng: [video Buổi 34 trên YouTube](https://www.youtube.com/watch?v=o0rkx-yeZ6Y). Đầu buổi có ôn lại router ảo trong [HSRP](/writeups/ccna-theory/buoi-24-fhrp-hsrp-default-gateway-redundancy/): đó không phải thiết bị mới mà là Virtual IP do nhóm router cùng giữ. Phần OSPF cơ bản ở [Buổi 33](/writeups/ccna-theory/buoi-33-single-area-ospf-dynamic-routing/).
 
-Tài liệu học tập từ transcript: Single-Area OSPF nâng cao, tối ưu bản tin định tuyến và kiểm tra OSPF trong Packet Tracer
+## Point-to-point
 
-| Thông tin | Nội dung |
+Link chỉ có hai router, ví dụ serial, thì không cần bầu DR/BDR. Cổng serial tự là point-to-point. Cổng Ethernet mặc định là **broadcast**, nên dù chỉ nối hai router vẫn bầu. Sửa trên **cả hai đầu**:
+
+```text
+interface g0/0
+ ip ospf network point-to-point
+```
+
+Lên neighbor nhanh hơn, LSDB gọn hơn, trạng thái hiện `FULL/  -`.
+
+## Passive interface
+
+Cổng xuống LAN người dùng vẫn cần được quảng bá, nhưng PC không chạy OSPF. `passive-interface` **không** ngừng quảng bá mạng, nó chỉ ngừng gửi Hello ra cổng đó: đỡ gói thừa và không ai giả router để kết thân.
+
+```text
+router ospf 1
+ passive-interface g0/1
+```
+
+Hoặc đóng hết rồi mở cổng cần:
+
+```text
+router ospf 1
+ passive-interface default
+ no passive-interface g0/0
+```
+
+Đặt passive lên link nối router là mất neighbor.
+
+### Vì sao im lặng lại an toàn hơn?
+
+Để OSPF nói vào LAN người dùng, một chiếc laptop chạy phần mềm định tuyến có thể kết hàng xóm với router của bạn rồi quảng bá: "Muốn ra Internet thì qua tôi, cost rất thấp." Các router tin ngay, và lưu lượng rẽ sang laptop đó. Passive interface đóng cánh cửa này vì không có Hello thì không có hàng xóm.
+
+## DR, BDR, DROTHER
+
+| Vai | Ý nghĩa |
 | --- | --- |
-| Tên video | Buổi 34 |
-| URL | https://www.youtube.com/watch?v=o0rkx-yeZ6Y |
-| Chủ đề chính | OSPF nâng cao: point-to-point, passive-interface, DR/BDR, metric/cost, loopback và default-information originate |
-| Mục tiêu | Biết tối ưu cấu hình OSPF, giảm gói tin thừa, kiểm tra neighbor/route và triển khai default route qua OSPF. |
+| DR | Đầu mối trao đổi LSA trên segment |
+| BDR | Dự phòng, lên thay khi DR chết |
+| DROTHER | Các router còn lại, chỉ Full với DR và BDR, giữa nhau dừng ở 2-Way |
 
-## 2. Nguồn và ghi chú
+Bầu theo: **priority** trên cổng cao hơn (mặc định 1), bằng nhau thì **router ID** cao hơn. **Priority 0** là không tham gia.
 
-nhanh Buổi này không chỉ cấu hình OSPF chạy được, mà còn học cách tối ưu OSPF: cổng nào nên im lặng, link nào không cần DR/BDR, đường nào nên có cost thấp hơn, và làm sao phát default route cho toàn miền OSPF.
+```text
+interface g0/0
+ ip ospf priority 100
+```
 
-## 3. Ôn lại router ảo/HSRP trước khi vào OSPF
+### Vì sao phải có DR?
 
-Đầu buổi học có phần hỏi lại về “router ảo”. Ý chính: router ảo không phải thiết bị vật lý mới, mà là một Virtual IP được nhiều router cùng tham gia nắm giữ theo từng thời điểm. Máy trạm chỉ cần trỏ default gateway về...
+Cắm sáu router vào cùng một switch. Nếu ai cũng đồng bộ với ai thì cần 6 × 5 / 2 = **15** cặp, và mỗi thay đổi được kể đi kể lại khắp phòng. Mười router thì thành 45 cặp.
 
-## 4. Point-to-point network
+DR giống lớp trưởng: có tin mới, DROTHER báo cho DR và BDR (địa chỉ `224.0.0.6`), rồi DR thông báo cho cả lớp (`224.0.0.5`). BDR nghe hết mọi thứ để thay ngay khi lớp trưởng vắng.
 
-Point-to-point là kiểu kết nối chỉ có hai router ở hai đầu link, thường thấy với serial link trong Packet Tracer. Vì chỉ có hai router, OSPF không cần bầu DR/BDR trên link này.
+DR chỉ là đầu mối **trao đổi thông tin định tuyến**. Gói dữ liệu của người dùng vẫn đi thẳng giữa các router, không phải vòng qua DR.
 
-## 5. Passive interface
+### Vào trước thì giữ ghế
 
-Khi một interface hướng xuống LAN người dùng, router vẫn cần quảng bá network đó cho các router khác biết. Tuy nhiên, các PC/switch layer 2 không cần nhận OSPF Hello, nên interface đó nên để passive.
+Bầu **không preempt**: router priority cao bật sau cũng không cướp được. Nhờ vậy mạng khỏi xáo trộn mỗi lần có router mới. Mặt trái là sau khi mất điện cả tủ, router nào khởi động xong trước có thể thành DR, dù nó yếu nhất. Muốn bầu lại thì `clear ip ospf process` (nhiều router) hoặc tắt mở cổng.
 
-`passive-interface` không có nghĩa là bỏ quảng bá network. Nó chỉ chặn OSPF Hello ra interface đó, giúp giảm gói tin thừa và hạn chế neighbor không mong muốn.
+## Metric: cost
 
-## 6. DR/BDR trong mạng multi-access
+`cost = reference bandwidth / bandwidth của cổng`, reference mặc định 100 Mbps, kết quả tối thiểu là 1.
 
-Trong môi trường multi-access như Ethernet có switch ở giữa, nếu nhiều router đều thiết lập adjacency đầy đủ với nhau thì số quan hệ neighbor và bản tin LSA sẽ tăng nhanh. OSPF dùng DR/BDR để giảm lượng trao đổi: DR l...
-
-| Khái niệm | Ý nghĩa |
+| Cổng | Cost mặc định |
 | --- | --- |
-| DR - Designated Router | Router chủ trong segment multi-access, làm đầu mối trao đổi LSA. |
-| BDR - Backup Designated Router | Router dự phòng; nếu DR lỗi thì BDR lên thay. |
-| DROTHER | Các router còn lại, không phải DR/BDR. |
-| Priority | Giá trị ưu tiên trên interface. Cao hơn thì ưu tiên làm DR/BDR. Priority = 0 thì không được bầu. |
-| Router ID | Nếu priority bằng nhau, router ID cao hơn được ưu tiên. |
+| 10 Mbps | 10 |
+| 100 Mbps | 1 |
+| 1 Gbps | 1 |
+| 10 Gbps | 1 |
 
-## 7. Loopback interface
+Mọi cổng từ 100 Mbps trở lên đều bằng 1. Sửa trên **mọi** router:
 
-Loopback là interface ảo trên router. Nó không phụ thuộc vào một cổng vật lý cụ thể, nên thường dùng để định danh router hoặc giả lập một mạng/host để test định tuyến.
+```text
+router ospf 1
+ auto-cost reference-bandwidth 10000
+```
 
-Trong bài, thầy dùng loopback để giả lập một mạng đích hoặc một gateway bên ngoài thay vì phải kéo thêm router/PC mới. Khi định tuyến đúng, router khác có thể ping đến địa chỉ loopback này.
+Khi đó 1 Gbps có cost 10, 100 Mbps cost 100. Hoặc đặt thẳng `ip ospf cost 50` trên cổng. Route tốt nhất là tổng cost nhỏ nhất.
 
-## 8. Checklist thực hành
+## Loopback
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
+Interface ảo, không phụ thuộc cổng vật lý nên không bao giờ down vì đứt dây. Dùng làm định danh router, và trong lab để **giả lập** một mạng đích hay Internet mà không cần thêm thiết bị.
 
-## 9. Bảng tham chiếu nhanh
+```text
+interface loopback0
+ ip address 8.8.8.8 255.255.255.255
+```
 
-| Thông tin | Nội dung |
-| --- | --- |
-| Tên video | Buổi 34 |
-| URL | https://www.youtube.com/watch?v=o0rkx-yeZ6Y |
-| Chủ đề chính | OSPF nâng cao: point-to-point, passive-interface, DR/BDR, metric/cost, loopback và default-information originate |
-| Mục tiêu | Biết tối ưu cấu hình OSPF, giảm gói tin thừa, kiểm tra neighbor/route và triển khai default route qua OSPF. |
+## Quảng bá default route
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | OSPF Advanced |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+Chỉ router biên biết đường ra ngoài. Để nó nói cho cả area:
 
-## 10. Câu hỏi ôn tập
+```text
+ip route 0.0.0.0 0.0.0.0 loopback0
+router ospf 1
+ default-information originate
+```
 
-### Lý thuyết
+(Thực tế trỏ default route tới next-hop của ISP.) Các router khác thấy `O*E2 0.0.0.0/0`. Lệnh này chỉ phát khi router **đang có** default route, trừ khi thêm `always`.
 
-1. OSPF Advanced giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+## Kiểm tra
 
-### Bài tập
+```text
+show ip ospf neighbor
+show ip ospf interface g0/0     network type, cost, priority, timer
+show ip protocols               passive interface, router ID
+show ip route ospf
+```
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+## Thực hành
 
-## 11. Thuật ngữ quan trọng
+1. Lấy lab Buổi 33, đặt các link router thành point-to-point.
+2. Đặt passive cho các cổng LAN, xác nhận mạng LAN vẫn có ở router kia.
+3. Ở R2 thêm `default-information originate`, kiểm tra R1, R3.
+4. Nối ba router vào một switch, đoán DR/BDR rồi kiểm tra, đổi priority và bầu lại.
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| OSPF | Giao thức định tuyến động | Link-state routing protocol dùng area và cost. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+## Kinh nghiệm thực tế
 
-## 12. Ghi nhớ nhanh
+- Thống nhất reference bandwidth trên toàn mạng, lệch một router là đường đi kỳ quặc.
+- Đặt priority 0 cho router yếu để nó không bao giờ làm DR.
+- Đổi network type một đầu: có thể vẫn lên neighbor nhưng route không vào bảng, rất khó thấy.
 
-🔑 OSPF Advanced nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+## Tự kiểm tra
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+1. Passive interface có còn quảng bá mạng đó không?
+2. Priority 0 nghĩa là gì?
+3. Vì sao 100 Mbps và 1 Gbps cùng cost 1?
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+<details markdown="1">
+<summary>Đáp án</summary>
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+1. Có.
+2. Không tham gia bầu DR/BDR.
+3. Reference bandwidth mặc định 100 Mbps và cost không nhỏ hơn 1.
 
-## Tham khảo
+</details>
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+[← Buổi 33](/writeups/ccna-theory/buoi-33-single-area-ospf-dynamic-routing/) · [Buổi 35: ACL →](/writeups/ccna-theory/buoi-35-acl-access-control-list/)

@@ -7,170 +7,166 @@ toc: true
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# IPv6
+IPv4 có khoảng 4,3 tỷ địa chỉ. Nghe nhiều, cho đến khi mỗi nhà có điện thoại, laptop, TV, camera, đồng hồ và vài cảm biến. **IPv6** dài 128 bit, đủ để khỏi phải tằn tiện nữa. Nó trông đáng sợ, nhưng có quy tắc rõ ràng.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của IPv6 trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Viết đầy đủ và rút gọn được địa chỉ IPv6.
+- Phân biệt global unicast, link-local, unique local, multicast, anycast.
+- Hiểu prefix, subnet ID, interface ID và EUI-64.
+- Cấu hình IPv6 cho router và PC.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 13 trên YouTube](https://www.youtube.com/watch?v=dMVQKf3GCxI).
 
-| --- | --- |
-| Buổi số | 13 |
-| Link video | https://www.youtube.com/watch?v=dMVQKf3GCxI |
-| Trọng tâm | IPv6, prefix length, interface ID, global unicast, link-local, multicast, EUI-64, cấu hình IPv6 trên Router/PC |
+## IPv6 khác gì?
 
-Sau buổi học này, sinh viên sẽ:
-
-Giải thích được vì sao IPv6 ra đời và điểm khác biệt lớn nhất so với IPv4.
-
-Nhận diện được cấu trúc IPv6 gồm 128 bit, 8 hextet và cách biểu diễn bằng hệ thập lục phân.
-
-## 2. Vì sao cần IPv6?
-
-Định nghĩa học thuật: IPv6 (Internet Protocol version 6) là phiên bản giao thức IP sử dụng địa chỉ dài 128 bit, được thiết kế để thay thế IPv4 32 bit và mở rộng không gian định danh thiết bị trên Internet.
-
-Ví dụ thực tế: Một gia đình hiện nay có thể có điện thoại, laptop, TV thông minh, camera, đồng hồ thông minh, cảm biến IoT. Nếu toàn thế giới đều có nhiều thiết bị như vậy, không gian IPv4 32 bit không đáp ứng lâu dài...
-
-- IPv4 có 32 bit, tối đa lý thuyết khoảng 2^32 địa chỉ.
-- IPv6 có 128 bit, tối đa lý thuyết là 2^128 địa chỉ.
-- IPv6 giải quyết bài toán cạn kiệt IPv4 và phù hợp với thời đại IoT.
-
-- IPv6 không chỉ là địa chỉ dài hơn
-- nó thay đổi cách biểu diễn, cách tự cấu hình và cách một số cơ chế mạng hoạt động.
-
-## 3. Cấu trúc địa chỉ IPv6
-
-Định nghĩa học thuật: Địa chỉ IPv6 dài 128 bit, thường được biểu diễn bằng 8 nhóm hệ thập lục phân, mỗi nhóm gọi là hextet và có độ dài 16 bit. Các hextet được phân tách bằng dấu hai chấm (:).
-
-Ví dụ thực tế: Địa chỉ dạng đầy đủ có thể viết như: 2001:0DB8:0000:0000:1111:2222:3333:4444. Trong đó mỗi cụm như 2001 hoặc 0DB8 là một hextet.
-
-- IPv6 dùng hệ 16 (hexadecimal), gồm các ký tự 0-9 và A-F.
-- IPv6 không phân biệt chữ hoa/thường, ví dụ DB8 và db8 có cùng ý nghĩa.
-- Mỗi hextet = 16 bit
-- 8 hextet = 128 bit.
-
-- Khi nhìn IPv6, hãy đếm đủ 8 hextet nếu nó đang ở dạng đầy đủ.
-
-## 4. Quy tắc rút gọn địa chỉ IPv6
-
-Định nghĩa học thuật: Rút gọn địa chỉ IPv6 là việc biểu diễn địa chỉ 128 bit ngắn hơn bằng cách loại bỏ các số 0 đứng đầu trong từng hextet và thay thế một chuỗi hextet toàn 0 liên tục bằng ký hiệu ::.
-
-- IPv6 dài nên người ta cho phép viết tắt. Có hai kiểu viết tắt: bỏ số 0 ở đầu mỗi cụm và dùng :: để thay cho nhiều cụm 0000 liền nhau.
-
-Ví dụ thực tế:
-
-2001:0DB8:0000:0000:0000:0000:0000:0001 có thể rút gọn thành 2001:DB8::1.
-
-FE80:0000:0000:0000:1234:5678:9ABC:DEF0 có thể rút gọn thành FE80::1234:5678:9ABC:DEF0.
-
-- Chỉ được dùng dấu :: một lần duy nhất trong một địa chỉ IPv6.
-
-## 5. Các loại địa chỉ IPv6: Unicast, Multicast, Anycast
-
-Định nghĩa học thuật: IPv6 có các kiểu địa chỉ chính gồm Unicast, Multicast và Anycast. Unicast định danh một giao diện; multicast định danh một nhóm giao diện; anycast định danh nhiều giao diện nhưng gói tin được chu...
-
-- Unicast là gửi cho một người. Multicast là gửi cho một nhóm người. Anycast là nhiều nơi cùng dùng một địa chỉ, hệ thống mạng tự chọn nơi phù hợp nhất để gửi đến.
-
-| Kiểu địa chỉ | Mục đích | Ví dụ | Ghi nhớ nhanh |
-| --- | --- | --- | --- |
-| Unicast | Gửi đến một giao diện cụ thể | Global Unicast, Link-Local | Một điểm nhận |
-| Multicast | Gửi đến một nhóm thiết bị | FF02::1, FF02::2 | Một nhóm nhận |
-| Anycast | Nhiều thiết bị dùng chung một địa chỉ, chọn thiết bị gần nhất | Thường dùng trong hạ tầng định tuyến/dịch vụ | Cùng địa chỉ, chọn gần nhất |
-
-- Trong thực hành cơ bản, cần nắm chắc Unicast và Link-Local trước
-
-## 6. Prefix Length, Global Routing Prefix, Subnet ID và Interface ID
-
-Định nghĩa học thuật: Prefix length là số bit đầu của địa chỉ IPv6 dùng để xác định phần mạng. Trong IPv6, phần định danh giao diện thường gọi là Interface ID, phổ biến dài 64 bit. Một địa chỉ global unicast thường đư...
-
-- Nếu IPv4 có subnet mask để biết phần mạng và phần host, thì IPv6 thường dùng /64, /48... để chỉ số bit thuộc phần mạng. Phần sau cùng không gọi là host như IPv4 nữa mà thường gọi là Interface ID.
-
-Ví dụ thực tế: 2001:DB8:ACAD:1::10/64 nghĩa là 64 bit đầu là phần mạng/prefix, 64 bit sau là Interface ID. Nếu tổ chức được cấp một prefix lớn, họ có thể dùng một phần bit để chia subnet nội bộ.
-
-| Thành phần | Vai trò | Ví dụ thường gặp | Ghi chú |
-| --- | --- | --- | --- |
-| Global Routing Prefix | Phần được ISP/tổ chức cấp để định tuyến toàn cầu | 2001:DB8:ACAD::/48 | Tương tự vùng địa chỉ chính của tổ chức |
-| Subnet ID | Phần dùng để chia mạng con trong tổ chức | 16 bit sau /48 trong mô hình /64 | Tạo ra nhiều subnet |
-
-## 7. Global Unicast Address và Link-Local Address
-
-Định nghĩa học thuật: Global Unicast Address là địa chỉ IPv6 có thể định tuyến trên Internet, tương tự địa chỉ public IPv4. Link-Local Address là địa chỉ chỉ có phạm vi trong cùng một liên kết/mạng cục bộ, thường thuộ...
-
-Ví dụ thực tế:
-
-Global Unicast: 2001:DB8:ACAD:1::1/64.
-
-Link-Local: FE80::1 hoặc FE80::A553:... chỉ dùng trong phạm vi local link.
-
-Trên Windows, khi gõ ipconfig /all, thường thấy cả IPv6 global và IPv6 link-local.
-
-| Tiêu chí | Global Unicast | Link-Local |
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| --- | --- |
-| Buổi số | 13 |
-| Link video | https://www.youtube.com/watch?v=dMVQKf3GCxI |
-| Trọng tâm | IPv6, prefix length, interface ID, global unicast, link-local, multicast, EUI-64, cấu hình IPv6 trên Router/PC |
-
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | IPv6 |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
-
-## 10. Câu hỏi ôn tập
-
-### Lý thuyết
-
-1. IPv6 giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| | IPv4 | IPv6 |
 | --- | --- | --- |
-| IPv6 | Địa chỉ IP thế hệ mới | Địa chỉ 128 bit viết dạng hexadecimal. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Độ dài | 32 bit | 128 bit |
+| Cách viết | 4 số thập phân, dấu chấm | 8 nhóm hex, dấu hai chấm |
+| Broadcast | Có | Không, dùng multicast |
+| Phân giải MAC | ARP | NDP |
+| Tự cấu hình | Nhờ DHCP | SLAAC hoặc DHCPv6 |
+| Header | 20 byte trở lên | 40 byte cố định |
 
-## 12. Ghi nhớ nhanh
+## Cấu trúc và rút gọn
 
-🔑 IPv6 nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+Tám **hextet**, mỗi hextet 16 bit, không phân biệt hoa thường:
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+```text
+2001:0DB8:0000:0000:1111:2222:3333:4444
+```
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+Hai quy tắc rút gọn:
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+1. Bỏ số 0 đứng **đầu** mỗi hextet: `0DB8` → `DB8`, `0000` → `0`.
+2. Thay **một** chuỗi hextet toàn 0 liên tiếp bằng `::`.
 
-## Tham khảo
+| Đầy đủ | Rút gọn |
+| --- | --- |
+| `2001:0DB8:0000:0000:0000:0000:0000:0001` | `2001:DB8::1` |
+| `FE80:0000:0000:0000:1234:5678:9ABC:DEF0` | `FE80::1234:5678:9ABC:DEF0` |
+| `2001:0DB8:0000:0000:1111:0000:0000:0001` | `2001:DB8::1111:0:0:1` |
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+`::` chỉ được xuất hiện **một lần**, nếu không sẽ không biết mỗi chỗ thay bao nhiêu số 0. Theo RFC 5952, dùng `::` cho chuỗi dài nhất, bằng nhau thì chọn chuỗi đầu tiên, và viết chữ thường.
+
+## Các loại địa chỉ
+
+| Kiểu | Nghĩa |
+| --- | --- |
+| Unicast | Gửi cho một interface |
+| Multicast | Gửi cho một nhóm |
+| Anycast | Nhiều nơi dùng chung một địa chỉ, mạng đưa gói đến nơi gần nhất |
+
+| Loại | Dải | Đặc điểm |
+| --- | --- | --- |
+| Global unicast (GUA) | `2000::/3` | Định tuyến được trên Internet, giống IPv4 public |
+| Link-local (LLA) | `FE80::/10` | Chỉ trong một liên kết, mọi interface IPv6 đều phải có |
+| Unique local | `FC00::/7` (thực tế là `FD00::/8`) | Nội bộ, giống IPv4 private |
+| Multicast | `FF00::/8` | |
+| Loopback | `::1` | Chính máy mình |
+| Unspecified | `::` | Chưa có địa chỉ |
+
+`2001:DB8::/32` là dải dành riêng cho tài liệu, nên các ví dụ đều dùng nó.
+
+Multicast hay gặp: `FF02::1` (mọi node), `FF02::2` (mọi router), `FF02::5` và `FF02::6` (OSPFv3).
+
+Một interface thường có **nhiều** địa chỉ cùng lúc: ít nhất một link-local, thêm một hoặc nhiều GUA. Gõ `ipconfig /all` trên Windows bạn sẽ thấy.
+
+## Prefix, subnet ID, interface ID
+
+```text
+2001:DB8:ACAD : 0001 : 0000:0000:0000:0010  /64
+└ routing prefix /48 ┘└subnet┘└── interface ID 64 bit ──┘
+```
+
+| Phần | Ai quyết định |
+| --- | --- |
+| Global routing prefix (thường /48) | Nhà cung cấp cấp cho tổ chức |
+| Subnet ID (16 bit) | Bạn chia, được 65.536 mạng |
+| Interface ID (64 bit) | Máy trong mạng |
+
+LAN gần như luôn dùng `/64`, vì SLAAC yêu cầu như vậy. Chia subnet IPv6 chỉ là đếm: `:0001::/64`, `:0002::/64`…
+
+## Interface ID từ đâu ra: EUI-64
+
+Từ MAC `001A.2B3C.4D5E`:
+
+1. Chẻ đôi và chèn `FFFE` vào giữa: `001A:2BFF:FE3C:4D5E`.
+2. Đảo bit thứ 7 của byte đầu: `00` → `02`.
+
+Kết quả: `021A:2BFF:FE3C:4D5E`. Thấy `FF:FE` ở giữa là dấu hiệu EUI-64. Vì cách này lộ MAC, nhiều hệ điều hành dùng interface ID **ngẫu nhiên**.
+
+## Máy nhận địa chỉ bằng cách nào?
+
+| Cách | Lấy địa chỉ từ | Lấy thông tin khác (DNS…) |
+| --- | --- | --- |
+| Static | Cấu hình tay | Tay |
+| SLAAC | Tự ghép prefix trong RA với interface ID | Từ RA |
+| SLAAC + DHCPv6 stateless | Tự ghép | Từ DHCPv6 (cờ O) |
+| DHCPv6 stateful | Server cấp (cờ M) | Server cấp |
+
+Dù cách nào, gateway cũng học từ **Router Advertisement**, thường là địa chỉ link-local của router.
+
+### SLAAC: máy tự đặt địa chỉ thế nào?
+
+Bạn cắm laptop vào một mạng IPv6 lạ, không có DHCP server. Vài giây sau nó có địa chỉ:
+
+1. Laptop tự tạo địa chỉ **link-local** `fe80::…`, đủ để nói chuyện trong đoạn mạng đó.
+2. Nó hỏi cả đoạn mạng xem có ai trùng không (**DAD**). Im lặng nghĩa là dùng được.
+3. Nó gửi **Router Solicitation**: "Có router nào ở đây không?"
+4. Router trả **Router Advertisement**: "Mạng này là `2001:db8:acad:1::/64`, gửi ra ngoài thì qua tôi."
+5. Laptop ghép prefix đó với interface ID của mình, kiểm tra trùng lần nữa, rồi dùng.
+
+Không ai phải ghi sổ xem đã cấp địa chỉ nào. Một `/64` có 2⁶⁴ địa chỉ, khoảng 18 tỷ tỷ, nên hai máy chọn ngẫu nhiên mà trùng nhau gần như không xảy ra.
+
+## Cấu hình
+
+```text
+configure terminal
+ipv6 unicast-routing
+interface GigabitEthernet0/0
+ ipv6 address 2001:db8:acad:1::1/64
+ ipv6 address fe80::1 link-local
+ no shutdown
+interface GigabitEthernet0/1
+ ipv6 address 2001:db8:acad:2::1/64
+ ipv6 address fe80::1 link-local
+ no shutdown
+end
+```
+
+`ipv6 unicast-routing` rất hay bị quên. Thiếu nó, router không chuyển gói IPv6 và không gửi RA. Đặt link-local ngắn như `fe80::1` để dễ nhớ; cùng một LLA trên hai interface là hợp lệ vì chúng ở hai liên kết khác nhau.
+
+Trên PC: **IP Configuration → IPv6**, chọn Automatic (SLAAC) hoặc nhập tay.
+
+```text
+show ipv6 interface brief
+show ipv6 route
+ping 2001:db8:acad:2::10
+```
+
+## Kinh nghiệm thực tế
+
+- Ping địa chỉ link-local phải chỉ ra đi cổng nào, ví dụ Windows dùng `ping fe80::1%12` (12 là chỉ số interface), router thì hỏi Output Interface.
+- Windows hay ưu tiên IPv6. Mạng lạ mà IPv4 ổn nhưng web chập chờn thì kiểm tra IPv6.
+- IPv6 không dùng NAT như thói quen ở IPv4, nên firewall phải được cấu hình đàng hoàng. Đừng nghĩ có NAT mới an toàn.
+
+## Tự kiểm tra
+
+1. Rút gọn `2001:0db8:0000:00a0:0000:0000:0000:0005`.
+2. Địa chỉ bắt đầu bằng `FE80` đi qua router được không?
+3. Từ `/48` chia `/64` được bao nhiêu subnet?
+4. Lệnh nào bật định tuyến IPv6 trên router Cisco?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. `2001:db8:0:a0::5`.
+2. Không.
+3. 65.536.
+4. `ipv6 unicast-routing`.
+
+</details>
+
+[← Buổi 12](/writeups/ccna-theory/buoi-12-vlsm-chia-mang-theo-nhu-cau/) · [Buổi 14: ICMP, ping và traceroute →](/writeups/ccna-theory/buoi-14-icmp-ping-traceroute/)

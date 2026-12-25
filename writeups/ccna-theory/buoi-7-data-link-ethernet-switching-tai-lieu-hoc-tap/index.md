@@ -1,170 +1,156 @@
 ---
 layout: page-toc
-title: "Buổi 7: Ethernet và Switching"
+title: "Buổi 7: Data Link và Ethernet switching"
 permalink: /writeups/ccna-theory/buoi-7-data-link-ethernet-switching-tai-lieu-hoc-tap/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Ethernet và Switching
+[Tầng vật lý](/writeups/ccna-theory/buoi-5-physical-layer/) đẩy được bit qua dây. Nhưng một dòng bit dài dằng dặc thì bên nhận biết đâu là đầu, đâu là cuối, gửi cho ai, có bị hỏng dọc đường không? Tầng **Data Link** (tầng 2) giải quyết những câu đó bằng cách đóng bit thành **frame**.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Ethernet và Switching trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Hiểu Data Link làm gì và hai phân lớp LLC, MAC.
+- Đọc được cấu trúc một Ethernet frame và địa chỉ MAC.
+- Biết switch học bảng MAC và chuyển frame thế nào.
+- Phân biệt physical và logical topology, point-to-point và multiaccess.
 
-## 1. TÀI LIỆU HỌC TẬP MẠNG MÁY TÍNH
+Nguồn bài giảng: [video Buổi 7 trên YouTube](https://www.youtube.com/watch?v=EYgbBHJ6HmI).
 
-Biên soạn từ transcript bài giảng - dùng để ôn tập, làm bài thực hành và chuẩn bị kiểm tra
+## Data Link làm gì?
 
-| --- | --- |
-| Buổi số | 7 |
-| Ngày | Không nêu trong transcript |
-| Chủ đề chính | Data Link Layer, Ethernet Frame, MAC Address, ARP, MAC Address Table |
-| Nguồn transcript | Buổi 7 - YouTube: https://www.youtube.com/watch?v=EYgbBHJ6HmI |
+Tầng này lo việc trao đổi dữ liệu giữa các card mạng (NIC) **trên cùng một liên kết**:
 
-Sau buổi học này, sinh viên sẽ:
+- Nhận packet từ tầng Network và bọc thành frame.
+- Đánh địa chỉ MAC nguồn và đích.
+- Quyết định khi nào được phép phát lên đường truyền.
+- Kiểm tra lỗi. Frame hỏng bị **loại bỏ**, Ethernet không tự gửi lại (việc đó thuộc tầng trên, ví dụ TCP).
 
-Hiểu vai trò của Data Link Layer trong mô hình OSI và mối liên hệ với Physical Layer.
+Ethernet, Wi-Fi, PPP, HDLC mỗi loại có khuôn frame riêng. Giống như driver trên máy tính: có phần cứng chưa đủ, phải có lớp điều khiển biết cách dùng đúng phần cứng đó.
 
-## 2. Ôn lại Physical Layer và vị trí của Data Link Layer
+Ba tầng dưới phối hợp như sau: tầng 3 tạo packet, tầng 2 đóng packet vào frame, tầng 1 truyền frame dưới dạng bit.
 
-Định nghĩa học thuật: Physical Layer là tầng thấp nhất trong mô hình OSI, chịu trách nhiệm truyền các bit 0/1 qua môi trường vật lý như cáp đồng, cáp quang hoặc sóng không dây. Data Link Layer là tầng ngay phía trên P...
+## Hai phân lớp: LLC và MAC
 
-Ví dụ thực tế: Khi máy tính gửi dữ liệu qua dây mạng Ethernet, tầng vật lý chỉ truyền tín hiệu điện biểu diễn 0/1. Tầng Data Link mới là nơi tạo ra Ethernet frame có MAC nguồn, MAC đích và phần kiểm tra lỗi.
-
-- Physical Layer truyền bit, Data Link Layer đóng gói bit thành frame. - Data Link Layer là cầu nối giữa dữ liệu tầng trên và môi trường truyền dẫn tầng dưới. - Trong chương trình CCNA, Physical và Data Link thường đư...
-
-Muốn hiểu mạng LAN, không thể chỉ biết dây cáp và tín hiệu; cần hiểu thêm frame, MAC address và cách switch xử lý frame.
-
-## 3. Mục đích của Data Link Layer qua ví dụ driver thiết bị
-
-Định nghĩa học thuật: Data Link Layer cung cấp cơ chế để các tầng trên truy cập được vào môi trường truyền dẫn vật lý bên dưới, đồng thời đóng gói dữ liệu theo khuôn dạng phù hợp với từng công nghệ mạng.
-
-Ví dụ thực tế: Cùng là truyền dữ liệu nhưng Ethernet, Wi-Fi, PPP hay HDLC có cách đóng gói khác nhau. Data Link Layer phải biết liên kết bên dưới là loại gì để tạo frame đúng chuẩn.
-
-- Data Link không chỉ “chuyển tiếp” dữ liệu mà còn phải hiểu công nghệ truyền bên dưới. - Mỗi công nghệ lớp 2 có frame format riêng. - Ví dụ driver giúp nhớ: có phần cứng chưa đủ, phải có lớp điều khiển để hệ thống sử...
-
-Data Link Layer giúp dữ liệu từ tầng Network có thể đi xuống Physical Layer một cách đúng chuẩn.
-
-## 4. Nhiệm vụ chính của Data Link Layer
-
-Định nghĩa học thuật: Data Link Layer chịu trách nhiệm cho quá trình trao đổi dữ liệu giữa các thiết bị trên cùng một liên kết vật lý hoặc logic, đặc biệt là giữa các Network Interface Card (NIC). Tầng này cho phép dữ...
-
-Ví dụ thực tế: Một IPv4 packet khi đi trong mạng LAN sẽ được đặt vào Ethernet frame. Ethernet frame có MAC nguồn, MAC đích và FCS để kiểm tra lỗi.
-
-- Data Link làm việc với frame. - MAC address thuộc Layer 2. - Data Link có thể phát hiện frame lỗi và loại bỏ frame không hợp lệ.
-
-Nói ngắn gọn: tầng 3 tạo packet, tầng 2 đóng packet vào frame, tầng 1 truyền frame dưới dạng bit.
-
-## 5. Hai phân lớp LLC và MAC trong Data Link Layer
-
-Định nghĩa học thuật: Data Link Layer thường được chia thành hai sublayer: LLC (Logical Link Control) và MAC (Media Access Control). LLC làm việc với tầng Network phía trên, còn MAC phụ trách truy cập môi trường truyề...
-
-Có thể hình dung LLC là quầy tiếp nhận yêu cầu từ tầng trên, còn MAC là bộ phận trực tiếp quyết định dữ liệu sẽ được gói như thế nào và đi xuống đường truyền ra sao.
-
-Ví dụ thực tế: Trong Ethernet, MAC sublayer định nghĩa MAC address, Ethernet frame, cơ chế phát hiện lỗi bằng FCS. Với Wi-Fi, phần MAC cũng tồn tại nhưng cách truy cập môi trường truyền khác Ethernet có dây.
-
-- LLC thường gắn với chuẩn IEEE 802.2. - MAC gắn chặt với từng công nghệ như Ethernet IEEE 802.3, Wireless LAN IEEE 802.11, Bluetooth/PAN. - LLC nói chuyện với Network Layer; MAC nói chuyện với Physical Layer.
-
-Muốn hiểu Ethernet switching, cần tập trung nhiều vào MAC sublayer vì switch lớp 2 ra quyết định dựa trên MAC address.
-
-Bảng 1. Phân biệt LLC và MAC sublayer
-
-## 6. Physical Topology và Logical Topology
-
-Định nghĩa học thuật: Topology là cách mô tả cấu trúc kết nối trong mạng. Physical topology mô tả vị trí thiết bị, dây cáp, cổng kết nối và cách thiết bị được nối vật lý. Logical topology mô tả cách dữ liệu đi trong m...
-
-Physical topology trả lời câu hỏi: thiết bị nằm ở đâu, dây cắm vào cổng nào. Logical topology trả lời câu hỏi: mạng này chia IP như thế nào, dữ liệu đi từ đâu đến đâu, các subnet/VLAN kết nối ra sao.
-
-Ví dụ thực tế: Khi vào một công ty với vai trò quản trị mạng, kỹ thuật viên cần xem cả sơ đồ vật lý và sơ đồ logic. Sơ đồ vật lý giúp tìm switch, router, dây cáp; sơ đồ logic giúp hiểu IP, gateway, đường đi ra Interne...
-
-- Doanh nghiệp nên có hồ sơ mạng gồm ít nhất physical topology và logical topology. - Chỉ có sơ đồ vật lý thì chưa đủ để vận hành mạng. - Chỉ có sơ đồ logic cũng khó xử lý sự cố cáp, port, vị trí thiết bị.
-
-Quản trị mạng cần cả “bản đồ địa điểm” và “bản đồ đường đi dữ liệu”.
-
-Bảng 2. So sánh Physical Topology và Logical Topology
-
-## 7. Point-to-Point, Peer-to-Peer và môi trường Multiaccess
-
-Định nghĩa học thuật: Point-to-point là dạng liên kết điểm-điểm trực tiếp giữa hai node trên một môi trường truyền chuyên biệt, thường gặp trong các kết nối serial/PPP/HDLC ở WAN. Multiaccess là môi trường cho phép nh...
-
-Điểm dễ nhầm là thấy hai thiết bị nối trực tiếp bằng dây Ethernet thì tưởng đó là point-to-point. Theo bài giảng, nếu dùng Ethernet IEEE 802.3 thì bản chất vẫn là môi trường multiaccess, dù lúc đó chỉ có hai thiết bị...
-
-Ví dụ thực tế: Hai router nối với nhau bằng cáp serial và dùng PPP frame là point-to-point thật sự. Nhưng hai PC hoặc hai router nối bằng cổng Gigabit Ethernet vẫn đang dùng công nghệ Ethernet multiaccess.
-
-- Ethernet là công nghệ multiaccess. - Point-to-point thật sự thường gắn với serial/PPP/HDLC, không phải cứ nối hai thiết bị là point-to-point. - Peer-to-peer là mô hình trao đổi, không phải khái niệm thay thế cho poi...
-
-Câu nhớ nhanh: Ethernet = multiaccess; Serial PPP = point-to-point.
-
-Bảng 3. Khái niệm dễ nhầm: Point-to-Point, Peer-to-Peer, Multiaccess
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| --- | --- |
-| Buổi số | 7 |
-| Ngày | Không nêu trong transcript |
-| Chủ đề chính | Data Link Layer, Ethernet Frame, MAC Address, ARP, MAC Address Table |
-| Nguồn transcript | Buổi 7 - YouTube: https://www.youtube.com/watch?v=EYgbBHJ6HmI |
-
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | Ethernet và Switching |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
-
-## 10. Câu hỏi ôn tập
-
-### Lý thuyết
-
-1. Ethernet và Switching giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| | LLC (Logical Link Control) | MAC (Media Access Control) |
 | --- | --- | --- |
-| Ethernet | Chuẩn LAN | Công nghệ Layer 2 phổ biến trong mạng có dây. |
-| Switch | Bộ chuyển mạch | Thiết bị Layer 2 chuyển frame dựa vào MAC address. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Nói chuyện với | Tầng Network phía trên | Tầng Physical phía dưới |
+| Việc chính | Cho biết frame đang chở giao thức nào | Địa chỉ MAC, khuôn frame, FCS, truy cập đường truyền |
+| Chuẩn | IEEE 802.2 | 802.3 (Ethernet), 802.11 (WLAN), 802.15 (PAN, Bluetooth) |
 
-## 12. Ghi nhớ nhanh
+Học switching thì tập trung vào phân lớp MAC, vì switch lớp 2 quyết định dựa trên địa chỉ MAC.
 
-🔑 Ethernet và Switching nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+## Cấu trúc Ethernet frame
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+| Trường | Độ dài | Ý nghĩa |
+| --- | --- | --- |
+| Preamble + SFD | 7 + 1 byte | Đồng bộ và báo bắt đầu frame, không tính vào kích thước frame |
+| Destination MAC | 6 byte | Gửi cho ai |
+| Source MAC | 6 byte | Ai gửi |
+| EtherType / Length | 2 byte | `0x0800` IPv4, `0x0806` ARP, `0x86DD` IPv6 |
+| Data | 46–1500 byte | Packet, thiếu 46 byte thì đệm thêm (padding) |
+| FCS | 4 byte | Mã CRC để phát hiện lỗi |
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+Kích thước hợp lệ của frame chuẩn là **64 đến 1518 byte** (thêm thẻ VLAN 802.1Q thì tối đa 1522). Nhỏ hơn 64 gọi là **runt**, lớn hơn mức tối đa gọi là **giant**. 1500 byte dữ liệu chính là **MTU** quen thuộc của Ethernet.
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+### Vì sao tối thiểu 64 byte?
 
-## Tham khảo
+Con số này trông tùy tiện, nhưng có lý do từ thời nhiều máy dùng chung một sợi cáp.
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+Máy A bắt đầu phát. Ở đầu kia, máy B cũng phát ngay trước khi tín hiệu của A tới nơi, và hai bên va chạm. Dấu hiệu va chạm cần thời gian để dội về A. Nếu frame quá ngắn, A đã phát xong, tưởng mọi thứ ổn và không gửi lại. Quy định frame đủ dài giữ cho A **vẫn đang phát** khi tin xấu quay về. Với Ethernet 10 Mbps và độ dài mạng tối đa, "đủ dài" là 512 bit, tức 64 byte.
+
+Mạng switch full duplex ngày nay không còn va chạm, nhưng con số 64 vẫn được giữ để tương thích. Đó cũng là lý do dữ liệu ít hơn 46 byte phải đệm thêm.
+
+## Địa chỉ MAC
+
+48 bit, viết bằng 12 chữ số hex, ví dụ `00:1A:2B:3C:4D:5E` (Cisco viết `001a.2b3c.4d5e`). Sáu chữ số đầu là **OUI**, mã của hãng sản xuất. Sáu chữ số sau do hãng tự đánh.
+
+| Loại | Nhận diện | Ai nhận |
+| --- | --- | --- |
+| Unicast | Địa chỉ của một card | Một máy |
+| Broadcast | `FF:FF:FF:FF:FF:FF` | Mọi máy trong LAN |
+| Multicast | Bit thấp nhất của byte đầu bằng 1, ví dụ `01:00:5E:…` (IPv4), `33:33:…` (IPv6) | Một nhóm |
+
+Xem MAC máy bạn: `ipconfig /all` trên Windows, `ip link` trên Linux.
+
+## Switch học và chuyển frame
+
+Switch có một **MAC address table** ghi "MAC này nằm sau cổng nào". Khi một frame đến:
+
+1. **Học**: ghi MAC **nguồn** và cổng vào.
+2. **Tra** MAC **đích**:
+   - Có trong bảng: chuyển ra đúng cổng đó (forward).
+   - Không có (unknown unicast), hoặc là broadcast: phát ra mọi cổng cùng VLAN trừ cổng vào (flood).
+   - Đích nằm ngay cổng vào: bỏ (filter).
+
+Câu dễ nhớ: **học theo nguồn, chuyển theo đích**. Một dòng không được làm mới sẽ bị xóa sau **300 giây** theo mặc định trên switch Cisco.
+
+```text
+show mac address-table
+clear mac address-table dynamic
+```
+
+### Ba kiểu chuyển mạch
+
+| Kiểu | Đọc đến đâu rồi chuyển | Ưu và nhược |
+| --- | --- | --- |
+| Store-and-forward | Nhận trọn frame, kiểm FCS | Chậm hơn chút, loại được frame lỗi |
+| Cut-through (fast-forward) | Vừa thấy MAC đích | Nhanh, chuyển cả frame lỗi |
+| Fragment-free | 64 byte đầu | Ở giữa: lọc được mảnh do va chạm |
+
+### Half duplex, full duplex
+
+Half duplex là bộ đàm: phát thì không nghe được, có thể va chạm và cần **CSMA/CD**. Full duplex là điện thoại: nói nghe cùng lúc, không có va chạm. Wi-Fi dùng **CSMA/CA** (tránh va chạm thay vì phát hiện).
+
+Mỗi cổng switch là một **collision domain** riêng. Cả switch (khi chưa chia VLAN) là một **broadcast domain**. Router mới chặn được broadcast.
+
+## Physical topology và logical topology
+
+| | Physical topology | Logical topology |
+| --- | --- | --- |
+| Trả lời | Thiết bị đặt ở đâu, dây cắm cổng nào | Mạng chia IP, VLAN ra sao, dữ liệu đi đường nào |
+| Dùng khi | Tìm dây, thay thiết bị | Cấu hình, phân tích đường đi |
+
+Vào làm quản trị mạng ở một công ty, hãy xin cả hai sơ đồ. Thiếu sơ đồ vật lý thì không biết dây nào là dây nào; thiếu sơ đồ logic thì không hiểu vì sao gói tin đi vòng.
+
+## Point-to-point, multiaccess và peer-to-peer
+
+- **Point-to-point**: liên kết riêng giữa đúng hai node, ví dụ hai router nối cáp serial chạy PPP hoặc HDLC.
+- **Multiaccess**: nhiều node chung một môi trường và phải dùng địa chỉ để phân biệt. Ethernet thuộc loại này.
+- **Peer-to-peer**: mô hình trao đổi ngang hàng giữa các máy, không liên quan đến kiểu liên kết.
+
+Chỗ hay nhầm: hai router nối trực tiếp bằng cổng Gigabit vẫn đang dùng công nghệ multiaccess, dù chỉ có hai thiết bị. Điều này sẽ quay lại khi học [OSPF](/writeups/ccna-theory/buoi-34-ospf-advanced-pointtopoint-passive-drbdr/): trên link Ethernet, OSPF vẫn bầu DR/BDR trừ khi bạn khai báo point-to-point.
+
+## Thực hành
+
+1. Dựng ba PC nối một switch 2960, đặt IP cùng mạng.
+2. `show mac address-table` ngay lúc đầu: bảng thường trống.
+3. Ping PC1 → PC2 trong Simulation Mode, xem frame ARP bị flood còn ICMP thì đi đúng cổng.
+4. Xem lại bảng MAC, đối chiếu với `ipconfig /all` trên từng PC.
+
+## Kinh nghiệm thực tế
+
+- Cần tìm một máy đang cắm cổng nào: lấy MAC của nó rồi `show mac address-table address <mac>`. Nhanh hơn lần theo dây.
+- Một cổng hiện rất nhiều MAC thường là phía sau có switch khác hoặc access point, không phải lỗi.
+- **Lệch duplex** là lỗi khó chịu vì link vẫn `up`: mạng chỉ chậm. Dấu hiệu trong `show interfaces` là late collision tăng ở đầu half, CRC error ở đầu full. Để cả hai đầu cùng `auto`, hoặc cùng đặt tay giống nhau.
+- CRC error tăng đều thì nghi dây hoặc đầu nối trước, đổi dây thử rồi mới đi sửa cấu hình.
+
+## Tự kiểm tra
+
+1. Switch học địa chỉ từ MAC nguồn hay MAC đích?
+2. Frame 40 byte được gọi là gì?
+3. Switch 24 cổng, chưa chia VLAN, có mấy collision domain và mấy broadcast domain?
+4. EtherType của ARP là gì?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. MAC nguồn.
+2. Runt.
+3. 24 collision domain (khi cả 24 cổng đang dùng), 1 broadcast domain.
+4. `0x0806`.
+
+</details>
+
+[← Buổi 6](/writeups/ccna-theory/buoi-6-he-co-so-packet-tracer-va-wireshark-icmp/) · [Buổi 8: Switch, ARP và SSH →](/writeups/ccna-theory/buoi-8-switch-mac-arp-ssh/)

@@ -1,137 +1,170 @@
 ---
 layout: page-toc
-title: "Buổi 19: Native VLAN và DTP"
+title: "Buổi 19: Trunk, native VLAN và DTP"
 permalink: /writeups/ccna-theory/buoi-19-vlan-trunk-native-dtp/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Native VLAN và DTP
+Bạn nối hai switch, không gõ gì về trunk, đôi khi nó tự thành trunk, đôi khi không. Và trên trunk có một VLAN đi "không mang thẻ tên". Hai chuyện đó, **DTP** và **native VLAN**, là nguồn gốc của rất nhiều lỗi khó hiểu và cả vài lỗ hổng bảo mật.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Native VLAN và DTP trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Phân biệt default, data, management, voice và native VLAN.
+- Giới hạn VLAN được đi qua trunk.
+- Đoán được hai cổng DTP sẽ thành trunk hay access.
 
-## 1. Tổng quan
+## Ôn lại
 
-VLAN nâng cao: Native VLAN, Trunk Allowed VLAN và DTP
-
-Ghi chú học tập CCNA - Switching, Routing & Wireless Essentials
-
-## 2. Ôn lại VLAN từ Buổi 18
-
-VLAN là cách chia một switch vật lý thành nhiều mạng logic nhỏ hơn. Khi chia VLAN, mỗi nhóm port có thể được tách thành một broadcast domain riêng. Điều này giúp giảm broadcast, dễ quản lý người dùng theo phòng ban và...
-
-| Khái niệm | Ý nghĩa | Lệnh/ghi nhớ |
-| --- | --- | --- |
-| VLAN | Mạng LAN ảo, chia switch thành các miền logic | vlan 2, vlan 3... |
-| Access port | Port thuộc một VLAN duy nhất, thường nối PC/printer/server | switchport mode access |
-| Trunk port | Port cho nhiều VLAN đi qua cùng một link, thường nối switch-switch | switchport mode trunk |
-| VLAN 1 | VLAN mặc định của switch Cisco | Mặc định toàn bộ port nằm ở VLAN 1 |
-| show vlan brief | Kiểm tra VLAN và port thuộc VLAN nào | Lệnh cần nhớ khi troubleshoot |
-
-## 3. Default VLAN
-
-Default VLAN là VLAN mặc định có sẵn trên switch. Với switch Cisco, VLAN mặc định thường là VLAN 1. Khi switch mới được bật lên, các port chưa cấu hình gì sẽ thuộc VLAN 1. Đây là lý do khi chạy show vlan brief, ta thấ...
-
-Điểm quan trọng: VLAN 1 là VLAN mặc định nên không xóa được và không đổi tên theo cách thông thường. Trong thiết kế thực tế, không nên dùng VLAN 1 cho traffic quan trọng nếu có thể tách riêng VLAN quản lý.
-
-## 4. Data VLAN
-
-Data VLAN là VLAN dành cho dữ liệu người dùng thông thường như truy cập web, gửi email, sử dụng phần mềm nội bộ hoặc truyền file. Ví dụ: VLAN 10 cho sinh viên, VLAN 20 cho giáo viên, VLAN 30 cho phòng tài vụ.
-
-## 5. Management VLAN
-
-Management VLAN là VLAN dùng để quản trị thiết bị mạng. Các địa chỉ IP quản trị của switch/router, SSH hoặc Telnet quản trị từ xa nên được đặt trong VLAN riêng. Cách này giúp người dùng thông thường không truy cập trự...
-
-## 6. Voice VLAN
-
-Voice VLAN dành cho thoại/video, tức traffic cần độ trễ thấp và ổn định. Trong thực tế, hệ thống IP Phone, video call hoặc livestream nội bộ có thể cần VLAN riêng để dễ áp dụng ưu tiên QoS.
-
-VLAN không chỉ là câu lệnh chia port. VLAN là tư duy phân vùng mạng theo mục đích sử dụng: người dùng, quản trị, thoại, server hoặc phòng ban.
-
-## 7. Trunk link và VLAN Tagging
-
-Khi một switch có nhiều VLAN và muốn các VLAN đó kéo dài sang switch khác, ta không thể dùng một sợi dây riêng cho mỗi VLAN nếu số VLAN lớn. Vì vậy cần trunk link. Trunk là đường kết nối cho phép nhiều VLAN đi qua cùn...
-
-Vấn đề đặt ra là: nếu nhiều VLAN cùng đi chung một đường, làm sao switch bên kia biết frame này thuộc VLAN 2 hay VLAN 3? Câu trả lời là VLAN tag. Khi frame đi vào trunk, switch gắn thêm VLAN ID để đánh dấu frame thuộc...
-
-| Trường hợp | Switch xử lý thế nào | Kết quả |
-| --- | --- | --- |
-| Frame từ VLAN 2 đi vào trunk | Gắn tag VLAN ID = 2 | Switch bên kia trả frame về đúng VLAN 2 |
-| Frame từ VLAN 3 đi vào trunk | Gắn tag VLAN ID = 3 | Switch bên kia trả frame về đúng VLAN 3 |
-| Frame đi ra access port | Gỡ tag trước khi gửi đến PC | PC không cần biết VLAN tag |
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Khái niệm | Ý nghĩa | Lệnh/ghi nhớ |
-| --- | --- | --- |
-| VLAN | Mạng LAN ảo, chia switch thành các miền logic | vlan 2, vlan 3... |
-| Access port | Port thuộc một VLAN duy nhất, thường nối PC/printer/server | switchport mode access |
-| Trunk port | Port cho nhiều VLAN đi qua cùng một link, thường nối switch-switch | switchport mode trunk |
-| VLAN 1 | VLAN mặc định của switch Cisco | Mặc định toàn bộ port nằm ở VLAN 1 |
-| show vlan brief | Kiểm tra VLAN và port thuộc VLAN nào | Lệnh cần nhớ khi troubleshoot |
-
-| Mục | Cách kiểm tra / ghi nhớ |
+| Khái niệm | Lệnh |
 | --- | --- |
-| Chủ đề | Native VLAN và DTP |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| VLAN: mạng LAN ảo, một broadcast domain | `vlan 2` |
+| Access port: thuộc một VLAN | `switchport mode access` |
+| Trunk port: nhiều VLAN trên một link | `switchport mode trunk` |
+| Kiểm tra | `show vlan brief` |
 
-## 10. Câu hỏi ôn tập
+## Các loại VLAN
 
-### Lý thuyết
+**Default VLAN.** Switch Cisco mới bật, mọi cổng nằm trong **VLAN 1**. VLAN 1 không xóa và không đổi tên được. Đừng để nó chở dữ liệu quan trọng.
 
-1. Native VLAN và DTP giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+**Data VLAN.** Lưu lượng người dùng: web, email, truyền file. Ví dụ VLAN 10 cho sinh viên.
 
-### Bài tập
+**Management VLAN.** Chứa IP quản trị của switch, router, dùng cho SSH. Tách ra để người dùng thường không chạm được.
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+**Voice VLAN.** Cho IP phone, cần trễ thấp và ổn định. Một cổng có thể vừa là data vừa là voice: điện thoại cắm vào switch, PC cắm vào điện thoại.
 
-## 11. Thuật ngữ quan trọng
+```text
+vlan 150
+ name VOICE
+interface fa0/5
+ switchport mode access
+ switchport access vlan 10
+ switchport voice vlan 150
+```
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
+VLAN là cách **phân vùng theo mục đích**, không chỉ là câu lệnh chia cổng.
+
+## Trunk và tag
+
+Nhiều VLAN mà mỗi VLAN một sợi dây thì không chịu nổi, nên dùng trunk. Switch gắn **tag 802.1Q** mang VLAN ID:
+
+| Frame | Switch xử lý | Kết quả |
 | --- | --- | --- |
-| VLAN | Mạng LAN ảo | Chia switch thành nhiều broadcast domain logic. |
-| Trunk | Liên kết mang nhiều VLAN | Dùng 802.1Q tag để vận chuyển nhiều VLAN qua một link. |
-| NAT | Chuyển đổi địa chỉ | Dịch private IP sang public IP khi ra ngoài. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Từ VLAN 2 đi vào trunk | Gắn tag 2 | Bên kia trả về VLAN 2 |
+| Từ VLAN 3 đi vào trunk | Gắn tag 3 | Bên kia trả về VLAN 3 |
+| Đi ra access port | Gỡ tag | PC không cần biết |
 
-## 12. Ghi nhớ nhanh
+## Native VLAN
 
-🔑 Native VLAN và DTP nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+**Native VLAN** là VLAN đi trên trunk **không gắn tag**. Frame không tag nhận vào trunk được xếp vào VLAN này. Mặc định là VLAN 1.
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+Hai đầu trunk **phải giống nhau**. Lệch thì traffic của VLAN này rò sang VLAN kia, và CDP sẽ cảnh báo `Native VLAN mismatch`.
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+```text
+vlan 999
+ name NATIVE-UNUSED
+interface g0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+```
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+Đổi native VLAN sang một VLAN không dùng là thói quen tốt, chống kiểu tấn công **VLAN hopping** bằng hai lớp tag.
 
-## Tham khảo
+### Lệch native VLAN thì chuyện gì xảy ra?
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+SW1 để native là VLAN 1, SW2 để native là VLAN 99.
+
+1. Máy ở VLAN 1 trên SW1 gửi broadcast.
+2. VLAN 1 là native nên SW1 đẩy ra trunk **không tag**.
+3. SW2 nhận frame không tag, tra native của mình và xếp nó vào **VLAN 99**.
+
+Frame vừa nhảy từ VLAN người dùng sang VLAN quản trị mà không qua router hay ACL nào. Hai đầu dây hiểu cùng một sự im lặng theo hai cách khác nhau. Trên switch Cisco, STP thường phát hiện sự lệch này và chặn VLAN liên quan, nên biểu hiện bạn thấy có thể là "một VLAN tự nhiên mất mạng" thay vì rò dữ liệu.
+
+## Allowed VLAN
+
+Mặc định trunk cho mọi VLAN đi qua. Nên chỉ cho phép VLAN cần thiết:
+
+```text
+interface g0/1
+ switchport trunk allowed vlan 10,20,99
+ switchport trunk allowed vlan add 30
+ switchport trunk allowed vlan remove 20
+```
+
+Cẩn thận: `allowed vlan 30` **không có `add`** sẽ thay cả danh sách bằng đúng VLAN 30. Đây là lỗi kinh điển làm mất mạng cả tòa nhà.
+
+## DTP
+
+**Dynamic Trunking Protocol** là giao thức riêng của Cisco để hai đầu thương lượng có làm trunk hay không.
+
+| Chế độ | Hành vi |
+| --- | --- |
+| `access` | Luôn là access |
+| `trunk` | Luôn là trunk, vẫn gửi DTP |
+| `dynamic desirable` | Chủ động đề nghị làm trunk |
+| `dynamic auto` | Chờ bên kia đề nghị |
+| `nonegotiate` | Không gửi DTP (dùng kèm `trunk` hoặc `access`) |
+
+| Đầu A \ Đầu B | auto | desirable | trunk | access |
+| --- | --- | --- | --- | --- |
+| **auto** | Access | Trunk | Trunk | Access |
+| **desirable** | Trunk | Trunk | Trunk | Access |
+| **trunk** | Trunk | Trunk | Trunk | Lỗi cấu hình |
+| **access** | Access | Access | Lỗi cấu hình | Access |
+
+Nhớ: **auto + auto = access**, vì không ai mở lời. Chế độ mặc định khác nhau theo dòng switch (2960 là `dynamic auto`).
+
+Thực tế nên đặt cứng và tắt DTP:
+
+```text
+interface g0/1
+ switchport mode trunk
+ switchport nonegotiate
+interface fa0/1
+ switchport mode access
+```
+
+Khi nối trunk tới router hoặc thiết bị không phải Cisco, DTP không có ý nghĩa, cứ đặt cứng.
+
+## Kiểm tra
+
+```text
+show interfaces trunk
+show interfaces g0/1 switchport
+show dtp interface g0/1
+show vlan brief
+```
+
+`show interfaces trunk` cho bốn thông tin: chế độ, native VLAN, VLAN được phép và VLAN đang thật sự hoạt động. Dòng `Administrative Mode` là cái bạn cấu hình, `Operational Mode` là cái đang chạy.
+
+## Gặp lỗi thì xem gì?
+
+| Triệu chứng | Nguyên nhân hay gặp |
+| --- | --- |
+| Không lên trunk | Auto + auto |
+| Một VLAN không qua được | Không nằm trong allowed, hoặc chưa tạo VLAN ở switch bên kia |
+| Log `Native VLAN mismatch` | Hai đầu khác native VLAN |
+
+## Kinh nghiệm thực tế
+
+- Sửa allowed list luôn gõ `add` hoặc `remove`, trừ khi thật sự muốn thay cả danh sách.
+- Cổng dành cho người dùng phải là `mode access`. Để `dynamic` thì ai cắm laptop giả làm switch cũng có thể xin trunk.
+- Cổng trống: cho vào một VLAN "đỗ xe" không dùng rồi `shutdown`.
+
+## Tự kiểm tra
+
+1. Native VLAN mặc định là mấy? Frame của nó có tag không?
+2. `desirable` nối với `auto` ra gì?
+3. Trunk đang cho 10, 20. Gõ `switchport trunk allowed vlan 30` thì còn gì?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. VLAN 1, không tag.
+2. Trunk.
+3. Chỉ còn VLAN 30.
+
+</details>
+
+[← Buổi 18](/writeups/ccna-theory/buoi-18-switching-vlan-trunk/) · [Buổi 20: Inter-VLAN routing →](/writeups/ccna-theory/buoi-20-intervlan-routing/)

@@ -1,170 +1,161 @@
 ---
 layout: page-toc
-title: "Buổi 15: Transport và Application Layer"
+title: "Buổi 15: Transport layer và application layer"
 permalink: /writeups/ccna-theory/buoi-15-transport-application-layer/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Transport và Application Layer
+Bạn vừa nghe nhạc, vừa mở ba tab web, vừa nhận email. Tất cả cùng đi qua một card mạng, một địa chỉ IP. Làm sao máy biết gói nào của nhạc, gói nào của tab thứ hai? Câu trả lời nằm ở **Transport layer** và những con số gọi là **port**.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Transport và Application Layer trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Phân biệt TCP và UDP và chọn đúng cho từng việc.
+- Hiểu port và socket.
+- Mô tả bắt tay ba bước và đóng kết nối TCP.
+- Biết DNS, HTTP, email và vài dịch vụ tầng Application.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 15 trên YouTube](https://www.youtube.com/watch?v=b8hU8E2E_fE).
 
-TCP/UDP; Port Number; Three-Way Handshake; DNS; HTTP/HTTPS; Email
+## Transport layer làm gì?
 
-| --- | --- |
-| Buổi số | Buổi 15 |
-| Link video | https://www.youtube.com/watch?v=b8hU8E2E_fE |
+IP đưa gói đến đúng **máy**. Transport layer đưa dữ liệu đến đúng **ứng dụng** trên máy đó. Nó nằm trên IP, không thay thế IP, và lo:
 
-Sau buổi học này, sinh viên sẽ:
+- Theo dõi từng cuộc trao đổi giữa các ứng dụng.
+- Chia dữ liệu thành mảnh và ghép lại đúng thứ tự.
+- Nhận diện ứng dụng bằng số port.
+- Gộp nhiều cuộc trao đổi chung một đường truyền (multiplexing).
 
-Hiểu vị trí và vai trò của Transport Layer trong mô hình TCP/IP và OSI.
+## TCP và UDP
 
-Phân biệt được TCP và UDP theo độ tin cậy, tốc độ, cách thiết lập kết nối và ứng dụng thực tế.
+TCP như gửi bảo đảm có ký nhận. UDP như thả bưu thiếp vào hòm.
 
-## 2. Bối cảnh buổi học: hoàn thiện các tầng TCP/IP
-
-Khái niệm chính: Buổi học chuyển từ các nội dung về IP, IPv6 và ICMP sang hai tầng còn lại trong bộ giao thức TCP/IP: Transport Layer và Application Layer.
-
-Ví dụ thực tế: Khi mở trình duyệt để truy cập website, IP giúp tìm đúng máy chủ, còn TCP/UDP và các giao thức ứng dụng quyết định cách dữ liệu web được gửi, nhận, kiểm tra và hiển thị.
-
-- Buổi này liên kết kiến thức IP với ứng dụng thực tế.
-- Transport Layer là cầu nối giữa IP và ứng dụng.
-- Application Layer là nơi người dùng trực tiếp tương tác qua trình duyệt, email, DNS...
-
-## 3. Transport Layer là gì?
-
-Khái niệm chính: Transport Layer là tầng chịu trách nhiệm vận chuyển dữ liệu logic giữa các tiến trình ứng dụng chạy trên các host khác nhau. Tầng này nằm trên IP Layer và dưới Application Layer.
-
-Ví dụ thực tế: Máy tính của bạn chạy Web Browser kết nối đến Web Server. Transport Layer giúp dữ liệu từ trình duyệt đi đến đúng dịch vụ web trên server, thay vì lẫn với email, DNS hoặc ứng dụng khác.
-
-- Transport Layer không thay thế IP
-- nó hoạt động bên trên IP.
-- Tầng này quản lý các cuộc hội thoại/phiên truyền dữ liệu giữa ứng dụng.
-- Hai giao thức đại diện quan trọng nhất là TCP và UDP.
-
-Các nhiệm vụ chính của Transport Layer:
-
-## 4. TCP và UDP
-
-Khái niệm chính: TCP (Transmission Control Protocol) là giao thức hướng kết nối, có kiểm soát lỗi, xác nhận và truyền lại. UDP (User Datagram Protocol) là giao thức không hướng kết nối, nhẹ hơn, ít kiểm soát hơn và th...
-
-Ví dụ thực tế: Tải file, web, email thường dùng TCP vì cần đủ dữ liệu. Gọi video/âm thanh thời gian thực, DNS query hoặc một số dịch vụ streaming có thể dùng UDP vì cần nhanh.
-
-- TCP ưu tiên độ tin cậy.
-- UDP ưu tiên tốc độ và độ nhẹ.
-- TCP header lớn hơn UDP header, vì chứa nhiều trường điều khiển hơn.
-
-| Tiêu chí | TCP | UDP |
+| | TCP | UDP |
 | --- | --- | --- |
+| Kết nối | Bắt tay trước khi gửi | Gửi luôn |
+| Xác nhận, gửi lại | Có | Không |
+| Giữ thứ tự | Có | Không |
+| Điều khiển luồng | Có (window) | Không |
+| Header | 20 byte trở lên | 8 byte |
+| Ưu tiên | Đầy đủ, đúng | Nhanh, nhẹ |
+| Dùng cho | Web, email, truyền file, SSH | DNS, DHCP, thoại, video trực tiếp, TFTP |
 
-## 5. TCP/UDP Header, Port Number và Socket
+Gọi video mà chờ gửi lại một khung hình cũ thì vô ích, nên bỏ qua và đi tiếp. Tải file thì thiếu một byte cũng hỏng. (HTTP/3 chạy trên QUIC, mà QUIC dùng UDP và tự lo độ tin cậy.)
 
-Khái niệm chính: Port Number là số định danh dịch vụ ở Transport Layer. Source Port xác định cổng phía gửi, Destination Port xác định dịch vụ phía nhận. Socket Pair là cặp thông tin gồm IP nguồn, port nguồn, IP đích v...
+## Header và port
 
-Ví dụ thực tế: Khi bạn truy cập web, máy bạn mở một source port tạm thời như 51524, kết nối đến destination port 443 của server HTTPS. Nhờ vậy server biết đây là kết nối web bảo mật.
-
-- Port giúp dữ liệu đến đúng dịch vụ.
-- Source Port thường là cổng tạm thời phía client.
-- Destination Port thường là cổng dịch vụ phía server.
-
-Một số trường quan trọng trong TCP header:
-
-| Trường | Ý nghĩa | Ghi nhớ nhanh |
-
-## 6. TCP Three-Way Handshake
-
-Khái niệm chính: TCP three-way handshake là quá trình thiết lập kết nối TCP gồm ba bước: SYN, SYN-ACK và ACK. Quá trình này giúp hai bên thống nhất rằng cả hai đều sẵn sàng gửi/nhận dữ liệu.
-
-Ví dụ thực tế: Khi trình duyệt mở kết nối HTTPS đến web server, TCP thường phải bắt tay ba bước trước, sau đó mới truyền HTTP/HTTPS data.
-
-- Bước 1: Client gửi SYN.
-- Bước 2: Server trả SYN + ACK.
-- Bước 3: Client gửi ACK.
-- Sau đó dữ liệu mới được truyền trong phiên TCP.
-
-Quy trình bắt tay ba bước:
-
-## 7. Ngắt kết nối TCP
-
-Khái niệm chính: Ngắt kết nối TCP là quá trình hai bên dùng cờ FIN và ACK để đóng phiên làm việc một cách có kiểm soát.
-
-Ví dụ thực tế: Khi tải xong file hoặc đóng tab trình duyệt, kết nối TCP có thể được đóng bằng các gói FIN/ACK.
-
-- FIN dùng để yêu cầu kết thúc.
-- ACK dùng để xác nhận đã nhận yêu cầu.
-- Đóng kết nối có kiểm soát giúp tránh mất dữ liệu còn đang truyền.
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
+| Trường TCP | Ý nghĩa |
 | --- | --- |
-| Buổi số | Buổi 15 |
-| Link video | https://www.youtube.com/watch?v=b8hU8E2E_fE |
+| Source Port, Destination Port | Ứng dụng gửi và nhận |
+| Sequence Number | Vị trí của dữ liệu để ghép đúng thứ tự |
+| Acknowledgment Number | Byte tiếp theo đang chờ nhận |
+| Flags | SYN, ACK, FIN, RST, PSH, URG |
+| Window | Còn nhận được bao nhiêu |
+| Checksum | Phát hiện lỗi |
 
-| Mục | Cách kiểm tra / ghi nhớ |
+UDP chỉ có bốn trường: port nguồn, port đích, độ dài, checksum.
+
+| Dải port | Tên |
 | --- | --- |
-| Chủ đề | Transport và Application Layer |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| 0–1023 | Well-known |
+| 1024–49151 | Registered |
+| 49152–65535 | Dynamic (cổng tạm của client) |
 
-## 10. Câu hỏi ôn tập
+Mở web HTTPS, máy bạn chọn port nguồn tạm, ví dụ 51524, và gửi đến port đích 443. Server trả lời thì đảo hai số lại. **Socket** là cặp IP:port; một kết nối xác định bởi hai socket, ví dụ `192.168.1.10:51524` ↔ `203.0.113.5:443`. Mở hai tab là hai port nguồn khác nhau, nên không lẫn.
 
-### Lý thuyết
-
-1. Transport và Application Layer giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| Port | Giao thức | Tầng 4 |
 | --- | --- | --- |
-| Transport và Application Layer | Chủ đề chính | Khái niệm trọng tâm cần nắm trong bài. |
-| Topology | Sơ đồ mạng | Cách các thiết bị được kết nối trong lab. |
-| Verification | Kiểm tra | Bước xác nhận cấu hình hoạt động đúng. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| 20, 21 | FTP (dữ liệu, điều khiển) | TCP |
+| 22 | SSH | TCP |
+| 23 | Telnet | TCP |
+| 25 | SMTP | TCP |
+| 53 | DNS | UDP và TCP |
+| 67, 68 | DHCP (server, client) | UDP |
+| 69 | TFTP | UDP |
+| 80 | HTTP | TCP |
+| 110 | POP3 | TCP |
+| 143 | IMAP | TCP |
+| 161, 162 | SNMP | UDP |
+| 443 | HTTPS | TCP (UDP với HTTP/3) |
 
-## 12. Ghi nhớ nhanh
+## Bắt tay ba bước
 
-🔑 Transport và Application Layer nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+| Bước | Ai gửi | Cờ | Nghĩa |
+| --- | --- | --- | --- |
+| 1 | Client → Server | SYN | "Tôi muốn nói chuyện, số bắt đầu của tôi là x" |
+| 2 | Server → Client | SYN, ACK | "Được, tôi chờ x+1, số của tôi là y" |
+| 3 | Client → Server | ACK | "Tôi chờ y+1" |
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+Sau đó dữ liệu mới chạy. Với HTTPS còn thêm bước bắt tay TLS trước khi gửi HTTP.
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+Trong khi truyền, bên nhận ACK những gì đã có; không thấy ACK thì bên gửi phát lại. **Window size** cho phép gửi nhiều mảnh trước khi chờ xác nhận, và thu nhỏ lại khi bên nhận đuối.
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+### Vì sao ba bước mà không phải hai?
 
-## Tham khảo
+Thử bỏ bước thứ ba. Một gói SYN cũ bị kẹt trên mạng, đến nơi khi client đã bỏ đi từ lâu. Server tưởng có khách, dành sẵn tài nguyên rồi ngồi chờ một người không tồn tại.
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+Bước ba buộc client xác nhận: "Đúng, tôi vừa gọi, và tôi nghe rõ số của anh." Với gói SYN cũ, client sẽ trả **RST** thay vì ACK, và chuyện dừng ở đó. Nói cách khác, sau ba bước **cả hai** đều biết bên kia nghe được mình.
+
+### Mất một mảnh thì sao?
+
+Client gửi ba mảnh, mỗi mảnh 100 byte, bắt đầu từ số 1:
+
+| Gửi | Tới nơi? | Server trả |
+| --- | --- | --- |
+| Byte 1–100 | Có | ACK 101 |
+| Byte 101–200 | **Mất** | |
+| Byte 201–300 | Có | ACK 101 (lặp lại) |
+| Gửi lại 101–200 | Có | ACK 301 |
+
+ACK luôn mang nghĩa "tôi đang chờ byte này". Server nhận được mảnh ba nhưng vẫn đòi 101, và client hiểu ngay mảnh nào thiếu. Khi lỗ hổng được vá, một ACK 301 xác nhận cả hai mảnh cùng lúc.
+
+## Đóng kết nối
+
+Mỗi chiều đóng riêng, thường thành bốn bước: FIN → ACK, rồi FIN → ACK từ phía kia. Đóng có kiểm soát để dữ liệu còn trên đường không bị mất. Cờ **RST** thì cắt ngay, hay gặp khi bạn gõ vào port không có dịch vụ nào nghe.
+
+## Tầng Application
+
+| Dịch vụ | Giao thức | Ghi chú |
+| --- | --- | --- |
+| Tên miền | DNS | Đổi tên thành IP ([Buổi 16](/writeups/ccna-theory/buoi-16-dns-network-security-small-network/)) |
+| Web | HTTP, HTTPS | HTTPS là HTTP bọc trong TLS |
+| Gửi mail | SMTP | Client → server và server → server |
+| Nhận mail | POP3, IMAP | POP3 thường tải về máy, IMAP đồng bộ, giữ trên server |
+| Cấp IP | DHCP | |
+| Truyền file | FTP, TFTP | TFTP đơn giản, hay dùng để nạp IOS |
+
+Mô hình **client–server**: client hỏi, server phục vụ. **Peer-to-peer**: mỗi máy vừa hỏi vừa phục vụ.
+
+Request web điển hình: `GET /index.html`, server trả mã trạng thái: `200` OK, `301` chuyển hướng, `404` không tìm thấy, `500` lỗi server.
+
+## Thực hành
+
+1. Gõ `netstat -ano` trên Windows, tìm kết nối đến port 443.
+2. Wireshark, lọc `tcp.flags.syn == 1`, mở một trang web và chỉ ra ba bước bắt tay.
+3. Packet Tracer: thêm Server, bật HTTP và DNS, mở web từ PC trong Simulation Mode, quan sát thứ tự DNS → TCP → HTTP.
+
+## Kinh nghiệm thực tế
+
+- Ping được mà dịch vụ không vào: thử đúng port, trên Windows dùng `Test-NetConnection <ip> -Port 443`.
+- Bị **từ chối ngay** (RST) thường là tới được máy nhưng không có dịch vụ nghe. **Treo lâu rồi timeout** thường là firewall bỏ gói.
+- Viết ACL mà nhầm TCP với UDP là lỗi rất hay gặp, nhất là DNS và TFTP.
+
+## Tự kiểm tra
+
+1. DHCP dùng TCP hay UDP, port nào?
+2. Server trả SYN-ACK. Client gửi gì tiếp?
+3. Hai tab cùng mở một website, server phân biệt bằng gì?
+4. Vì sao thoại IP chọn UDP?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. UDP, 67 và 68.
+2. ACK.
+3. Port nguồn khác nhau (hoặc trên HTTP/2 là các stream trong cùng một kết nối).
+4. Độ trễ quan trọng hơn việc nhận đủ; gói đến muộn không còn giá trị.
+
+</details>
+
+[← Buổi 14](/writeups/ccna-theory/buoi-14-icmp-ping-traceroute/) · [Buổi 16: DNS, bảo mật và mạng nhỏ →](/writeups/ccna-theory/buoi-16-dns-network-security-small-network/)

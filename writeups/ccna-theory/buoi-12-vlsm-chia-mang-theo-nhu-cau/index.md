@@ -1,174 +1,112 @@
 ---
 layout: page-toc
-title: "Buổi 12: VLSM"
+title: "Buổi 12: VLSM, chia mạng theo nhu cầu"
 permalink: /writeups/ccna-theory/buoi-12-vlsm-chia-mang-theo-nhu-cau/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# VLSM
+Công ty có một phòng 110 máy, một phòng 10 máy và vài đường nối giữa các router chỉ cần đúng 2 địa chỉ. Nếu chia mọi mạng bằng nhau, đường nối router cũng ngốn mấy chục địa chỉ để dùng có 2. **VLSM** cho phép cắt mỗi miếng một cỡ.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của VLSM trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Hiểu vì sao chia đều gây lãng phí.
+- Chọn được prefix vừa đủ cho một số host.
+- Chia một dải địa chỉ theo nhu cầu mà không chồng lấn.
 
-## 1. Mẹo ghi nhớ nhanh
+Cần nắm chắc [Buổi 11](/writeups/ccna-theory/buoi-11-ipv4-subnetting/) trước: chưa tính được network và broadcast thì chưa làm VLSM được.
 
-Sau buổi học này, sinh viên sẽ:
+## Ôn nhanh: chia đều
 
-Ôn lại cách xác định network address, broadcast address, first usable và last usable của một subnet.
+Chia `192.168.1.0/24` thành 8 mạng: mượn 3 bit được `/27`, mỗi mạng 32 địa chỉ, 30 host dùng được.
 
-Giải thích được khái niệm VLSM (Variable Length Subnet Mask) - chia mạng với subnet mask có độ dài khác nhau.
+Vấn đề: mạng chỉ cần 10 máy mà được cấp `/26` (62 host) thì thừa hơn 50 địa chỉ. Mạng cần 110 máy thì `/27` lại không đủ.
 
-Biết chọn prefix phù hợp dựa trên số host yêu cầu của từng mạng.
+## FLSM và VLSM
 
-Nắm nguyên tắc chia subnet theo thứ tự từ mạng cần nhiều host nhất đến mạng cần ít host nhất.
-
-Thực hiện được bài toán chia IP theo nhu cầu và liệt kê đầy đủ subnet, usable host range, broadcast.
-
-## 2. Ôn tập kiến thức chia IP từ buổi trước
-
-Khái niệm chính: Subnetting là quá trình chia một block IP lớn thành nhiều subnet nhỏ hơn. Ở buổi trước, sinh viên đã học cách tìm địa chỉ mạng, địa chỉ quảng bá, địa chỉ đầu, địa chỉ cuối và chia đều một mạng thành 2...
-
-- Trước khi học chia nâng cao, ta phải chắc lại cách đọc một dải IP: mạng bắt đầu ở đâu, kết thúc ở đâu, IP nào gán được cho máy, IP nào không được gán.
-
-Ví dụ thực tế: Với 192.168.1.0/24 chia thành 8 mạng, ta mượn 3 bit, được /27, mỗi subnet có 32 địa chỉ và 30 địa chỉ usable.
-
-- Buổi 11 là nền tảng bắt buộc để học Buổi 12.
-- Nếu chưa tính được network/broadcast thì chưa nên làm VLSM.
-- Chia đều subnet còn gọi là chia theo cùng kích thước subnet.
-
-- Mọi bài VLSM đều bắt đầu từ kỹ năng subnetting cơ bản.
-
-## 3. Vấn đề của cách chia đều subnet
-
-Khái niệm chính: Chia đều subnet nghĩa là mọi subnet con có cùng kích thước và cùng subnet mask. Cách này dễ tính nhưng có thể gây lãng phí địa chỉ khi mỗi mạng con có nhu cầu host khác nhau.
-
-Ví dụ thực tế: Một mạng chỉ cần 10 host nhưng được cấp subnet /26 có 62 host usable thì thừa hơn 50 địa chỉ IP.
-
-- Chia đều dễ làm nhưng không tối ưu. Buổi 12 chuyển sang chia theo nhu cầu.
-
-## 4. Bảng prefix /25 đến /30 và số host usable
-
-Khái niệm chính: Khi tăng prefix từ /25 lên /30, số bit network tăng và số bit host giảm. Vì số host usable bằng 2^h - 2, prefix càng lớn thì số host dùng được trong mỗi subnet càng ít.
-
-- Prefix càng lớn thì miếng bánh càng nhỏ. /25 là miếng lớn, /30 là miếng rất nhỏ chỉ đủ cho hai đầu kết nối.
-
-Ví dụ thực tế: /27 có 5 bit host nên có 2^5 = 32 địa chỉ, usable host = 30. /30 có 2 bit host nên có 4 địa chỉ, usable host = 2.
-
-- Công thức usable host: 2^(số bit host) - 2.
-- Prefix mới càng lớn thì subnet càng nhỏ.
-- /30 thường dùng cho kết nối point-to-point giữa hai router vì chỉ cần 2 địa chỉ usable.
-
-- Để chọn prefix, hãy hỏi: mạng này cần bao nhiêu host usable?
-
-## 5. VLSM - chia subnet theo nhu cầu
-
-Khái niệm chính: VLSM (Variable Length Subnet Mask) là kỹ thuật chia một block IP thành các subnet có độ dài subnet mask khác nhau, nhằm cấp phát địa chỉ theo đúng nhu cầu host của từng mạng.
-
-- VLSM là cách cắt miếng bánh IP không đều: mạng đông máy lấy phần lớn, mạng ít máy lấy phần nhỏ.
-
-Ví dụ thực tế: Trong topology có các mạng LAN cần nhiều host và các đường kết nối router-router chỉ cần 2 host, VLSM cho phép dùng /27 cho LAN lớn và /30 cho kết nối point-to-point để tiết kiệm IP.
-
-- VLSM giúp giảm lãng phí địa chỉ IPv4.
-- Các subnet sau khi chia phải không chồng lấn nhau.
-- Một block lớn có thể được chia tiếp thành nhiều block nhỏ hơn.
-
-## 6. Nguyên tắc quan trọng: chia mạng lớn trước, mạng nhỏ sau
-
-Khái niệm chính: Khi chia VLSM, cần sắp xếp các mạng theo số host yêu cầu từ lớn đến nhỏ, sau đó cấp phát subnet lớn trước, dùng phần còn lại để tiếp tục chia cho các mạng nhỏ hơn.
-
-Ví dụ thực tế: Nếu có các mạng cần 110, 50, 20, 10, 2, 2 host thì phải cấp cho 110 host trước, sau đó 50, rồi 20, 10 và cuối cùng là các mạng 2 host.
-
-- Luôn sắp xếp nhu cầu host giảm dần.
-- Chọn subnet nhỏ nhất nhưng vẫn đủ usable host.
-- Sau khi cấp một subnet, phần địa chỉ còn lại được dùng để chia tiếp.
-
-- Sai thứ tự chia là lỗi phổ biến nhất trong VLSM.
-
-## 7. Ví dụ mẫu: chia 192.168.1.0/24 theo nhu cầu
-
-Khái niệm chính: Bài toán VLSM có thể giải bằng cách lặp lại ba việc: xác định số host cần, chọn số bit host phù hợp, cấp subnet đầu tiên còn trống theo đúng prefix.
-
-- Ta lấy mạng gốc như một miếng bánh. Cấp phần đủ lớn cho mạng 110 host trước, rồi lấy phần còn lại chia tiếp cho 50 host, 20 host, 10 host và các mạng 2 host.
-
-Ví dụ thực tế: Với 192.168.1.0/24: 110 host dùng /25, 50 host dùng /26, 20 host dùng /27, 10 host dùng /28, mỗi mạng 2 host dùng /30.
-
-- 110 host cần 7 bit host vì 2^7 - 2 = 126.
-- 50 host cần 6 bit host vì 2^6 - 2 = 62.
-- 2 host cần 2 bit host vì 2^2 - 2 = 2.
-
-- Cách làm không phải học thuộc đáp án, mà là hiểu cách lấy phần còn lại để chia tiếp.
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Tiêu chí | FLSM - chia đều | VLSM - chia theo nhu cầu |
+| | FLSM (chia đều) | VLSM (chia theo nhu cầu) |
 | --- | --- | --- |
-| Tên đầy đủ | Fixed Length Subnet Mask | Variable Length Subnet Mask |
-| Subnet mask | Tất cả subnet cùng prefix | Các subnet có thể khác prefix |
-| Cách chia | Chia thành các phần bằng nhau | Mạng lớn lấy phần lớn, mạng nhỏ lấy phần nhỏ |
-| Ưu điểm | Dễ tính, dễ học ban đầu | Tiết kiệm IP, sát thực tế |
-| Nhược điểm | Dễ lãng phí khi nhu cầu host khác nhau | Cần tính cẩn thận để tránh overlap |
-| Ví dụ | Tất cả mạng đều /27 | 110 host /25, 50 host /26, 2 host /30 |
+| Prefix | Mọi subnet giống nhau | Mỗi subnet một khác |
+| Ưu | Dễ tính | Tiết kiệm địa chỉ |
+| Nhược | Lãng phí | Phải cẩn thận để không chồng lấn |
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | VLSM |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+VLSM chỉ dùng được với giao thức định tuyến **classless**, tức gửi kèm mask (OSPF, EIGRP, RIPv2, BGP).
 
-## 10. Câu hỏi ôn tập
+## Chọn prefix
 
-### Lý thuyết
+Tìm h nhỏ nhất sao cho **2^h − 2 ≥ số host cần**, rồi prefix = 32 − h.
 
-1. VLSM giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+| Cần tối đa | h | Prefix | Cỡ khối |
+| --- | --- | --- | --- |
+| 2 | 2 | /30 | 4 |
+| 6 | 3 | /29 | 8 |
+| 14 | 4 | /28 | 16 |
+| 30 | 5 | /27 | 32 |
+| 62 | 6 | /26 | 64 |
+| 126 | 7 | /25 | 128 |
 
-### Bài tập
+Nhớ tính cả địa chỉ của gateway (cổng router) vào số host cần.
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+## Ba bước, và một nguyên tắc
 
-## 11. Thuật ngữ quan trọng
+1. Sắp nhu cầu **từ lớn đến nhỏ**.
+2. Chọn prefix vừa đủ cho mạng đầu danh sách.
+3. Cấp khối trống đầu tiên, rồi chia tiếp phần còn lại.
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| VLSM | Subnet mask biến đổi | Chia subnet theo nhu cầu host khác nhau. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+Cấp mạng lớn trước vì một khối phải bắt đầu ở bội số của cỡ nó. Cấp mạng nhỏ trước dễ làm phần còn lại bị vụn, không đủ chỗ liền cho mạng lớn.
 
-## 12. Ghi nhớ nhanh
+### Làm ngược thì hỏng thế nào?
 
-🔑 VLSM nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+Giả sử bạn cấp đường nối router trước: `192.168.1.0/30`. Địa chỉ trống kế tiếp là `.4`, nên bạn đặt luôn phòng 110 máy vào `192.168.1.4/25`.
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+Sai rồi. Khối `/25` chỉ có thể bắt đầu ở `.0` hoặc `.128`. Với router, `.4/25` là một địa chỉ **nằm trong** mạng `192.168.1.0/25`, tức là chồng lên đường nối bạn vừa cấp.
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+Còn nếu rải mạng nhỏ lung tung, ví dụ một `/28` ở `.0` và một `/28` ở `.128`, thì cả hai nửa đều đã dính. Vẫn trống tới 224 địa chỉ mà không còn chỗ cho **một** khối `/25` nào. Giống bãi đỗ xe: xe máy đỗ rải rác thì xe buýt hết chỗ, dù bãi còn rất rộng.
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+## Ví dụ: chia 192.168.1.0/24
 
-## Tham khảo
+Nhu cầu: 110, 50, 20, 10, 2 và 2 host.
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+| Mạng | Cần | Prefix | Network | Dải dùng được | Broadcast |
+| --- | --- | --- | --- | --- | --- |
+| LAN A | 110 | /25 | 192.168.1.0 | .1 – .126 | .127 |
+| LAN B | 50 | /26 | 192.168.1.128 | .129 – .190 | .191 |
+| LAN C | 20 | /27 | 192.168.1.192 | .193 – .222 | .223 |
+| LAN D | 10 | /28 | 192.168.1.224 | .225 – .238 | .239 |
+| WAN 1 | 2 | /30 | 192.168.1.240 | .241 – .242 | .243 |
+| WAN 2 | 2 | /30 | 192.168.1.244 | .245 – .246 | .247 |
+
+Còn trống `192.168.1.248/29` để dành. Mẹo kiểm tra: broadcast của mạng trước cộng 1 phải ra network của mạng sau.
+
+## Thực hành trong Packet Tracer
+
+1. Dựng ba router nối nhau, mỗi router một hoặc hai LAN.
+2. Gán địa chỉ theo bảng trên: gateway lấy địa chỉ đầu, PC lấy địa chỉ cuối.
+3. Nhập mask dạng thập phân, ví dụ `/30` là `255.255.255.252`.
+4. `show ip interface brief` rồi ping từng cặp nối trực tiếp.
+
+Nếu router báo `% 192.168.1.0 overlaps with GigabitEthernet0/0`, bạn đã cấp hai khối đè lên nhau.
+
+## Kinh nghiệm thực tế
+
+- Chừa chỗ cho tương lai. Phòng đang 50 người mà cấp đúng `/26` thì chỉ còn chỗ cho 11 thiết bị nữa (62 trừ 50 máy và 1 gateway), nhất là khi mỗi người có cả điện thoại.
+- Ghi bảng cấp phát vào một chỗ (spreadsheet hoặc công cụ IPAM). Không ghi thì vài tháng sau không ai biết dải nào còn trống.
+- Cấp các khối liền nhau theo khu vực để sau này gộp route (summarization) được.
+
+## Tự kiểm tra
+
+1. Cần 60 host thì chọn prefix nào? Cần 63 thì sao?
+2. Chia `10.0.0.0/24` cho 100, 25 và 2 host.
+3. Vì sao cấp mạng lớn trước?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. 60 host: `/26`. 63 host: `/25`, vì `/26` chỉ có 62.
+2. `10.0.0.0/25`, `10.0.0.128/27`, `10.0.0.160/30`.
+3. Để phần còn lại không bị vụn và mỗi khối bắt đầu đúng ranh giới của nó.
+
+</details>
+
+[← Buổi 11](/writeups/ccna-theory/buoi-11-ipv4-subnetting/) · [Buổi 13: IPv6 →](/writeups/ccna-theory/buoi-13-ipv6/)

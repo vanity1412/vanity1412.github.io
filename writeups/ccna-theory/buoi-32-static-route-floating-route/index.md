@@ -1,127 +1,158 @@
 ---
 layout: page-toc
-title: "Buổi 32: Floating Static Route"
+title: "Buổi 32: Floating static route"
 permalink: /writeups/ccna-theory/buoi-32-static-route-floating-route/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Floating Static Route
+Công ty có hai đường ra: cáp quang chính và một đường dự phòng chậm hơn. Bạn muốn bình thường đi cáp quang, chỉ khi nó đứt mới đi đường kia, và không phải dậy lúc nửa đêm để đổi cấu hình. **Floating static route** làm đúng việc đó.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Floating Static Route trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Viết được ba kiểu static route.
+- Hiểu administrative distance.
+- Cấu hình và kiểm thử đường dự phòng cho IPv4, IPv6.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 32 trên YouTube](https://www.youtube.com/watch?v=Sy7D3xMMOQw).
 
-Tài liệu học tập CCNA - biên soạn từ transcript bài giảng
+## Ba kiểu khai báo
 
-Sơ đồ tổng quan: đường chính và đường dự phòng bằng Floating Static Route
+```text
+! Next-hop: chỉ địa chỉ router kế tiếp
+ip route 10.0.4.0 255.255.255.0 10.0.12.2
 
-| Nguồn video | https://www.youtube.com/watch?v=Sy7D3xMMOQw |
+! Exit interface: chỉ cổng đi ra
+ip route 10.0.4.0 255.255.255.0 s0/0/0
+
+! Fully specified: cả hai
+ip route 10.0.4.0 255.255.255.0 g0/0 10.0.12.2
+```
+
+| Kiểu | Đặc điểm |
 | --- | --- |
-| Chủ đề | Static route, default route, floating static route, AD, IPv4/IPv6 |
-| Mục tiêu | Hiểu cách router chọn đường, cấu hình tuyến dự phòng và kiểm tra bảng định tuyến |
-| Ghi chú Glasp | Đã tìm Glasp nhưng không thấy highlight trực tiếp phù hợp cho video này |
+| Next-hop | Next-hop là IP của router đối diện trên link chung. Router phải tra thêm lần nữa để biết đi cổng nào |
+| Exit interface | Hợp với link point-to-point (serial). Trên Ethernet, router coi như mọi đích đều nối thẳng và ARP cho từng địa chỉ, nên tránh |
+| Fully specified | Rõ nhất. **Bắt buộc** với IPv6 khi next-hop là link-local |
 
-## 2. Ôn lại 3 kiểu static route
+## Administrative distance
 
-Trong buổi này, thầy nhắc lại rằng static route có thể gõ theo nhiều cách. Cách nào cũng nhằm mục tiêu là giúp router biết phải đưa gói tin ra đâu khi muốn đến một mạng đích nhất định.
+AD là độ tin cậy của **nguồn** route. Cùng một đích mà có nhiều nguồn thì AD **thấp nhất** được đưa vào bảng.
 
-Ba kiểu khai báo static route: next-hop, exit-interface và fully specified
-
-## 3. Next-hop static route
-
-Next-hop là địa chỉ IP của router kế tiếp, thường là địa chỉ nằm đối diện với router hiện tại trên đường kết nối giữa hai router.
-
-## 4. Exit-interface static route
-
-Exit-interface là cổng mà router sẽ dùng để đẩy gói tin ra ngoài. Cách này dễ hình dung trong đường point-to-point, nhưng trên Ethernet có thể gây nhập nhằng nếu không chỉ rõ next-hop.
-
-## 5. Fully specified static route
-
-Fully specified route ghi cả exit-interface và next-hop. Cách này rõ ràng hơn, đặc biệt hữu ích với IPv6 khi next-hop là link-local address.
-
-## 6. Administrative Distance và Floating Static Route
-
-Administrative Distance (AD) là độ tin cậy/độ ưu tiên của nguồn tuyến đường. Trên Cisco, static route mặc định có AD = 1. Route nào có AD thấp hơn sẽ được ưu tiên đưa vào bảng định tuyến.
-
-AD quyết định route nào được ưu tiên nếu nhiều route cùng đến một đích
-
-Floating static route làm đường dự phòng khi primary route bị down
-
-## 7. Cấu hình floating static route IPv4
-
-Trong demo, R1 có một đường chính đi qua R2 và một đường dự phòng đi qua R3. Đường dự phòng được gõ thêm số AD cao hơn, ví dụ 5.
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Nguồn video | https://www.youtube.com/watch?v=Sy7D3xMMOQw |
+| Nguồn | AD |
 | --- | --- |
-| Chủ đề | Static route, default route, floating static route, AD, IPv4/IPv6 |
-| Mục tiêu | Hiểu cách router chọn đường, cấu hình tuyến dự phòng và kiểm tra bảng định tuyến |
-| Ghi chú Glasp | Đã tìm Glasp nhưng không thấy highlight trực tiếp phù hợp cho video này |
+| Connected | 0 |
+| Static | 1 |
+| eBGP | 20 |
+| EIGRP | 90 |
+| OSPF | 110 |
+| IS-IS | 115 |
+| RIP | 120 |
 
-| Mục | Cách kiểm tra / ghi nhớ |
+Thứ tự xét: **prefix dài nhất** trước; cùng prefix thì so AD; cùng nguồn thì so metric.
+
+### AD và longest prefix match: ai xét trước?
+
+Chỗ này nhiều người nhầm. Bảng của router có:
+
+```text
+O   10.0.4.0/24 [110/2] via 10.0.12.2
+S   10.0.0.0/8  [1/0]   via 10.0.13.3
+```
+
+Gói tới `10.0.4.10` đi đâu? AD của static là 1, "đáng tin" hơn hẳn 110. Nhưng gói vẫn đi theo **OSPF** qua `10.0.12.2`.
+
+Lý do là hai câu hỏi được trả lời ở hai thời điểm khác nhau. **AD** trả lời "route nào được **vào bảng**" khi nhiều nguồn cùng nói về **đúng một prefix**. `/24` và `/8` là hai prefix khác nhau nên không tranh nhau, cả hai đều vào. **Longest prefix match** trả lời "gói này dùng dòng nào", và `/24` cụ thể hơn.
+
+## Floating static route
+
+Thêm số AD **cao hơn** route chính vào cuối lệnh. Route này "nổi" bên ngoài bảng, chỉ hạ xuống khi route chính biến mất.
+
+```text
+            ┌── R2 ──┐   (chính)
+PC ── R1 ───┤        ├─── mạng 10.0.4.0/24
+            └── R3 ──┘   (dự phòng)
+```
+
+```text
+! R1
+ip route 10.0.4.0 255.255.255.0 10.0.12.2
+ip route 10.0.4.0 255.255.255.0 10.0.13.3 5
+```
+
+Route chính AD 1, route phụ AD 5. Đường về ở phía bên kia cũng cần một cặp tương tự, không thì chỉ dự phòng được một chiều. Muốn làm dự phòng cho OSPF thì AD phải lớn hơn 110.
+
+### IPv6
+
+```text
+ipv6 route 2001:db8:4::/64 2001:db8:12::2
+ipv6 route 2001:db8:4::/64 2001:db8:13::3 5
+ipv6 route ::/0 g0/1 fe80::3 5
+```
+
+## Kiểm thử
+
+1. `show ip route`: chỉ thấy `[1/0] via 10.0.12.2`.
+2. `tracert 10.0.4.10` từ PC: đi qua R2.
+3. `shutdown` cổng R1 nối R2.
+4. `show ip route`: giờ là `[5/0] via 10.0.13.3`.
+5. Ping lại, `tracert` đi qua R3.
+6. `no shutdown`, route chính quay về.
+
+`show run | section ip route` để thấy cả route dự phòng đang ẩn.
+
+## Điểm mù của floating route
+
+Giữa router của bạn và nhà mạng thường có một switch hoặc modem:
+
+```text
+R1 ──── modem ──✕── nhà mạng
+   up/up        đứt ở đây
+```
+
+Cáp đứt phía sau modem, nhưng đoạn R1–modem vẫn sáng đèn. R1 thấy cổng `up`, giữ nguyên route chính, và đều đặn ném gói vào chỗ chết. Đường dự phòng nằm im vì không ai gọi nó.
+
+Cách chữa là cho router chủ động hỏi thăm. **IP SLA** ping định kỳ, **track** theo dõi kết quả, và route chính chỉ tồn tại khi track còn sống:
+
+```text
+ip sla 1
+ icmp-echo 10.0.12.2 source-interface g0/0
+ frequency 5
+ip sla schedule 1 life forever start-time now
+track 1 ip sla 1 reachability
+ip route 10.0.4.0 255.255.255.0 10.0.12.2 track 1
+ip route 10.0.4.0 255.255.255.0 10.0.13.3 5
+```
+
+Ping hỏng thì route chính bị gỡ và route AD 5 thế chỗ. (Nhớ xóa route chính cũ không có `track`.) Phần này vượt đề CCNA và Packet Tracer có thể không hỗ trợ, nhưng hiểu nó bạn mới thấy rõ giới hạn của floating route.
+
+## Gặp lỗi thì xem gì?
+
+| Triệu chứng | Nguyên nhân hay gặp |
 | --- | --- |
-| Chủ đề | Floating Static Route |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| Cả hai route cùng trong bảng | Quên đặt AD cho route phụ, thành chia tải |
+| Route phụ không lên khi đứt | Cổng phía R1 vẫn `up` dù đường phía xa đứt |
+| Đi đường dự phòng mà không về | Thiếu floating route ở chiều về |
 
-## 10. Câu hỏi ôn tập
+## Kinh nghiệm thực tế
 
-### Lý thuyết
+- Static route chỉ biến mất khi cổng ra down hoặc next-hop không còn đi tới được. Nhà mạng đứt ở xa mà cổng của bạn vẫn sáng thì nó không biết. Ngoài đời xử lý bằng **IP SLA tracking** hoặc định tuyến động.
+- Kiểm thử đường dự phòng định kỳ, nhiều đường "dự phòng" đã hỏng từ lâu mà không ai hay.
 
-1. Floating Static Route giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+## Tự kiểm tra
 
-### Bài tập
+1. AD mặc định của static route?
+2. Muốn static route dự phòng cho OSPF, AD đặt thế nào?
+3. Vì sao IPv6 với next-hop link-local phải ghi cổng?
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+<details markdown="1">
+<summary>Đáp án</summary>
 
-## 11. Thuật ngữ quan trọng
+1. 1.
+2. Lớn hơn 110.
+3. Link-local chỉ có nghĩa trong một liên kết, router cần biết liên kết nào.
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| Floating Static Route | Chủ đề chính | Khái niệm trọng tâm cần nắm trong bài. |
-| Topology | Sơ đồ mạng | Cách các thiết bị được kết nối trong lab. |
-| Verification | Kiểm tra | Bước xác nhận cấu hình hoạt động đúng. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+</details>
 
-## 12. Ghi nhớ nhanh
-
-🔑 Floating Static Route nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
-
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
-
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
-
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
-
-## Tham khảo
-
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+[← Buổi 31](/writeups/ccna-theory/buoi-31-routing-static-route-ipv4-ipv6/) · [Buổi 33: OSPF single area →](/writeups/ccna-theory/buoi-33-single-area-ospf-dynamic-routing/)

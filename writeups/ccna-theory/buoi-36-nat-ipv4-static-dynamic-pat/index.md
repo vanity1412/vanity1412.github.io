@@ -1,142 +1,162 @@
 ---
 layout: page-toc
-title: "Buổi 36: NAT IPv4"
+title: "Buổi 36: NAT IPv4, static, dynamic và PAT"
 permalink: /writeups/ccna-theory/buoi-36-nat-ipv4-static-dynamic-pat/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# NAT IPv4
+Cả nhà bạn có cả chục thiết bị mang địa chỉ `192.168.x.x`, nhà hàng xóm cũng y hệt. Vậy mà cả hai đều vào Internet được, dù nhà mạng chỉ cấp cho mỗi nhà một địa chỉ. Router đang **dịch địa chỉ**.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của NAT IPv4 trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Hiểu vì sao cần NAT và đọc được bảng dịch.
+- Phân biệt static NAT, dynamic NAT, PAT.
+- Cấu hình và tìm lỗi cả ba.
 
-## 1. Vì sao cần NAT cho IPv4?
+Nguồn bài giảng: [video Buổi 36 trên YouTube](https://www.youtube.com/watch?v=Qw43NpRGV3Q).
 
-IPv4 chỉ có không gian địa chỉ 32 bit nên số lượng địa chỉ public là hữu hạn. Khi số thiết bị kết nối Internet tăng lên, việc cấp một IP public riêng cho từng thiết bị trở nên không thực tế.
+## Vì sao cần NAT?
 
-Giải pháp là chia địa chỉ thành hai nhóm: IP private dùng trong nội bộ và IP public dùng khi đi ra Internet. NAT nằm tại router biên để thực hiện chuyển đổi địa chỉ.
+IPv4 chỉ có 32 bit, địa chỉ public có hạn. Giải pháp: bên trong dùng địa chỉ **private**, ra Internet mới đổi sang public. NAT chạy trên router hoặc firewall ở biên.
 
-IP private không được định tuyến trực tiếp trên Internet. Muốn host private truy cập Internet, thường cần NAT tại router/firewall biên.
+| Dải private | CIDR |
+| --- | --- |
+| 10.0.0.0 – 10.255.255.255 | 10.0.0.0/8 |
+| 172.16.0.0 – 172.31.255.255 | 172.16.0.0/12 |
+| 192.168.0.0 – 192.168.255.255 | 192.168.0.0/16 |
 
-| Dải private IPv4 | CIDR | Ghi chú |
-| --- | --- | --- |
-| 10.0.0.0 - 10.255.255.255 | 10.0.0.0/8 | Dải lớn, hay dùng trong doanh nghiệp lớn. |
-| 172.16.0.0 - 172.31.255.255 | 172.16.0.0/12 | Dải trung bình, hay dùng trong hệ thống nội bộ/VPN. |
+Địa chỉ private không được định tuyến trên Internet.
 
-## 2. NAT hoạt động như thế nào?
+## NAT hoạt động thế nào?
 
-Khi host 192.168.10.10 gửi gói tin ra Internet, gói tin đi tới NAT router. Router thay địa chỉ nguồn private bằng địa chỉ public đại diện, ví dụ 209.165.200.226, rồi gửi ra ngoài.
+1. `192.168.10.10` gửi gói ra ngoài.
+2. Router tra ACL xem có được dịch không, rồi thay **IP nguồn** (và port, nếu PAT) bằng địa chỉ public, ghi vào **bảng NAT**.
+3. Web server trả lời về địa chỉ public.
+4. Router tra bảng, đổi **IP đích** lại thành `192.168.10.10`.
 
-Khi web server trả lời, NAT router tra bảng NAT translation để biết public IP/port đó đang đại diện cho host private nào, sau đó đổi ngược địa chỉ và chuyển gói tin về đúng máy bên trong.
+| Thuật ngữ | Nghĩa |
+| --- | --- |
+| Inside local | Địa chỉ thật của máy trong, private |
+| Inside global | Địa chỉ máy trong nhìn từ ngoài, public |
+| Outside global | Địa chỉ thật của máy ngoài |
+| Outside local | Địa chỉ máy ngoài nhìn từ trong (thường giống outside global) |
 
-## 3. Ba kiểu NAT
+Theo dõi hai máy cùng mở một website qua PAT, địa chỉ public chung là `209.165.200.1`:
 
-| Kiểu NAT | Cách hoạt động | Ưu điểm | Hạn chế |
+| Máy | Inside local | Inside global | Outside global |
 | --- | --- | --- | --- |
-| Static NAT | Một IP private ánh xạ cố định với một IP public. | Dễ truy cập từ ngoài vào, phù hợp server nội bộ cần publish. | Tốn public IP, không tiết kiệm địa chỉ. |
-| Dynamic NAT | Private IP được mượn IP public từ một pool. | Linh hoạt hơn static NAT. | Pool hết thì host khác phải chờ; ngoài Internet không tự ping ngược vào host chưa có mapping. |
-| PAT / NAT Overload | Nhiều host dùng chung một public IP, phân biệt bằng port. | Tiết kiệm public IP nhất, dùng phổ biến nhất. | Kết nối từ ngoài vào cần port forwarding/static mapping nếu muốn publish dịch vụ. |
+| PC1 | 192.168.10.10:50001 | 209.165.200.1:50001 | 203.0.113.5:443 |
+| PC2 | 192.168.10.11:50001 | 209.165.200.1:1024 | 203.0.113.5:443 |
 
-## 4. Lab Static NAT
+Hai máy tình cờ chọn cùng port `50001`, nên router đổi port của PC2 sang số khác (số cụ thể tùy router). Gói trả lời về port nào thì router biết giao cho máy đó.
 
-Static NAT dùng khi muốn ánh xạ cố định một server nội bộ ra một địa chỉ public. Trong demo, server 192.168.10.254 được ánh xạ thành 209.165.200.10.
+"Inside/outside" là máy ở phía nào, "local/global" là nhìn từ phía nào.
 
-! Cấu hình IP và đánh dấu vùng NAT interface g0/0 ip address 192.168.10.1 255.255.255.0 ip nat inside no shutdown interface g0/1 ip address 209.165.200.1 255.255.255.252 ip nat outside no shutdown ! Static NAT 1-1 ip...
+## Ba kiểu
 
-## 5. Lab Dynamic NAT
+| Kiểu | Cách ánh xạ | Ưu | Hạn chế |
+| --- | --- | --- | --- |
+| Static | Một private ↔ một public cố định | Từ ngoài vào được, hợp server | Tốn một public cho mỗi máy |
+| Dynamic | Mượn public từ pool | Linh hoạt | Pool hết thì máy khác chờ |
+| PAT (overload) | Nhiều private chung một public, phân biệt bằng port | Tiết kiệm nhất, phổ biến nhất | Ngoài không tự khởi tạo vào được |
 
-Dynamic NAT dùng NAT pool. Trong demo, nhiều host private cùng muốn ra ngoài nhưng chỉ có một pool public nhỏ, ví dụ 209.165.200.9 đến 209.165.200.10. Vì pool chỉ có 2 địa chỉ nên tại một thời điểm chỉ có 2 host được...
+Cả ba đều cần đánh dấu phía:
 
-! Định nghĩa pool địa chỉ public ip nat pool DYNAMIC_NAT 209.165.200.9 209.165.200.10 netmask 255.255.255.252 ! ACL chỉ ra mạng inside nào được NAT access-list 1 permit 192.168.10.0 0.0.0.255 ! Ghép ACL với NAT pool i...
+```text
+interface g0/0
+ ip address 192.168.10.1 255.255.255.0
+ ip nat inside
+ no shutdown
+interface g0/1
+ ip address 209.165.200.1 255.255.255.252
+ ip nat outside
+ no shutdown
+ip route 0.0.0.0 0.0.0.0 209.165.200.2
+```
 
-## 6. Lab PAT / NAT Overload
+(Địa chỉ cổng ngoài là ví dụ.)
 
-PAT là cơ chế phổ biến nhất: rất nhiều IP private dùng chung một IP public. Router phân biệt từng phiên bằng số port. Trong Cisco IOS, PAT thường được cấu hình bằng từ khóa overload.
+## Lab static NAT
 
-! ACL cho phép toàn bộ mạng inside được NAT access-list 1 permit 192.168.10.0 0.0.0.255 ! PAT: dùng địa chỉ của interface ngoài, phân biệt bằng port ip nat inside source list 1 interface g0/1 overload interface g0/0 i...
+Server `192.168.10.254` cần truy cập được từ ngoài:
 
-Nếu lệnh dùng pool thì viết: ip nat inside source list 1 pool <POOL_NAME>. Nếu dùng chung IP của interface ngoài thì viết: ip nat inside source list 1 interface g0/1 overload.
+```text
+ip nat inside source static 192.168.10.254 209.165.200.5
+```
 
-## 7. Checklist debug NAT trong Packet Tracer
+Router ISP cần route về địa chỉ public này qua router của bạn.
 
-| Lỗi thường gặp | Cách kiểm tra/sửa |
+## Lab dynamic NAT
+
+```text
+ip nat pool DYNAMIC_NAT 209.165.200.9 209.165.200.10 netmask 255.255.255.252
+access-list 1 permit 192.168.10.0 0.0.0.255
+ip nat inside source list 1 pool DYNAMIC_NAT
+```
+
+Pool hai địa chỉ: máy thứ ba sẽ không ra được cho đến khi một dòng dịch hết hạn (hoặc bạn `clear ip nat translation *`). ISP cần route `209.165.200.8/30`.
+
+## Lab PAT
+
+Vừa làm lab dynamic NAT thì gỡ luật cũ trước: `clear ip nat translation *` rồi `no ip nat inside source list 1 pool DYNAMIC_NAT`.
+
+Dùng luôn IP cổng ngoài:
+
+```text
+access-list 1 permit 192.168.10.0 0.0.0.255
+ip nat inside source list 1 interface g0/1 overload
+```
+
+Hoặc dùng pool có overload: `ip nat inside source list 1 pool <TÊN> overload`.
+
+ACL ở đây **chọn ai được dịch**, không phải để chặn.
+
+## Kiểm tra
+
+```text
+show ip nat translations
+show ip nat statistics
+show access-lists
+clear ip nat translation *
+debug ip nat
+```
+
+Trong bảng PAT, nhiều dòng cùng inside global nhưng khác port.
+
+## Checklist debug
+
+| Kiểm tra | Lỗi hay gặp |
 | --- | --- |
-| Quên đánh dấu inside/outside | Vào đúng interface: ip nat inside ở LAN, ip nat outside ở phía Internet. |
-| ACL không match mạng inside | show access-lists; kiểm tra wildcard 0.0.0.255 cho /24. |
-| NAT pool sai địa chỉ hoặc sai netmask | Kiểm tra first IP, last IP và netmask của pool. |
-| Outside PC không ping được vào dynamic/PAT | Bình thường: dynamic/PAT không cho ngoài tự khởi tạo phiên vào trong nếu không có mapping/port forwarding. |
-| Bảng NAT còn mapping cũ | show ip nat translations; dùng clear ip nat translation * khi test lại. |
-| Thiếu route quay về trong mô hình phức tạp | Kiểm tra default route/static route/OSPF để gói trả lời về được NAT router. |
+| `ip nat inside` / `outside` | Thiếu hoặc đặt ngược |
+| ACL | Sai wildcard, thiếu mạng |
+| Tên pool, số ACL | Gõ lệch giữa các lệnh |
+| Từ khóa `overload` | Quên, chỉ một máy ra được mỗi địa chỉ |
+| Default route | Router không biết đường ra |
+| Route phía ISP | Không biết đường về địa chỉ pool |
 
-## 8. Checklist thực hành
+Cấu hình xong mà bảng trống là bình thường cho đến khi có traffic: ping trước rồi mới xem.
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
+## Kinh nghiệm thực tế
 
-## 9. Bảng tham chiếu nhanh
+- NAT không phải firewall. Nó che địa chỉ nhưng không thay được ACL hay firewall.
+- Static NAT mở server ra Internet thì phải kèm ACL chỉ cho đúng port cần.
+- Muốn đổi cấu hình NAT mà IOS báo đang dùng: `clear ip nat translation *` trước.
 
-| Nguồn video | https://www.youtube.com/watch?v=Qw43NpRGV3Q |
-| --- | --- |
-| Dạng nội dung | Transcript bài giảng + thực hành Packet Tracer |
-| Trọng tâm | NAT IPv4, private/public IP, NAT translation table, Static/Dynamic/PAT |
-| Mục tiêu | Hiểu NAT và tự cấu hình NAT cơ bản trên router Cisco |
+## Tự kiểm tra
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | NAT IPv4 |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+1. `192.168.10.10` là loại địa chỉ nào trong thuật ngữ NAT?
+2. Từ khóa nào biến dynamic NAT thành PAT?
+3. Server nội bộ cần truy cập từ ngoài dùng kiểu nào?
 
-## 10. Câu hỏi ôn tập
+<details markdown="1">
+<summary>Đáp án</summary>
 
-### Lý thuyết
+1. Inside local.
+2. `overload`.
+3. Static NAT.
 
-1. NAT IPv4 giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+</details>
 
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| NAT | Chuyển đổi địa chỉ | Dịch private IP sang public IP khi ra ngoài. |
-| PAT | NAT overload | Nhiều host dùng chung một public IP bằng port. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
-
-## 12. Ghi nhớ nhanh
-
-🔑 NAT IPv4 nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
-
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
-
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
-
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
-
-## Tham khảo
-
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+[← Buổi 35](/writeups/ccna-theory/buoi-35-acl-access-control-list/) · [Buổi 37: NAT/PAT và WAN →](/writeups/ccna-theory/buoi-37-nat-pat-wan-concepts/)

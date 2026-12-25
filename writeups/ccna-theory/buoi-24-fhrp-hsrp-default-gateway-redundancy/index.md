@@ -1,152 +1,156 @@
 ---
 layout: page-toc
-title: "Buổi 24: FHRP và HSRP"
+title: "Buổi 24: FHRP và HSRP, dự phòng default gateway"
 permalink: /writeups/ccna-theory/buoi-24-fhrp-hsrp-default-gateway-redundancy/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# FHRP và HSRP
+Bạn đã nối dây dự phòng, chạy STP và EtherChannel. Rồi router làm gateway chết. Cả phòng mất Internet, dù bên cạnh còn một router nữa đang rảnh. Vì mỗi PC chỉ biết **một** địa chỉ gateway, và địa chỉ đó vừa biến mất.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của FHRP và HSRP trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Hiểu vì sao default gateway là điểm lỗi đơn.
+- Giải thích được router ảo, active và standby.
+- Cấu hình và kiểm thử HSRP trong Packet Tracer.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 24 trên YouTube](https://www.youtube.com/watch?v=xk-iwp_bsJA).
 
-Chủ đề: dự phòng default gateway, router ảo, Active/Standby Router, Virtual IP và lab HSRP trong Cisco Packet Tracer.
+## FHRP
 
-Nguồn video: https://www.youtube.com/watch?v=xk-iwp_bsJA
+**First Hop Redundancy Protocol** là nhóm giao thức dự phòng cho chặng đầu tiên của client. Ý tưởng: nhiều router thật giả làm **một router ảo**. PC trỏ gateway vào địa chỉ ảo và không cần biết router thật nào đang phục vụ. Giống số hotline: gọi một số, ai trực thì người đó nghe.
 
-Hiểu vì sao mạng cần dự phòng default gateway, không chỉ dự phòng đường switch bằng STP/EtherChannel.
+| Giao thức | Nguồn | Cách chia việc |
+| --- | --- | --- |
+| HSRP | Cisco | Active / Standby |
+| VRRP | Chuẩn mở | Master / Backup |
+| GLBP | Cisco | Chia tải giữa nhiều router |
 
-Nắm khái niệm First Hop Redundancy Protocols (FHRP) và cơ chế router ảo.
-
-Hiểu HSRP hoạt động theo mô hình Active/Standby Router, dùng Virtual IP làm default gateway cho client.
-
-Biết ý nghĩa các lệnh cấu hình HSRP: standby group, priority, virtual IP và preempt.
-
-## 2. Vấn đề: single default gateway là điểm lỗi đơn
-
-Trong mạng LAN thông thường, mỗi PC thường chỉ có một default gateway. Gateway này là địa chỉ IP của router hoặc multilayer switch giúp PC đi ra ngoài mạng nội bộ. Nếu gateway đó bị lỗi, client vẫn còn IP nhưng không...
-
-Một mạng có nhiều switch dự phòng nhưng chỉ có một default gateway thật vẫn có rủi ro mất kết nối ở điểm gateway. FHRP được sinh ra để xử lý bài toán này.
-
-## 3. First Hop Redundancy Protocols và HSRP
-
-First Hop Redundancy Protocols (FHRP) là nhóm giao thức tạo dự phòng cho “hop đầu tiên” của client, tức default gateway. Trong bài này, giao thức được học là HSRP - Hot Standby Router Protocol.
+## HSRP
 
 | Khái niệm | Ý nghĩa |
 | --- | --- |
-| FHRP | Nhóm giao thức dự phòng default gateway cho host trong LAN. |
-| HSRP | Giao thức dự phòng gateway của Cisco, hoạt động theo mô hình Active/Standby. |
-| Virtual Router | Router ảo đại diện cho nhiều router thật. |
-| Virtual IP (VIP) | IP ảo được client dùng làm default gateway. |
-| Active Router | Router thật đang giữ VIP và forward traffic. |
-| Standby Router | Router dự phòng, theo dõi Active bằng hello message và tiếp quản khi Active lỗi. |
+| Virtual IP (VIP) | Gateway mà client dùng |
+| Virtual MAC | MAC đi cùng VIP, giữ nguyên khi đổi router |
+| Active | Đang giữ VIP và chuyển traffic |
+| Standby | Chờ sẵn, nghe hello |
+| Group | Các router dự phòng cho nhau phải cùng số group |
+| Priority | Cao hơn thắng, mặc định 100. Bằng nhau thì IP cổng cao hơn thắng |
+| Preempt | Cho router priority cao giành lại vai trò active. Mặc định tắt |
+| Hello / Hold | 3 giây / 10 giây |
 
-## 4. Cơ chế hoạt động của HSRP
+MAC ảo của HSRP version 1 là `0000.0c07.acXX` (XX là số group dạng hex), version 2 là `0000.0c9f.fXXX`.
 
-HSRP làm cho nhiều router thật xuất hiện như một gateway duy nhất đối với client. Các router trong cùng HSRP group chia sẻ một Virtual IP. Router có priority cao hơn thường được chọn làm Active. Router còn lại ở trạng...
+PC hỏi ARP cho VIP, router active trả lời bằng MAC ảo. Khi standby tiếp quản, nó dùng đúng IP và MAC đó, nên PC không phải đổi gì.
 
-| Thành phần | Vai trò trong HSRP |
-| --- | --- |
-| Group number | Mã nhóm HSRP. Hai router cùng dự phòng cho một phân đoạn phải dùng cùng group. |
-| Priority | Độ ưu tiên bầu Active Router. Giá trị cao hơn thường thắng. |
-| Preempt | Cho phép router có priority cao hơn giành lại vai trò Active sau khi phục hồi. |
-| Hello/Hold timer | Cơ chế router kiểm tra nhau còn sống hay không. |
-| Virtual MAC | MAC ảo gắn với Virtual IP để client ARP đến gateway ổn định. |
+## Lab
 
-## 5. Mẫu lab trong buổi học
-
-Lab được xây theo ý tưởng: phía LAN có nhiều PC đi qua switch; phía gateway có hai router R0 và R1; phía trên là mạng server/ISP. PC không trỏ gateway về IP thật của R0 hoặc R1 nữa, mà trỏ về Virtual IP của HSRP.
-
-| Phân đoạn | IP thật / IP ảo trong transcript |
+| Thành phần | Địa chỉ |
 | --- | --- |
 | LAN client | 192.168.1.0/24 |
-| R0 phía LAN | 192.168.1.100 (ví dụ trong bài) |
-| R1 phía LAN | 192.168.1.200 (ví dụ trong bài) |
-| Virtual IP LAN | 192.168.1.254 - dùng làm default gateway cho PC |
-| Mạng server/upstream | 200.200.200.0/24 |
-| Virtual IP upstream | 200.200.200.200 |
+| R0 phía LAN | 192.168.1.100 |
+| R1 phía LAN | 192.168.1.200 |
+| **VIP phía LAN** (gateway của PC) | 192.168.1.254 |
+| Mạng server | 200.200.200.0/24 |
+| VIP phía server | 200.200.200.200 |
 
-## 6. Cấu hình HSRP cơ bản
+R0 (muốn làm active):
 
-Trong bài, giảng viên dùng ba lệnh chính trên interface tham gia HSRP: đặt priority, khai báo Virtual IP và bật preempt. Router có priority 150 được ưu tiên làm Active; router còn lại dùng priority thấp hơn để làm Sta...
+```text
+hostname R0
+interface g0/0
+ ip address 192.168.1.100 255.255.255.0
+ standby 1 ip 192.168.1.254
+ standby 1 priority 150
+ standby 1 preempt
+ no shutdown
+interface g0/1
+ ip address 200.200.200.1 255.255.255.0
+ standby 2 ip 200.200.200.200
+ standby 2 priority 150
+ standby 2 preempt
+ no shutdown
+```
 
-## 7. Cấu hình trên R0 - router ưu tiên Active
+R1:
 
-enable configure terminal hostname R0 ! interface g0/0 standby 1 priority 150 standby 1 ip 192.168.1.254 standby 1 preempt ! interface g0/1 standby 2 priority 150 standby 2 ip 200.200.200.200 standby 2 preempt end wri...
+```text
+hostname R1
+interface g0/0
+ ip address 192.168.1.200 255.255.255.0
+ standby 1 ip 192.168.1.254
+ standby 1 preempt
+ no shutdown
+interface g0/1
+ ip address 200.200.200.2 255.255.255.0
+ standby 2 ip 200.200.200.200
+ standby 2 preempt
+ no shutdown
+```
 
-## 8. Checklist thực hành
+(Địa chỉ `.1` và `.2` phía server là ví dụ.) PC đặt gateway `192.168.1.254`, server đặt gateway `200.200.200.200` để đường về cũng được dự phòng.
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
+## Interface tracking
 
-## 9. Bảng tham chiếu nhanh
+Nếu cổng lên mạng trên của R0 đứt mà cổng LAN vẫn sống, R0 vẫn làm active và nuốt gói. Cho nó tự hạ priority (Packet Tracer có thể không nhận con số ở cuối, thiết bị thật thì có):
 
-| Khái niệm | Ý nghĩa |
+```text
+interface g0/0
+ standby 1 track g0/1 60
+```
+
+150 − 60 = 90, thấp hơn 100 của R1, và R1 (đã bật preempt) giành quyền.
+
+## Kiểm tra
+
+```text
+show standby
+show standby brief
+```
+
+Cột `State` cho biết Active hay Standby. Thử từ PC: `ping -t <server>`, tắt cổng LAN của R0, mất vài gói rồi ping lại được.
+
+Chuyện gì xảy ra trong mấy giây đó, với timer mặc định:
+
+| Thời điểm | Sự kiện |
 | --- | --- |
-| FHRP | Nhóm giao thức dự phòng default gateway cho host trong LAN. |
-| HSRP | Giao thức dự phòng gateway của Cisco, hoạt động theo mô hình Active/Standby. |
-| Virtual Router | Router ảo đại diện cho nhiều router thật. |
-| Virtual IP (VIP) | IP ảo được client dùng làm default gateway. |
-| Active Router | Router thật đang giữ VIP và forward traffic. |
-| Standby Router | Router dự phòng, theo dõi Active bằng hello message và tiếp quản khi Active lỗi. |
+| 0 giây | Cổng LAN của R0 tắt, R1 không còn nhận hello |
+| Khoảng 7–10 giây | R1 hết hold time, chuyển từ Standby sang Active |
+| Ngay sau đó | R1 gửi gratuitous ARP bằng MAC ảo để switch học lại cổng |
+| Tiếp theo | PC vẫn gửi tới đúng IP và MAC cũ, giờ R1 nhận |
+| R0 sống lại | Vì có `preempt` và priority 150, R0 giành lại vai trò Active |
 
-| Mục | Cách kiểm tra / ghi nhớ |
+Trên PC, `arp -a` trước và sau phải cho **cùng một MAC** cho `192.168.1.254`. Đó là bằng chứng rõ nhất rằng PC không hề biết router đã đổi.
+
+## Gặp lỗi thì xem gì?
+
+| Triệu chứng | Nguyên nhân hay gặp |
 | --- | --- |
-| Chủ đề | FHRP và HSRP |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| Cả hai đều Active | Hai router không nhận được hello của nhau (sai VLAN, đứt link), hoặc khác group |
+| R0 sống lại nhưng không active | Chưa `preempt` |
+| PC mất mạng khi chuyển | PC đặt gateway là IP thật thay vì VIP |
+| Đi được nhưng không về | Phía trên không biết đường về qua router dự phòng |
 
-## 10. Câu hỏi ôn tập
+## Kinh nghiệm thực tế
 
-### Lý thuyết
+- Đặt active HSRP trùng với [root bridge](/writeups/ccna-theory/buoi-22-stp-tuning-etherchannel/) của VLAN đó.
+- Muốn chia tải: VLAN 10 active ở R0, VLAN 20 active ở R1.
+- Kiểm thử chuyển đổi **trước khi** đưa vào dùng. Dự phòng chưa thử là dự phòng chưa có.
 
-1. FHRP và HSRP giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+## Tự kiểm tra
 
-### Bài tập
+1. PC dùng IP nào làm gateway?
+2. Priority mặc định là mấy?
+3. R0 priority 150 khởi động lại xong có tự làm active không nếu không có preempt?
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+<details markdown="1">
+<summary>Đáp án</summary>
 
-## 11. Thuật ngữ quan trọng
+1. Virtual IP.
+2. 100.
+3. Không, R1 giữ vai trò active.
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| HSRP | Dự phòng gateway | Tạo virtual gateway để tăng tính sẵn sàng. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+</details>
 
-## 12. Ghi nhớ nhanh
-
-🔑 FHRP và HSRP nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
-
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
-
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
-
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
-
-## Tham khảo
-
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+[← Buổi 23](/writeups/ccna-theory/buoi-23-dhcpv4-router-pool-relay/) · [Buổi 25: Ôn tập DHCP relay, HSRP, static route →](/writeups/ccna-theory/buoi-25-dhcp-relay-hsrp-static-routing-review/)

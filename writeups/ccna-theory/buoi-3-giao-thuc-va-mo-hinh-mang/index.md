@@ -1,164 +1,155 @@
 ---
 layout: page-toc
-title: "Buổi 3: Mô hình mạng và giao thức"
+title: "Buổi 3: Giao thức và mô hình mạng"
 permalink: /writeups/ccna-theory/buoi-3-giao-thuc-va-mo-hinh-mang/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Mô hình mạng và giao thức
+Hai người gặp nhau, một người chỉ nói tiếng Việt, người kia chỉ nói tiếng Nhật. Cả hai đều nói được, đều nghe được, mà vẫn không hiểu nhau. Máy tính cũng vậy: cắm dây xong chưa đủ, hai bên còn phải theo cùng một bộ luật. Bộ luật đó gọi là **giao thức**, và buổi này nói về chúng.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Mô hình mạng và giao thức trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Ôn lại được cách vào thiết bị, chuyển chế độ lệnh và lưu cấu hình.
+- Hiểu vai trò của IP, subnet mask và default gateway.
+- Phân biệt được port và interface.
+- Biết giao thức quy định những gì, và vì sao người ta chia việc truyền tin thành các tầng.
 
-## 1. TÀI LIỆU HỌC TẬP MẠNG MÁY TÍNH
+Nguồn bài giảng: [video Buổi 3 trên YouTube](https://www.youtube.com/watch?v=e-KLYN1UD1U).
 
-Biên soạn từ transcript bài giảng
+## Ôn nhanh Cisco IOS
 
-| Tên bài | Buổi 3 |
-| --- | --- |
-| Chủ đề chính | Cisco IOS cơ bản, quy tắc truyền tin, TCP/IP, OSI, Packet Tracer |
-| Nguồn video | https://www.youtube.com/watch?v=e-KLYN1UD1U |
+Cisco IOS là hệ điều hành trên router và switch, bạn làm việc với nó chủ yếu qua CLI. Switch mới mua về thường chưa có giao diện web như thiết bị dân dụng, nên bạn cắm cáp console, mở terminal rồi đặt các thông số đầu tiên: hostname, mật khẩu, IP quản trị.
 
-Sau khi học xong buổi này, sinh viên cần đạt được các mục tiêu sau:
-
-Ôn lại cách truy cập và cấu hình cơ bản thiết bị Cisco bằng Cisco IOS.
-
-## 2. Ôn tập Cisco IOS và truy cập thiết bị Cisco
-
-Khái niệm chính:
-
-Cisco IOS là hệ điều hành chạy trên nhiều thiết bị Cisco như router và switch. Người quản trị tương tác với Cisco IOS chủ yếu thông qua giao diện dòng lệnh (CLI - Command Line Interface).
-
-Ví dụ thực tế:
-
-Khi mới mua một switch Cisco, quản trị viên chưa thể cấu hình bằng giao diện web như nhiều thiết bị dân dụng. Họ thường cắm cáp console, mở terminal, truy cập Cisco IOS và đặt các thông số cơ bản như hostname, mật khẩ...
-
-## 3. Các chế độ dòng lệnh trên Cisco IOS
-
-Khái niệm chính:
-
-Cisco IOS chia CLI thành nhiều mode khác nhau. Mỗi mode có quyền hạn và phạm vi lệnh riêng. Các mode phổ biến gồm User EXEC mode, Privileged EXEC mode, Global Configuration mode, Line Configuration mode và Interface C...
-
-Ví dụ thực tế:
-
-Dấu nhắc `Router>` thường thể hiện User mode. Khi gõ `enable`, dấu nhắc thành `Router#`, tức Privileged mode. Khi gõ `configure terminal`, ta vào chế độ cấu hình tổng thể để sửa cấu hình thiết bị.
-
-| Mode | Dấu nhắc thường gặp | Mục đích | Ví dụ lệnh chuyển vào |
+| Chế độ | Dấu nhắc | Mục đích | Lệnh vào |
 | --- | --- | --- | --- |
+| User EXEC | `Router>` | Xem cơ bản | Mặc định |
+| Privileged EXEC | `Router#` | Xem đầy đủ, quản trị | `enable` |
+| Global Configuration | `Router(config)#` | Cấu hình chung | `configure terminal` |
+| Line Configuration | `Router(config-line)#` | Console, VTY | `line console 0` |
+| Interface Configuration | `Router(config-if)#` | Từng cổng | `interface g0/0` |
 
-## 4. Cấu trúc lệnh và lưu cấu hình
+Một lệnh gồm command, keyword và argument. Cấu hình xong nhớ lưu:
 
-Khái niệm chính:
+```text
+copy running-config startup-config
+```
 
-Lệnh trong Cisco IOS thường gồm command, keyword và argument. Sau khi cấu hình xong, cần lưu cấu hình đang chạy (running-config) vào cấu hình khởi động (startup-config).
+Lệnh này giống nút Save trong Word: không bấm thì tắt máy là mất. Chi tiết hơn ở [Buổi 2](/writeups/ccna-theory/buoi-2-cisco-ios/).
 
-Ví dụ thực tế:
+## IPv4, subnet mask và default gateway
 
-Lệnh `copy running-config startup-config` có thể hiểu như thao tác “Save” trong Word. Nếu chỉ cấu hình mà không save, khi tắt/mở lại thiết bị, thay đổi có thể không còn.
+**Địa chỉ IPv4** dài 32 bit, viết thành bốn số thập phân từ 0 đến 255, ví dụ `192.168.1.2`.
 
-## 5. IPv4, Subnet Mask và Default Gateway
+**Subnet mask** cũng dài 32 bit, cho biết phần nào là mạng (network), phần nào là máy (host). Bit 1 đánh dấu phần mạng, bit 0 đánh dấu phần máy. `255.255.255.0` viết gọn là `/24`.
 
-Khái niệm chính:
+**Default gateway** là địa chỉ của router trong cùng mạng. PC0 có IP `192.168.1.2/24` muốn ra khỏi mạng `192.168.1.0/24` thì gửi gói tin cho gateway, ví dụ `192.168.1.1`.
 
-IPv4 address là địa chỉ 32 bit dùng để định danh thiết bị trong mạng. Subnet mask cũng dài 32 bit, dùng để phân biệt phần network và phần host. Default gateway là địa chỉ thiết bị trung gian giúp máy tính đi ra mạng k...
+Trước khi gửi, máy lấy IP đích so với mask của mình. Cùng mạng thì gửi thẳng, khác mạng thì đưa cho gateway.
 
-Ví dụ thực tế:
+## Port và interface
 
-Máy tính PC0 có IP 192.168.1.2/24. Nếu muốn truy cập ra ngoài mạng 192.168.1.0/24, PC0 cần biết default gateway, ví dụ 192.168.1.1, để gửi gói tin ra ngoài.
+Hai từ này hay bị dùng lẫn.
 
-## 6. Phân biệt Port và Interface
-
-Khái niệm chính:
-
-Port thường chỉ cổng vật lý trên thiết bị mạng, nơi cắm dây mạng. Interface là khái niệm rộng hơn, có thể là cổng vật lý hoặc giao diện logic được dùng để cấu hình và truyền thông.
-
-Port là “lỗ cắm dây”. Interface là “đối tượng cấu hình” gắn với cổng hoặc một giao diện logic. Khi nói cấu hình địa chỉ IP, bật/tắt cổng, chia sub-interface hoặc gom nhiều cổng, ta thường dùng khái niệm interface.
-
-Ví dụ thực tế:
-
-Trên switch Cisco, các cổng như FastEthernet0/1, FastEthernet0/2 có thể được gọi là port. Nhưng khi cấu hình, ta vào `interface fa0/1`. Ngoài ra switch có thể có `interface VLAN 1` là interface logic để đặt IP quản tr...
-
-| Tiêu chí | Port | Interface |
-
-## 7. Vì sao cần học giao thức và mô hình truyền tin?
-
-Khái niệm chính:
-
-Protocol là bộ quy tắc quy định cách các thiết bị truyền, nhận, định dạng, kiểm tra và xử lý dữ liệu. Communication model là mô hình mô tả cách dữ liệu đi qua các tầng hoặc các bước truyền tin.
-
-Ví dụ thực tế:
-
-Khi bạn mở website, trình duyệt và web server phải thống nhất dùng HTTP/HTTPS, TCP, IP và công nghệ mạng bên dưới. Nếu mỗi bên làm theo một kiểu riêng thì dữ liệu sẽ không thể hiểu được.
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Tên bài | Buổi 3 |
-| --- | --- |
-| Chủ đề chính | Cisco IOS cơ bản, quy tắc truyền tin, TCP/IP, OSI, Packet Tracer |
-| Nguồn video | https://www.youtube.com/watch?v=e-KLYN1UD1U |
-
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | Mô hình mạng và giao thức |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
-
-## 10. Câu hỏi ôn tập
-
-### Lý thuyết
-
-1. Mô hình mạng và giao thức giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| | Port | Interface |
 | --- | --- | --- |
-| Mô hình mạng và giao thức | Chủ đề chính | Khái niệm trọng tâm cần nắm trong bài. |
-| Topology | Sơ đồ mạng | Cách các thiết bị được kết nối trong lab. |
-| Verification | Kiểm tra | Bước xác nhận cấu hình hoạt động đúng. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Là gì | Lỗ cắm dây trên thiết bị | Đối tượng để cấu hình, truyền dữ liệu |
+| Vật lý hay logic | Vật lý | Cả hai |
+| Ví dụ | Lỗ FastEthernet0/1 trên vỏ switch | `interface fa0/1`, `interface vlan 1`, sub-interface `g0/0.10` |
 
-## 12. Ghi nhớ nhanh
+Mọi port khi vào cấu hình đều là interface, nhưng interface logic như `vlan 1` không có lỗ cắm nào cả. Lưu ý thêm: ở tầng Transport, "port" còn có nghĩa hoàn toàn khác là số cổng của ứng dụng (ví dụ HTTP dùng port 80).
 
-🔑 Mô hình mạng và giao thức nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+## Giao thức quy định những gì?
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+Khi bạn mở một trang web, trình duyệt và web server phải thống nhất với nhau về rất nhiều thứ. So với chuyện nói chuyện giữa người với người:
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+| Quy tắc | Ngoài đời | Trong mạng |
+| --- | --- | --- |
+| Mã hóa (encoding) | Nói bằng tiếng, hay viết bằng chữ | Đổi bit thành tín hiệu điện, ánh sáng, sóng vô tuyến |
+| Định dạng và đóng gói | Thư phải ghi người gửi, người nhận đúng chỗ | Mỗi giao thức có header với các trường cố định |
+| Kích thước | Câu dài quá thì ngắt ra | Dữ liệu lớn bị chia nhỏ. Khung Ethernet chuẩn dài 64 đến 1518 byte |
+| Thời gian | Nói quá nhanh thì không kịp nghe, hỏi mãi không trả lời thì bỏ đi | Flow control, response timeout, phương thức truy cập đường truyền |
+| Kiểu gửi | Nói với một người, một nhóm, hay cả phòng | Unicast, multicast, broadcast (IPv6 không có broadcast) |
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+Ngoài ra còn các giao thức cần phối hợp. Lướt web là HTTP hoặc HTTPS chạy trên TCP (hoặc QUIC chạy trên UDP), TCP chạy trên IP, IP chạy trên Ethernet hoặc Wi-Fi.
 
-## Tham khảo
+## Vì sao chia thành tầng?
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+Gửi một kiện hàng đi xa qua nhiều công đoạn: người bán gói hàng, bưu cục phân loại, xe tải chở đi. Người lái xe không cần biết trong hộp có gì. Mạng cũng chia việc như thế, mỗi tầng lo một phần và chỉ cần làm đúng giao diện với tầng trên, tầng dưới.
+
+Lợi ích:
+
+- Đổi cáp đồng sang Wi-Fi mà trình duyệt không phải sửa gì.
+- Thiết bị của nhiều hãng làm việc được với nhau.
+- Khi có lỗi, khoanh vùng được theo từng tầng.
+- Dễ học hơn là nhớ một khối khổng lồ.
+
+Có hai mô hình bạn cần biết:
+
+| OSI (7 tầng) | TCP/IP (4 tầng) | Ví dụ |
+| --- | --- | --- |
+| 7 Application | Application | HTTP, DNS, DHCP, SMTP |
+| 6 Presentation | Application | Mã hóa, nén, định dạng |
+| 5 Session | Application | Quản lý phiên |
+| 4 Transport | Transport | TCP, UDP |
+| 3 Network | Internet | IPv4, IPv6, ICMP |
+| 2 Data Link | Network Access | Ethernet, Wi-Fi |
+| 1 Physical | Network Access | Cáp, sóng, tín hiệu |
+
+**TCP/IP** là bộ giao thức Internet thật sự dùng. **OSI** là mô hình tham chiếu, được dùng làm ngôn ngữ chung khi mô tả và tìm lỗi. Khi ai đó nói "lỗi Layer 2", họ đang đếm theo OSI.
+
+Các chuẩn này không do một hãng đặt ra. IETF ban hành các RFC cho TCP/IP, IEEE lo Ethernet (802.3) và Wi-Fi (802.11), ISO công bố mô hình OSI.
+
+## Một lần mở web, nhìn qua các tầng
+
+Bạn gõ địa chỉ một trang web rồi nhấn Enter. Bên trong máy:
+
+1. **Application** viết yêu cầu: "cho tôi trang chủ". Nó không biết máy bạn dùng Wi-Fi hay dây.
+2. **Transport** ghi số port, để câu trả lời quay về đúng trình duyệt chứ không lạc sang ứng dụng nhạc.
+3. **Internet** ghi IP nguồn và đích, để các router biết đường.
+4. **Network Access** ghi MAC của chặng kế tiếp rồi đẩy tín hiệu ra ngoài.
+
+Router giữa đường chỉ mở đến lớp IP, xem địa chỉ rồi gửi tiếp. Nó không cần đọc yêu cầu bên trong. Vì mỗi nơi chỉ xử lý phần của mình, người ta có thể đổi sang chuẩn Wi-Fi mới mà không ai phải viết lại website.
+
+## Thực hành
+
+1. Trong Packet Tracer, dựng hai PC nối qua một switch, đặt IP `192.168.1.2/24` và `192.168.1.3/24`.
+2. Trên switch, đặt hostname, mật khẩu console, rồi lưu cấu hình.
+3. Chuyển sang Simulation Mode, ping từ PC này sang PC kia.
+4. Bấm vào gói tin ICMP, mở tab **OSI Model** để xem mỗi tầng đã làm gì.
+
+Bạn sẽ thấy ở switch chỉ có tầng 1 và 2 sáng lên, còn ở PC thì lên tới tầng 3. Nếu trước ICMP có gói ARP, đó là máy đang hỏi địa chỉ MAC của máy kia.
+
+## Kinh nghiệm thực tế
+
+- Khi báo lỗi cho người khác, nói rõ tầng: "link up nhưng không ping được gateway" hữu ích hơn nhiều so với "mạng hỏng".
+- Trước khi nghi giao thức, kiểm tra IP, mask, gateway. Phần lớn lỗi trong lab nằm ở ba ô đó.
+
+## Tự kiểm tra
+
+1. `/24` tương ứng subnet mask nào?
+2. `interface vlan 1` là port hay chỉ là interface?
+3. Đổi từ mạng dây sang Wi-Fi có phải viết lại trình duyệt không? Vì sao?
+4. Kể tên bốn tầng của mô hình TCP/IP.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. `255.255.255.0`.
+2. Chỉ là interface logic, không có lỗ cắm.
+3. Không. Thay đổi nằm ở tầng Network Access, tầng Application không bị ảnh hưởng.
+4. Application, Transport, Internet, Network Access.
+
+</details>
+
+## Thuật ngữ trong bài
+
+| Thuật ngữ | Nghĩa |
+| --- | --- |
+| Protocol | Bộ quy tắc truyền, nhận, định dạng, kiểm tra và xử lý dữ liệu |
+| Communication model | Mô hình mô tả dữ liệu đi qua các tầng thế nào |
+| Unicast / multicast / broadcast | Gửi cho một / một nhóm / tất cả |
+| Header | Phần thông tin điều khiển gắn trước dữ liệu |
+
+[← Buổi 2](/writeups/ccna-theory/buoi-2-cisco-ios/) · [Buổi 4: Wireshark và mô hình OSI →](/writeups/ccna-theory/buoi-4-wireshark-osi/)

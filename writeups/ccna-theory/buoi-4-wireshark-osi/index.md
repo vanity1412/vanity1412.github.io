@@ -1,141 +1,139 @@
 ---
 layout: page-toc
-title: "Buổi 4: Wireshark và OSI"
+title: "Buổi 4: Wireshark và mô hình OSI"
 permalink: /writeups/ccna-theory/buoi-4-wireshark-osi/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Wireshark và OSI
+Trong buổi học, giảng viên mở một file ghi lại lưu lượng mạng, bấm vài cái, và lấy lại được nguyên tấm ảnh PNG mà ai đó đã tải qua HTTP. Tấm ảnh không biến mất sau khi truyền: nó đi qua dây dưới dạng nhiều mảnh nhỏ, và ai bắt được các mảnh đó thì ghép lại được. Công cụ làm việc này là **Wireshark**.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Wireshark và OSI trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Biết Wireshark làm gì và đọc được một file capture đơn giản.
+- Nhớ bảy tầng OSI và đối chiếu được với TCP/IP.
+- Hiểu đóng gói dữ liệu (encapsulation).
+- Phân biệt địa chỉ IP và MAC khi gói tin đi qua router.
 
-## 1. Tổng quan
+## Wireshark và file capture
 
-Wireshark, OSI/TCP-IP, Encapsulation, IP/MAC, Default Gateway và phân tích gói tin
+Wireshark là công cụ phân tích giao thức: nó bắt, hiển thị và giải mã các frame đi qua card mạng, hoặc mở lại những gì đã ghi trong file `.pcap`, `.pcapng`.
 
-| Thông tin | Nội dung |
+Chưa muốn bắt trên mạng của mình thì dùng file mẫu. [PacketLife](https://packetlife.net/captures/) và [trang Sample Captures của Wireshark](https://wiki.wireshark.org/SampleCaptures) có sẵn nhiều file.
+
+| Giao thức | Bạn quan sát được gì |
 | --- | --- |
-| Nguồn chính | Transcript/ghi chú Buổi 4 do người học cung cấp |
-| Chủ đề | Wireshark, OSI/TCP-IP, đóng gói dữ liệu, IP/MAC, default gateway, Packet Tracer |
-| Mục tiêu | Hiểu luồng dữ liệu mạng và biết dùng Wireshark để phân tích packet cơ bản |
-| Nguồn học thêm từ Glasp | Glasp có tổng hợp video Jeremy’s IT Lab liên quan OSI Model & TCP/IP Suite, OSI Model Lab và The Life of a Packet. |
+| HTTP | Client gửi GET hay POST gì, server trả lời gì, file nào được truyền |
+| TCP | Bắt tay ba bước, sequence number, ACK, port nguồn và đích |
+| DNS | Tên miền được hỏi và IP trả về |
+| ARP | Ai hỏi MAC của IP nào, ai trả lời |
+| ICMP | Echo Request và Echo Reply khi ping |
 
-## 2. Định nghĩa học thuật
+Cửa sổ Wireshark có ba phần: danh sách gói tin ở trên, cây phân tầng của gói đang chọn ở giữa, và byte thô ở dưới. Ô **display filter** giúp lọc: gõ `http`, `dns`, `arp`, `icmp`, `tcp.port == 80` hoặc `ip.addr == 192.168.1.2`.
 
-Wireshark là công cụ phân tích giao thức mạng, cho phép bắt, hiển thị và phân tích packet/frame đi qua card mạng hoặc được lưu trong file capture như .pcap, .pcapng.
+Muốn lấy lại file đã truyền qua HTTP: **File → Export Objects → HTTP**, chọn file rồi Save. HTTPS đã mã hóa nên bạn không làm được như vậy nếu không có khóa giải mã.
 
-## 3. Ví dụ trong buổi học
+Chỉ bắt gói tin trên mạng của bạn hoặc mạng bạn được phép. Nghe lén lưu lượng của người khác là vi phạm pháp luật.
 
-Giảng viên mở file capture mẫu từ PacketLife, phân tích HTTP và dùng chức năng Export Objects để trích xuất lại file ảnh PNG từ các packet HTTP đã bắt được.
+## Bảy tầng OSI
 
-- Một trang web, file ảnh hay email khi truyền qua mạng đều được chia thành nhiều packet.
-- Nếu bắt đúng packet và biết đọc giao thức, mình có thể hiểu dữ liệu đã được truyền như thế nào.
-- Wireshark đặc biệt hữu ích ch...
-
-## 4. PacketLife và file capture mẫu
-
-PacketLife là nguồn cung cấp các file capture mẫu để người học tải về và mở bằng Wireshark. Các file này thường có định dạng .pcap hoặc .pcapng.
-
-| Khi học giao thức | Có thể quan sát gì trong file capture? |
-| --- | --- |
-| HTTP | Client gửi GET/POST gì, server phản hồi gì, có object nào được truyền |
-| TCP | Bắt tay ba bước, sequence number, ACK, port nguồn/đích |
-| DNS | Tên miền được hỏi là gì, DNS server trả về IP nào |
-| ARP | Thiết bị hỏi MAC của IP nào, ai trả lời |
-| ICMP | Echo Request/Echo Reply khi ping |
-
-## 5. So sánh mô hình OSI và TCP/IP
-
-| Tầng OSI | Tên tầng | Chức năng chính | Ví dụ/Giao thức liên quan |
+| Tầng | Tên | Việc chính | Ví dụ |
 | --- | --- | --- | --- |
-| 7 | Application | Cung cấp dịch vụ mạng cho ứng dụng người dùng | HTTP, HTTPS, DNS, SMTP, FTP |
-| 6 | Presentation | Định dạng, mã hóa, nén, chuyển đổi dữ liệu | PNG, JPG, MP4, TLS/SSL, encoding |
-| 5 | Session | Thiết lập, duy trì, kết thúc phiên làm việc | Session giữa client và server |
-| 4 | Transport | Chia nhỏ, vận chuyển, kiểm soát luồng dữ liệu | TCP, UDP, port |
-| 3 | Network | Định tuyến và xử lý địa chỉ IP | IPv4, IPv6, router |
-| 2 | Data Link | Đóng frame, xử lý MAC, truyền trong cùng mạng | Ethernet, Wi-Fi, switch, ARP |
-| 1 | Physical | Truyền bit qua môi trường vật lý | Cáp mạng, sóng Wi-Fi, cáp quang |
+| 7 | Application | Dịch vụ mạng cho ứng dụng | HTTP, HTTPS, DNS, SMTP, FTP |
+| 6 | Presentation | Định dạng, mã hóa, nén | PNG, JPG, MP4, bảng mã ký tự, TLS (thường xếp ở đây) |
+| 5 | Session | Mở, giữ, đóng phiên làm việc | Phiên giữa client và server |
+| 4 | Transport | Chia nhỏ, vận chuyển, kiểm soát luồng | TCP, UDP, số port |
+| 3 | Network | Địa chỉ logic và định tuyến | IPv4, IPv6, ICMP, router |
+| 2 | Data Link | Đóng frame, địa chỉ MAC, truyền trong một đoạn mạng | Ethernet, Wi-Fi, switch, ARP |
+| 1 | Physical | Truyền bit qua môi trường | Cáp đồng, cáp quang, sóng Wi-Fi, hub |
 
-| TCP/IP Model | Tương ứng OSI | Ý nghĩa |
+ARP nằm ở ranh giới giữa tầng 2 và 3; tài liệu khác nhau xếp nó khác nhau.
 
-## 6. Application Layer - Tầng ứng dụng
+Mẹo nhớ từ dưới lên bằng tiếng Anh: *Please Do Not Throw Sausage Pizza Away*.
 
-Đây là tầng gần người dùng nhất. Nó định nghĩa các dịch vụ mạng mà ứng dụng sử dụng, ví dụ trình duyệt web dùng HTTP/HTTPS, email dùng SMTP/POP3/IMAP, phân giải tên miền dùng DNS.
+**Tầng 7** gần người dùng nhất. Lưu ý, nó không phải bản thân ứng dụng như Chrome, mà là giao thức ứng dụng đó dùng: web dùng HTTP/HTTPS, email dùng SMTP, POP3, IMAP, tên miền dùng DNS.
 
-## 7. Presentation Layer - Tầng trình bày
+**Tầng 6** trả lời câu hỏi dữ liệu được biểu diễn thế nào: ảnh là `.png` hay `.jpg`, video là `.mp4` hay `.avi`, chữ dùng bảng mã gì, có nén hay mã hóa không.
 
-Tầng này xử lý dữ liệu được biểu diễn dưới định dạng nào, có cần nén, mã hóa hay chuyển đổi không. Ví dụ ảnh .png, .jpg; video .mp4, .avi; văn bản có encoding.
+**Tầng 5** giữ cho hai bên biết đang ở phiên nào.
 
-## 8. Checklist thực hành
+Đối chiếu với TCP/IP:
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Thông tin | Nội dung |
+| TCP/IP | OSI |
 | --- | --- |
-| Nguồn chính | Transcript/ghi chú Buổi 4 do người học cung cấp |
-| Chủ đề | Wireshark, OSI/TCP-IP, đóng gói dữ liệu, IP/MAC, default gateway, Packet Tracer |
-| Mục tiêu | Hiểu luồng dữ liệu mạng và biết dùng Wireshark để phân tích packet cơ bản |
-| Nguồn học thêm từ Glasp | Glasp có tổng hợp video Jeremy’s IT Lab liên quan OSI Model & TCP/IP Suite, OSI Model Lab và The Life of a Packet. |
+| Application | 5, 6, 7 |
+| Transport | 4 |
+| Internet | 3 |
+| Network Access | 1, 2 |
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | Wireshark và OSI |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+## Encapsulation: gói lồng trong gói
 
-## 10. Câu hỏi ôn tập
+Khi gửi, dữ liệu đi từ tầng trên xuống, mỗi tầng bọc thêm một lớp thông tin, giống thư bỏ vào phong bì, phong bì bỏ vào thùng, thùng dán phiếu vận chuyển.
 
-### Lý thuyết
-
-1. Wireshark và OSI giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| Tầng | Tên khối dữ liệu (PDU) | Được thêm vào |
 | --- | --- | --- |
-| OSI | Mô hình 7 tầng | Khung phân tích quá trình truyền dữ liệu qua mạng. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Application | Data | |
+| Transport | Segment (TCP) hoặc datagram (UDP) | Port nguồn, port đích |
+| Internet | Packet | IP nguồn, IP đích |
+| Data Link | Frame | MAC nguồn, MAC đích, và FCS ở cuối để phát hiện lỗi |
+| Physical | Bit | Đổi thành tín hiệu |
 
-## 12. Ghi nhớ nhanh
+Bên nhận làm ngược lại, mở từng lớp một. Việc đó gọi là **de-encapsulation**.
 
-🔑 Wireshark và OSI nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+## Đời sống của một gói tin: IP và MAC
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+PC `192.168.1.2` gửi dữ liệu tới server `172.16.1.10`, giữa đường có một router.
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+1. PC thấy đích khác mạng, nên quyết định gửi qua default gateway `192.168.1.1`.
+2. PC cần MAC của gateway. Nếu chưa có, nó gửi **ARP** hỏi.
+3. PC đóng frame: MAC đích là của router, nhưng IP đích vẫn là của server.
+4. Router mở frame, đọc IP đích, tra bảng định tuyến, rồi đóng frame **mới** với MAC nguồn là cổng ra của router, MAC đích là của server.
+5. Server nhận, mở từng lớp đến tận dữ liệu.
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+| | Đoạn PC → router | Đoạn router → server |
+| --- | --- | --- |
+| IP nguồn / đích | PC / server | PC / server |
+| MAC nguồn / đích | PC / router (cổng vào) | Router (cổng ra) / server |
 
-## Tham khảo
+Đây là ý quan trọng nhất của buổi: **địa chỉ IP giữ nguyên từ đầu đến cuối, địa chỉ MAC đổi ở mỗi chặng** (khi không có NAT). IP giống địa chỉ ghi trên bưu kiện, còn MAC giống chuyện "chặng này ai đang cầm, giao cho ai".
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+## Thực hành
+
+**Wireshark:**
+
+1. Chọn card mạng đang dùng rồi bấm Start.
+2. Mở Command Prompt, gõ `ping 8.8.8.8`.
+3. Lọc `icmp`. Mở một Echo Request và tìm MAC đích, IP đích.
+4. So MAC đích với kết quả `arp -a`. Nó là MAC của router nhà bạn, không phải của máy `8.8.8.8`.
+
+**Packet Tracer:** dựng PC, router, server như ví dụ trên, ping trong Simulation Mode và mở tab OSI Model ở từng chặng để thấy MAC thay đổi.
+
+## Kinh nghiệm thực tế
+
+- Đặt display filter trước rồi hãy đọc, nếu không bạn sẽ chìm trong hàng nghìn gói.
+- Chuột phải vào một gói, chọn **Follow → TCP Stream** để xem trọn cuộc trao đổi.
+- File capture có thể chứa mật khẩu và cookie. Đừng gửi lên diễn đàn khi chưa lọc.
+
+## Tự kiểm tra
+
+1. Router làm việc chủ yếu ở tầng mấy, switch ở tầng mấy?
+2. Segment, packet, frame: cái nào chứa cái nào?
+3. Gói tin qua ba router. IP đích có đổi không? MAC đích thì sao?
+4. Vì sao Export Objects không lấy được ảnh từ một trang HTTPS?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. Router ở tầng 3, switch (Layer 2) ở tầng 2.
+2. Frame chứa packet, packet chứa segment.
+3. IP đích không đổi (khi không có NAT). MAC đích đổi ở mỗi chặng.
+4. Dữ liệu đã được TLS mã hóa.
+
+</details>
+
+## Học thêm
+
+Kênh Jeremy's IT Lab có các video về OSI Model và TCP/IP Suite, lab OSI Model, và bài "The Life of a Packet".
+
+[← Buổi 3](/writeups/ccna-theory/buoi-3-giao-thuc-va-mo-hinh-mang/) · [Buổi 5: Tầng vật lý →](/writeups/ccna-theory/buoi-5-physical-layer/)

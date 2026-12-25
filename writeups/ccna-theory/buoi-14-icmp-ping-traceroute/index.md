@@ -1,178 +1,176 @@
 ---
 layout: page-toc
-title: "Buổi 14: ICMP, Ping và Traceroute"
+title: "Buổi 14: ICMP, ping và traceroute"
 permalink: /writeups/ccna-theory/buoi-14-icmp-ping-traceroute/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# ICMP, Ping và Traceroute
+"Mạng không vào được." Bốn chữ đó có thể là dây tuột, sai gateway, router chết, DNS hỏng hay server đang bảo trì. Người làm mạng không đoán, họ gõ `ping` và `tracert` rồi khoanh dần vùng lỗi.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của ICMP, Ping và Traceroute trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Hiểu ICMP dùng để làm gì.
+- Đọc đúng kết quả ping trên Windows và Cisco.
+- Giải thích được traceroute dựa vào TTL thế nào.
+- Có một quy trình tìm lỗi kết nối cho IPv4 và IPv6.
 
-## 1. Tổng quan
+## Vì sao cần ICMP?
 
-Hiểu vì sao IP là giao thức phi kết nối (connectionless) và vì sao cần ICMP để phản hồi lỗi/chẩn đoán.
+IP là [giao thức phi kết nối](/writeups/ccna-theory/buoi-9-network-layer-routing/): gửi mà không bắt tay trước, không bảo đảm tới nơi. Gói bị bỏ thì IP không tự nói gì. **ICMP** (Internet Control Message Protocol) lo phần phản hồi: báo lỗi và hỗ trợ chẩn đoán. Nó không chở dữ liệu ứng dụng, và cũng không biến IP thành giao thức tin cậy. Nó chỉ báo tin.
 
-Nắm được vai trò của ICMP trong IPv4 và ICMPv6 trong IPv6.
+## Các thông điệp cần biết
 
-Phân biệt Echo Request, Echo Reply, Time Exceeded, Router Advertisement, Router Solicitation, Neighbor Solicitation và Neighbor Advertisement.
-
-Hiểu nguyên lý của lệnh ping, tracert/traceroute và vai trò của TTL/Time To Live.
-
-Biết quy trình kiểm tra lỗi kết nối IPv4/IPv6 trong Packet Tracer bằng ipconfig, ping, tracert và các lệnh show trên router.
-
-Hình thành tư duy xử lý sự cố mạng: kiểm tra từ máy người dùng, xác định chặng lỗi, sửa cấu hình rồi kiểm tra lại.
-
-## 2. Ôn tập IPv6 và giới thiệu ICMP
-
-Khái niệm chính: ICMP (Internet Control Message Protocol) là giao thức dùng để gửi thông điệp điều khiển, báo lỗi và hỗ trợ chẩn đoán trong mạng IP.
-
-Ví dụ thực tế: Khi dùng lệnh ping đến 8.8.8.8, máy gửi không truyền dữ liệu ứng dụng mà gửi một thông điệp kiểm tra xem máy đích có phản hồi hay không.
-
-- ICMP không phải là giao thức truyền dữ liệu ứng dụng như HTTP, FTP.
-- ICMP thường đi kèm với IP để báo lỗi, phản hồi trạng thái và hỗ trợ kiểm tra kết nối.
-- Buổi 14 nối tiếp kiến thức IPv6 của Buổi 13 và chuyển sang...
-
-- Nắm tên giao thức ICMP và vai trò báo lỗi/chẩn đoán.
-- ICMP gắn trực tiếp với các công cụ ping và traceroute.
-
-## 3. IP là giao thức phi kết nối (connectionless)
-
-Khái niệm chính: IP là giao thức phi kết nối, nghĩa là trước khi gửi gói tin, nó không thiết lập sẵn một phiên/kênh truyền đảm bảo giữa nguồn và đích.
-
-Ví dụ thực tế: Một PC gửi gói tin đến server. Nếu router trên đường đi không chuyển tiếp được, router có thể gửi lại ICMP để báo lỗi cho PC nguồn.
-
-- IP không tự đảm bảo gói tin chắc chắn đến đích.
-- Khi có lỗi, ICMP giúp phản hồi tình trạng cho nguồn gửi.
-- Không nên hiểu ICMP làm cho IP trở thành giao thức tin cậy
-- ICMP chỉ báo hiệu/chẩn đoán.
-
-- IP gửi trước, không bắt tay trước.
-
-## 4. Ping và cặp thông điệp Echo Request / Echo Reply
-
-Khái niệm chính: Ping là công cụ kiểm tra khả năng đến được của một host bằng cách gửi ICMP Echo Request và chờ ICMP Echo Reply.
-
-Ví dụ thực tế: Khi ping 8.8.8.8 và thấy “Reply from 8.8.8.8”, điều đó cho thấy host đích có phản hồi ở mức mạng.
-
-- Echo Request là bản tin hỏi.
-- Echo Reply là bản tin trả lời.
-- Ping thành công không khẳng định mọi dịch vụ đều chạy
-- nó chỉ cho biết kết nối ICMP có phản hồi.
-
-- Ping là bài kiểm tra nhanh nhất để xem host có phản hồi hay không.
-
-## 5. ICMPv4, ICMPv6 và thông điệp Time Exceeded
-
-Khái niệm chính: ICMP có phiên bản cho IPv4 và ICMPv6 cho IPv6. Ngoài báo lỗi, ICMPv6 còn tham gia nhiều chức năng nền của IPv6 như neighbor discovery và router discovery.
-
-Ví dụ thực tế: Khi TTL (Time To Live) của gói tin giảm về 0 tại một router, router sẽ hủy gói và gửi ICMP Time Exceeded về máy nguồn.
-
-- TTL giúp tránh việc gói tin chạy vòng lặp mãi trong mạng.
-- Time Exceeded là thông điệp quan trọng giúp traceroute xác định từng chặng.
-- ICMPv6 quan trọng hơn trong IPv6 vì liên quan đến RA/RS và NS/NA.
-
-- ICMPv4: hay gặp khi ping/báo lỗi.
-- ICMPv6: vừa báo lỗi, vừa hỗ trợ hoạt động nền của IPv6.
-
-## 6. Tracert / Traceroute và nguyên lý TTL tăng dần
-
-Khái niệm chính: Traceroute là công cụ dò đường đi đến đích bằng cách gửi các gói tin với TTL tăng dần, khiến từng router trung gian lần lượt phản hồi ICMP Time Exceeded.
-
-Ví dụ thực tế: Trên Windows dùng lệnh tracert, trên router hoặc một số hệ thống dùng traceroute. Nếu một router không phản hồi ICMP, kết quả có thể hiện request timed out nhưng không có nghĩa chắc chắn đường truyền đã...
-
-- Ping kiểm tra có đến được đích hay không.
-- Traceroute kiểm tra đường đi qua những chặng nào.
-- Traceroute dựa vào TTL và ICMP Time Exceeded.
-
-- TTL=1 làm router đầu tiên phản hồi.
-- TTL=2 làm router thứ hai phản hồi.
-
-## 7. Verify IPv4/IPv6 bằng ipconfig, ping và traceroute trong Packet Tracer
-
-Khái niệm chính: Verify connectivity là quá trình kiểm tra cấu hình địa chỉ, gateway và khả năng kết nối giữa các thiết bị trong mạng.
-
-- Trước khi sửa lỗi, cần xác nhận máy đang có đúng IP chưa, gateway đúng chưa, ping được gateway chưa, rồi mới kiểm tra xa hơn.
-
-Ví dụ thực tế: Trong bài 13.2.6 và 13.2.7, sinh viên kiểm tra PC1, PC2, router R1/R2/R3 bằng ipconfig, ping, tracert và các lệnh show để xác định sai IP hoặc sai default gateway.
-
-- Luôn kiểm tra IP local trước khi nghi ngờ router xa.
-- Ping gateway là bước kiểm tra rất quan trọng.
-- show ip interface brief và show ipv6 interface brief giúp kiểm tra nhanh cấu hình router.
-
-- Verify là kiểm tra đúng/sai trước khi sửa.
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Tiêu chí | Ping | Traceroute / Tracert |
+| Thông điệp | ICMPv4 type | ICMPv6 type |
 | --- | --- | --- |
-| Mục đích | Kiểm tra host đích có phản hồi hay không | Xác định đường đi qua các router trung gian |
-| Thông điệp chính | ICMP Echo Request và Echo Reply | ICMP Time Exceeded từ từng chặng và phản hồi từ đích |
-| TTL | Dùng TTL mặc định của hệ điều hành | Bắt đầu TTL=1, sau đó tăng dần |
-| Kết quả đọc được | Reply, timeout, unreachable | Danh sách hop/chặng, thời gian phản hồi, timeout tại một số chặng |
-| Khi dùng | Kiểm tra nhanh kết nối | Khoanh vùng chặng gây lỗi |
+| Echo Request | 8 | 128 |
+| Echo Reply | 0 | 129 |
+| Destination Unreachable | 3 | 1 |
+| Time Exceeded | 11 | 3 |
 
-| Mục | Cách kiểm tra / ghi nhớ |
+Code của Destination Unreachable (IPv4) cho biết "không tới được" kiểu gì: `0` không tới được mạng, `1` không tới được host, `3` không tới được port, `4` cần phân mảnh nhưng bị cấm, `13` bị chặn bởi chính sách (ví dụ ACL).
+
+ICMPv6 còn gánh cả **NDP**: Router Solicitation, Router Advertisement, Neighbor Solicitation, Neighbor Advertisement ([Buổi 10](/writeups/ccna-theory/buoi-10-phan-giai-dia-chi-arp-ndp/)). Vì vậy chặn sạch ICMPv6 ở firewall sẽ làm IPv6 ngừng chạy.
+
+## Ping
+
+`ping` gửi Echo Request và chờ Echo Reply.
+
+Trên Windows:
+
+| Kết quả | Nghĩa |
 | --- | --- |
-| Chủ đề | ICMP, Ping và Traceroute |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| `Reply from 8.8.8.8` | Đích trả lời |
+| `Request timed out` | Hết giờ, không ai trả lời |
+| `Destination host unreachable` | Nếu dòng đó đến từ IP của chính bạn: hỏi ARP mà không ai trả lời, hoặc máy không có đường đi. Nếu đến từ IP router: router đó không tới được đích |
 
-## 10. Câu hỏi ôn tập
+Trên router, switch Cisco:
 
-### Lý thuyết
+| Ký hiệu | Nghĩa |
+| --- | --- |
+| `!` | Nhận được reply |
+| `.` | Hết giờ |
+| `U` | Nhận Destination Unreachable |
 
-1. ICMP, Ping và Traceroute giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+Ping thành công chỉ chứng minh ICMP đi và về được, không chứng minh web hay SSH đang chạy. Ping thất bại cũng chưa chắc máy chết, có thể firewall chặn.
 
-### Bài tập
+```text
+ping -t 192.168.1.1            Windows: ping liên tục, Ctrl+C để dừng
+ping -n 10 192.168.1.1         gửi 10 gói
+ping 10.0.0.1 source g0/0      Cisco: chọn địa chỉ nguồn
+```
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+Nếu Packet Tracer không nhận `source` trên cùng một dòng, gõ `ping` rồi Enter, trả lời `y` ở `Extended commands` và nhập địa chỉ nguồn.
 
-## 11. Thuật ngữ quan trọng
+### Extended ping: ping từ một địa chỉ khác
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
+Router R1 ping server được, mà PC trong LAN của R1 thì không. Vì sao? Khi router tự ping, nó lấy **IP của cổng gửi ra** làm nguồn, không phải IP của LAN. Server có thể biết đường về mạng nối giữa các router mà không biết đường về LAN.
+
+Muốn thử thay cho PC, hãy chỉ định nguồn:
+
+```text
+ping 10.0.0.10 source g0/0
+ping 10.0.0.10 source 192.168.1.1 repeat 100
+```
+
+Ping thường được mà ping có `source` thì không: gần như chắc chắn thiếu **đường về** LAN đó, hoặc ACL chặn dải LAN. Gõ mỗi chữ `ping` rồi Enter, router sẽ hỏi từng tham số.
+
+Thêm kích thước và cấm phân mảnh để tìm lỗi MTU:
+
+```text
+ping 10.0.0.10 size 1500 df-bit
+```
+
+### Xem thông số IP trên từng hệ điều hành
+
+| Muốn xem | Windows | macOS | Linux |
+| --- | --- | --- | --- |
+| IP, mask | `ipconfig` | `ifconfig` | `ip addr` |
+| Gateway | `ipconfig` | `netstat -rn` | `ip route` |
+| DNS | `ipconfig /all` | `scutil --dns` | `resolvectl status` hoặc `cat /etc/resolv.conf` |
+| Bảng ARP | `arp -a` | `arp -a` | `ip neigh` |
+| Dò đường | `tracert` | `traceroute` | `traceroute` |
+
+`ping` trên Windows gửi 4 gói rồi dừng, còn macOS và Linux chạy mãi tới khi bạn bấm **Ctrl+C** (hoặc đặt trước số gói: `ping -c 4`).
+
+## Traceroute
+
+Traceroute lợi dụng [TTL](/writeups/ccna-theory/buoi-9-network-layer-routing/):
+
+1. Gửi gói TTL = 1. Router thứ nhất giảm còn 0, bỏ gói, trả **Time Exceeded**. Bạn biết địa chỉ chặng 1.
+2. Gửi TTL = 2, biết chặng 2.
+3. Cứ tăng đến khi đích trả lời.
+
+Windows dùng `tracert` (gửi ICMP Echo). Linux và Cisco dùng `traceroute` (mặc định gửi UDP).
+
+| | Ping | Traceroute |
 | --- | --- | --- |
-| ICMP | Giao thức thông báo lỗi | Hỗ trợ ping, traceroute và báo lỗi IP. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Trả lời câu hỏi | Tới được đích không | Đi qua những đâu, đứt ở chỗ nào |
+| Thông điệp | Echo Request/Reply | Time Exceeded từ từng chặng |
+| TTL | Mặc định của hệ điều hành | Tăng dần từ 1 |
 
-## 12. Ghi nhớ nhanh
+## Quy trình tìm lỗi
 
-🔑 ICMP, Ping và Traceroute nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+Đi từ gần ra xa, dừng ở bước đầu tiên thất bại:
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+| Bước | Lệnh | Thất bại thì nghi |
+| --- | --- | --- |
+| 1. Xem cấu hình | `ipconfig /all` | Sai IP, mask, gateway |
+| 2. Ping loopback | `ping 127.0.0.1` hoặc `ping ::1` | Bộ giao thức trên máy |
+| 3. Ping gateway | `ping <gateway>` | Dây, VLAN, cổng router |
+| 4. Ping đích xa | `ping <đích>` | Định tuyến, ACL |
+| 5. Tìm chặng lỗi | `tracert <đích>` | Router ngay sau chặng cuối trả lời |
+| 6. Ping theo tên | `ping <tên miền>` | DNS |
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+Trên router:
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+```text
+show ip interface brief
+show ipv6 interface brief
+show ip route
+show ipv6 route
+```
 
-## Tham khảo
+Nguyên tắc: **xác nhận trước, sửa sau**, sửa một thứ rồi kiểm tra lại.
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+### Thử phá án
+
+Một bạn báo: "Máy em không vào được web." Bạn đi theo bảng:
+
+| Bạn làm | Kết quả | Suy ra |
+| --- | --- | --- |
+| `ipconfig` | `192.168.1.50/24`, gateway `192.168.1.1` | Có địa chỉ, không phải `169.254.x.x`, DHCP ổn |
+| `ping 192.168.1.1` | Reply | Dây, VLAN, switch ổn |
+| `ping 8.8.8.8` | Reply | Định tuyến và NAT ổn |
+| `ping` tên trang web | Không tìm thấy host | Chỉ còn **DNS** |
+
+Bốn lệnh, chưa đầy một phút, và bạn đã loại được gần hết mạng mà không đụng vào cấu hình nào. Đó là lý do đi theo thứ tự: mỗi bước thành công xóa hẳn một vùng nghi vấn.
+
+## Thực hành
+
+Làm hai bài Packet Tracer **13.2.6** và **13.2.7**: kiểm tra địa chỉ IPv4 và IPv6 trên PC1, PC2 và các router R1, R2, R3 bằng `ipconfig`, `ping`, `tracert` và lệnh `show`, tìm chỗ sai IP hoặc sai default gateway rồi sửa. Trên PC, xem cấu hình IPv6 bằng `ipv6config`.
+
+## Kinh nghiệm thực tế
+
+- Chạy `ping -t` trong lúc rút cắm dây hay đổi cấu hình, bạn thấy ngay thời điểm mạng sống lại.
+- Ghi lại kết quả `tracert` khi mạng còn tốt. Lúc hỏng, so hai bản là biết đường đi đổi ở đâu.
+- Gói đầu timeout rồi các gói sau bình thường thường do ARP.
+- Thời gian ở một chặng giữa cao nhưng các chặng sau thấp thì không đáng lo: router đó chỉ trả lời ICMP chậm.
+
+## Tự kiểm tra
+
+1. Cisco trả `.!!!!`. Chuyện gì xảy ra?
+2. Ping được gateway, không ping được server ở mạng khác. Bước tiếp theo?
+3. Traceroute biết địa chỉ router thứ ba nhờ đâu?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. Gói đầu hết giờ (thường do ARP), bốn gói sau thành công.
+2. `tracert` đến server để xem dừng ở chặng nào, rồi kiểm tra route (cả đường về).
+3. Gói có TTL = 3 hết hạn tại router đó, router gửi Time Exceeded.
+
+</details>
+
+[← Buổi 13](/writeups/ccna-theory/buoi-13-ipv6/) · [Buổi 15: Transport và application layer →](/writeups/ccna-theory/buoi-15-transport-application-layer/)

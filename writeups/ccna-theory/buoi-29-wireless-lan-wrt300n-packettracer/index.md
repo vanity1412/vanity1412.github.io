@@ -1,163 +1,143 @@
 ---
 layout: page-toc
-title: "Buổi 29: Wireless LAN"
+title: "Buổi 29: Wireless LAN với WRT300N trên Packet Tracer"
 permalink: /writeups/ccna-theory/buoi-29-wireless-lan-wrt300n-packettracer/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Wireless LAN
+Cùng một chiếc WRT300N, cắm dây vào cổng này thì nó chỉ là "ăng-ten" cho mạng có sẵn, cắm vào cổng kia thì nó dựng hẳn một mạng riêng nằm sau NAT. Buổi này làm cả hai để thấy khác nhau chỗ nào.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Wireless LAN trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Cho laptop vào Wi-Fi trong Packet Tracer.
+- Cấu hình WRT300N làm access point, rồi làm wireless router.
+- Bật WPA2 và xử lý lỗi nhận sai IP.
 
-## 1. Tổng quan
+Lý thuyết nền ở [Buổi 28](/writeups/ccna-theory/buoi-28-l2-mitigation-wireless-lan/).
 
-Tài liệu học tập tóm tắt từ transcript video — có giải thích dễ hiểu, sơ đồ, lệnh và checklist thực hành.
+## Chuẩn bị: gắn card Wi-Fi
 
-## 2. Kịch bản 1 — WRT300N hoạt động như switch không dây / Access Point
+Laptop, PC trong Packet Tracer mặc định chỉ có cổng dây.
 
-Trong kịch bản đầu tiên, WRT300N không đóng vai trò định tuyến mà chỉ giúp các laptop kết nối không dây vào cùng mạng LAN với PC có dây. Vì vậy, toàn bộ thiết bị vẫn nằm chung một broadcast domain và thường dùng chung...
+1. Bấm vào máy, mở tab **Physical**.
+2. **Tắt nguồn**.
+3. Kéo module Ethernet ra khỏi khe (kéo vào khung danh sách module).
+4. Gắn module wireless (`WPC300N` cho laptop, `WMP300N` cho PC).
+5. Bật nguồn.
 
-| Việc cần làm | Ý nghĩa | Lưu ý dễ sai |
+## Kịch bản 1: WRT300N làm access point
+
+Laptop Wi-Fi và PC dây ở **chung một mạng**, server thật cấp DHCP cho tất cả.
+
+```text
+Server 192.168.1.10 ── Switch 2960 ──(cổng LAN)── WRT300N ~~~ Laptop
+                          │
+                          PC
+```
+
+| Việc | Lý do | Dễ sai |
 | --- | --- | --- |
-| Kết nối switch 2960 với WRT300N qua cổng LAN/Ethernet | Đưa WRT300N vào cùng mạng Layer 2 | Không dùng nhầm cổng Internet/WAN nếu mục tiêu là AP mode. |
-| Tắt DHCP Server trên WRT300N | Tránh có hai DHCP server cùng cấp IP | Nếu laptop nhận IP sai dải, kiểm tra lại DHCP trên WRT. |
-| Gắn card Wi-Fi cho laptop/PC | Thiết bị mới có khả năng kết nối wireless | Trong Packet Tracer cần tắt máy, tháo module cũ, gắn card wireless rồi bật lại. |
-| Cấu hình DHCP trên server thật | Tập trung cấp phát IP cho cả PC có dây và laptop Wi-Fi | Server có thể dùng 192.168.1.10, pool 192.168.1.0/24. |
-| Xin lại IP trên client | Cập nhật IP sau khi tắt DHCP sai nguồn | Dùng DHCP trong Desktop hoặc lệnh ipconfig /renew. |
+| Nối switch vào cổng **Ethernet (LAN)** của WRT300N | Để cùng mạng tầng 2 | Cắm nhầm cổng Internet |
+| **Tắt** DHCP trên WRT300N | Tránh hai server cùng cấp | Laptop nhận `192.168.0.x` là còn bật |
+| Cấu hình DHCP trên server | Một nơi cấp cho cả dây lẫn Wi-Fi | Quên bật Service |
+| Xin lại IP trên client | Cập nhật địa chỉ | `ipconfig /renew` |
 
-## 3. Cấu hình SSID và WPA2 Personal
+Trên server: đặt IP `192.168.1.10/24`, **Services → DHCP → On**, pool cho `192.168.1.0/24`, start IP ví dụ `192.168.1.100`.
 
-Ban đầu mạng Wi-Fi có thể ở trạng thái open access, tức là laptop kết nối không cần mật khẩu. Trong mạng thật, cách này rất nguy hiểm vì ai ở gần vùng phủ sóng cũng có thể thử truy cập vào mạng. Vì vậy buổi học hướng...
+Nên đổi IP LAN của WRT300N thành một địa chỉ trong dải, ví dụ `192.168.1.2`, để còn vào trang cấu hình sau này.
 
-| Bước | Thao tác trong Packet Tracer | Kết quả mong muốn |
+### Hai DHCP server thì hỏng kiểu gì?
+
+Quên tắt DHCP trên WRT300N, và mạng trở nên lúc được lúc không. Client phát Discover, cả server thật lẫn WRT300N đều trả lời, và client thường nhận lời mời đến trước. Hôm nay laptop nhận `192.168.1.100` và chạy tốt. Lần sau nó nhận `192.168.0.100`, khác mạng với mọi thứ, và không in được.
+
+Lỗi kiểu "khởi động lại thì hết, mai lại bị" rất dễ khiến bạn nghi nhầm máy tính. Nhìn ngay vào dải IP: hai máy cùng phòng mà khác dải thì gần như chắc chắn có hai nơi đang cấp.
+
+## Bật WPA2
+
+Ban đầu mạng để mở, ai trong vùng sóng cũng vào được.
+
+| Bước | Thao tác | Kết quả |
 | --- | --- | --- |
-| 1 | Click WRT300N → tab Wireless | Mở phần cấu hình mạng không dây. |
-| 2 | Đặt SSID, ví dụ Cisco | Laptop sẽ thấy tên mạng Cisco trong danh sách Wi-Fi. |
-| 3 | Wireless Security → WPA2 Personal | Bật cơ chế bảo mật bằng mật khẩu. |
-| 4 | Nhập passphrase, ví dụ 123456789, rồi Save Settings | WRT300N áp dụng cấu hình mới. |
-| 5 | Laptop → Desktop → PC Wireless → Connect SSID và nhập key | Laptop kết nối Wi-Fi thành công và có thể xin DHCP/ping. |
+| 1 | Bấm WRT300N → **GUI** → tab **Wireless** | Mở cấu hình không dây |
+| 2 | Đặt SSID, ví dụ `Cisco` | Laptop thấy tên mạng |
+| 3 | **Wireless Security** → WPA2 Personal | Yêu cầu mật khẩu |
+| 4 | Nhập passphrase (lab dùng `123456789`), **Save Settings** | Áp dụng |
+| 5 | Laptop → **Desktop → PC Wireless → Connect**, chọn SSID, nhập key | Kết nối được |
 
-## 4. Kịch bản 2 — WRT300N hoạt động như wireless router/NAT
+Passphrase `123456789` chỉ để lab. Mạng thật cần chuỗi dài, khó đoán. Nhớ **kéo xuống bấm Save Settings** ở mỗi trang, không bấm là mất.
 
-Trong kịch bản thứ hai, WRT300N không còn chỉ là switch không dây nữa mà đóng vai trò router. Đường từ switch bên ngoài sẽ cắm vào cổng Internet/WAN của WRT300N, DHCP trên WRT được bật lại để cấp IP cho mạng Wi-Fi bên...
+## Kịch bản 2: WRT300N làm wireless router
 
-| Tiêu chí | AP/Switch mode | Router/NAT mode |
+WRT300N định tuyến và NAT, tạo mạng Wi-Fi riêng.
+
+```text
+Server ── Switch ──(cổng Internet)── WRT300N ~~~ Laptop
+192.168.1.0/24                        192.168.0.0/24
+```
+
+1. Chuyển dây từ switch sang cổng **Internet** của WRT300N.
+2. **Setup → Internet Connection Type**: DHCP (hoặc Static).
+3. **Network Setup**: IP LAN `192.168.0.1`, khác dải với mạng ngoài.
+4. **Bật** DHCP Server, Save Settings.
+5. Trên laptop `ipconfig /renew`, nhận `192.168.0.x`.
+
+| | Chế độ AP | Chế độ router/NAT |
 | --- | --- | --- |
-| Cổng dùng để nối ra mạng ngoài | LAN/Ethernet port | Internet/WAN port |
-| DHCP trên WRT300N | Tắt để tránh xung đột | Bật để cấp IP cho mạng Wi-Fi nội bộ |
-| Quan hệ giữa các thiết bị | Cùng một LAN/subnet | Tách thành hai mạng khác nhau |
-| Ping từ Wi-Fi ra mạng ngoài | Được nếu cùng mạng và DHCP đúng | Thường được nhờ NAT |
-| Ping từ mạng ngoài vào laptop Wi-Fi | Được nếu cùng LAN | Thường không tự vào được do NAT/ẩn địa chỉ nội bộ |
+| Cổng nối ra ngoài | LAN | Internet |
+| DHCP trên WRT300N | Tắt | Bật |
+| Quan hệ | Cùng một subnet | Hai mạng khác nhau |
+| Ping từ Wi-Fi ra ngoài | Được | Được nhờ NAT |
+| Ping từ ngoài vào laptop | Được | Không, địa chỉ trong bị ẩn |
 
-## 5. Các thao tác cấu hình/lệnh cần nhớ
+### Vì sao từ ngoài không ping được vào laptop?
 
-| Mục tiêu | Thao tác/lệnh | Ghi chú |
-| --- | --- | --- |
-| Xin lại IP trên PC/laptop | ipconfig /renew | Trong Command Prompt phải có khoảng trắng trước /renew. |
-| Xem IP hiện tại | ipconfig | Dùng để kiểm tra client nhận đúng dải IP chưa. |
-| Gắn card Wi-Fi | Physical → tắt nguồn → tháo card cũ → gắn module wireless → bật nguồn | Nếu không có card Wi-Fi thì laptop/PC không bắt được SSID. |
-| Kết nối Wi-Fi | Desktop → PC Wireless → Connect → chọn SSID → nhập passphrase | Dùng cho laptop/PC trong Packet Tracer. |
-| Tắt DHCP trên WRT | WRT300N → GUI/Config → DHCP Server: Disable → Save Settings | Dùng trong AP/Switch mode. |
-| Bật DHCP trên WRT | DHCP Server: Enable → cấu hình dải cấp phát → Save Settings | Dùng trong Router/NAT mode. |
-| Cấu hình WPA2 | Wireless → Wireless Security → WPA2 Personal → Passphrase | Bảo vệ mạng Wi-Fi khỏi truy cập tự do. |
+Laptop gửi ra thì WRT300N ghi lại: "gói này của `192.168.0.100`", đổi địa chỉ nguồn thành địa chỉ cổng Internet, rồi gửi. Câu trả lời về tới, nó tra sổ và giao đúng người.
 
-## 6. Checklist troubleshoot Wireless Packet Tracer
+Gói tự ý đến từ ngoài thì trong sổ không có dòng nào. WRT300N không biết giao cho ai nên bỏ. Muốn cho người ngoài vào một dịch vụ bên trong, bạn phải ghi sẵn một dòng vào sổ, gọi là **port forwarding**. Phần này học kỹ ở [Buổi 36](/writeups/ccna-theory/buoi-36-nat-ipv4-static-dynamic-pat/).
 
-| Triệu chứng | Nguyên nhân hay gặp | Cách xử lý |
-| --- | --- | --- |
-| Laptop không thấy Wi-Fi | Chưa gắn card Wi-Fi hoặc chưa bật thiết bị | Vào Physical, tắt nguồn, gắn wireless module, bật lại. |
-| Laptop thấy SSID nhưng không vào được | Sai WPA2 passphrase hoặc profile cũ | Xóa/kết nối lại profile, nhập đúng key. |
-| Nhận IP không đúng dải | WRT300N DHCP vẫn bật khi đang dùng AP mode | Disable DHCP trên WRT rồi ipconfig /renew. |
-| PC có dây ping laptop không được | Đang ở router/NAT mode, hai mạng bị tách | Phân biệt yêu cầu bài: AP mode hay Router mode. |
-| Lệnh renew báo lỗi | Gõ sai cú pháp | Gõ: ipconfig /renew, không viết liền. |
-| Ping fail vài gói đầu | Thiết bị đang hội tụ/kết nối lại | Chờ vài giây rồi ping lại, kiểm tra đèn/link. |
+Tác dụng phụ là người lạ khó chạm tới máy bên trong. Nhưng đừng coi NAT là firewall: nó không ngăn được máy bên trong tự tải mã độc về.
 
-## 7. Cần nhớ sau Buổi 29
+## Bảng thao tác
 
-WRT300N có thể dùng theo hai vai trò rất khác nhau: AP/switch không dây hoặc wireless router có NAT.
-
-AP/switch mode: tắt DHCP trên WRT, nối bằng LAN port, client nhận IP từ DHCP Server chính và cùng subnet.
-
-Router/NAT mode: dùng Internet/WAN port, bật DHCP trên WRT, mạng Wi-Fi bên trong tách khỏi mạng ngoài.
-
-SSID là tên mạng Wi-Fi; WPA2 Personal là cơ chế bảo mật bằng mật khẩu phù hợp cho lab/gia đình.
-
-Nếu có hai DHCP Server cùng hoạt động, client có thể nhận IP sai dải và làm bài không thông.
-
-Trong Packet Tracer, lỗi phổ biến nhất là quên gắn wireless card, quên connect SSID, sai passphrase hoặc gõ sai ipconfig /renew.
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Việc cần làm | Ý nghĩa | Lưu ý dễ sai |
-| --- | --- | --- |
-| Kết nối switch 2960 với WRT300N qua cổng LAN/Ethernet | Đưa WRT300N vào cùng mạng Layer 2 | Không dùng nhầm cổng Internet/WAN nếu mục tiêu là AP mode. |
-| Tắt DHCP Server trên WRT300N | Tránh có hai DHCP server cùng cấp IP | Nếu laptop nhận IP sai dải, kiểm tra lại DHCP trên WRT. |
-| Gắn card Wi-Fi cho laptop/PC | Thiết bị mới có khả năng kết nối wireless | Trong Packet Tracer cần tắt máy, tháo module cũ, gắn card wireless rồi bật lại. |
-| Cấu hình DHCP trên server thật | Tập trung cấp phát IP cho cả PC có dây và laptop Wi-Fi | Server có thể dùng 192.168.1.10, pool 192.168.1.0/24. |
-| Xin lại IP trên client | Cập nhật IP sau khi tắt DHCP sai nguồn | Dùng DHCP trong Desktop hoặc lệnh ipconfig /renew. |
-
-| Mục | Cách kiểm tra / ghi nhớ |
+| Mục tiêu | Thao tác |
 | --- | --- |
-| Chủ đề | Wireless LAN |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| Xem IP | `ipconfig` |
+| Xin lại IP | `ipconfig /release`, `ipconfig /renew` (có dấu cách trước `/`) |
+| Kết nối Wi-Fi | Desktop → PC Wireless → Connect |
+| Tắt/bật DHCP trên WRT | GUI → Setup → DHCP Server → Save Settings |
+| Cấu hình WPA2 | GUI → Wireless → Wireless Security |
 
-## 10. Câu hỏi ôn tập
+## Gặp lỗi thì xem gì?
 
-### Lý thuyết
+| Triệu chứng | Nguyên nhân hay gặp |
+| --- | --- |
+| Không thấy SSID | Chưa gắn card wireless, hoặc tắt SSID broadcast |
+| Thấy SSID mà không kết nối được | Sai passphrase, hoặc hai bên chọn khác kiểu bảo mật |
+| Kết nối rồi mà không có IP | DHCP tắt ở cả hai nơi, hoặc client đang đặt IP tĩnh |
+| IP `192.168.0.x` trong chế độ AP | DHCP của WRT300N còn bật |
+| Ping ra ngoài không được ở chế độ router | Cắm nhầm cổng, cổng Internet chưa có IP |
 
-1. Wireless LAN giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+## Kinh nghiệm thực tế
 
-### Bài tập
+- Router Wi-Fi nhà bạn đang chạy đúng kịch bản 2. Nối thêm một router để mở rộng sóng thì dùng kịch bản 1, không thì thành hai lớp NAT.
+- Đổi mật khẩu quản trị mặc định của router ngay, nó khác mật khẩu Wi-Fi.
+- Đổi cấu hình xong mà client vẫn giữ địa chỉ cũ: release và renew trước khi nghi cấu hình sai.
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+## Tự kiểm tra
 
-## 11. Thuật ngữ quan trọng
+1. Muốn laptop và PC dây cùng subnet, cắm switch vào cổng nào của WRT300N?
+2. Vì sao phải tắt DHCP ở chế độ AP?
+3. PC ngoài có ping được laptop sau NAT không?
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| Packet Tracer | Trình mô phỏng mạng | Dùng để dựng topology, cấu hình và kiểm tra lab CCNA. |
-| WLAN | Mạng LAN không dây | Mạng dùng Wi-Fi thay cho cáp Ethernet. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+<details markdown="1">
+<summary>Đáp án</summary>
 
-## 12. Ghi nhớ nhanh
+1. Cổng Ethernet (LAN).
+2. Tránh hai DHCP server phát hai dải khác nhau.
+3. Mặc định không.
 
-🔑 Wireless LAN nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+</details>
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
-
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
-
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
-
-## Tham khảo
-
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+[← Buổi 28](/writeups/ccna-theory/buoi-28-l2-mitigation-wireless-lan/) · [Buổi 31: Static route →](/writeups/ccna-theory/buoi-31-routing-static-route-ipv4-ipv6/)

@@ -1,149 +1,163 @@
 ---
 layout: page-toc
-title: "Buổi 25: DHCP Relay, HSRP và Static Routing"
+title: "Buổi 25: Ôn tập DHCP relay, HSRP và static route"
 permalink: /writeups/ccna-theory/buoi-25-dhcp-relay-hsrp-static-routing-review/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# DHCP Relay, HSRP và Static Routing
+Cấu hình `ip helper-address` đúng, pool đúng, mà PC vẫn không nhận IP. Thủ phạm thường là thứ không ai nghĩ tới trong bài DHCP: **thiếu route**. Buổi này ghép ba mảnh lại: DHCP, HSRP và định tuyến tĩnh.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của DHCP Relay, HSRP và Static Routing trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Phân biệt bốn tình huống cấp DHCP.
+- Dựng được một router làm DHCP server cho LAN ở hai router khác.
+- Thêm static route để mọi thứ đi và về được.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 25 trên YouTube](https://www.youtube.com/watch?v=sE7bp1kT7Yo). Bài thực hành đi kèm là **7.4.1 Packet Tracer – Implement DHCPv4** của Cisco (7.4.1 là số bài, không phải phiên bản phần mềm). Lời giải từng bước có ở [lab 47](/writeups/ccna-packet-tracer-writeups/00-full-lab-tu-dau-den-cuoi/lab-47/).
 
-DHCP cùng mạng/khác mạng, Packet Tracer 7.4.1, ip helper-address, FHRP/HSRP và định tuyến tĩnh
+## Nhắc lại DORA
 
-| Thông tin bài học | Thông tin bài học |
+Client chưa có IP nên gửi Discover dạng broadcast.
+
+| Bản tin | Ý nghĩa |
 | --- | --- |
-| Tiêu đề video | Buổi 25 |
-| URL | https://www.youtube.com/watch?v=sE7bp1kT7Yo |
-| Chủ đề | DHCP Relay, Packet Tracer DHCPv4, FHRP/HSRP recap, static route |
-| Mục tiêu | Nắm được cách cấp IP tự động trong cùng LAN, khác LAN và cách xử lý lab khi thiếu route. |
+| Discover | "Ai là DHCP server?" |
+| Offer | Đề nghị IP, mask, gateway, DNS, lease |
+| Request | Chọn một offer (nếu có nhiều server) |
+| ACK | Xác nhận, client bắt đầu dùng |
 
-nhanh: DHCP trong cùng LAN có thể broadcast trực tiếp. DHCP ở mạng khác cần router chuyển tiếp bằng ip helper-address. Với FHRP/HSRP, PC trỏ default gateway về virtual IP thay vì IP thật của từng router.
+## Bốn tình huống
 
-## 2. DHCP Discover và Offer hoạt động như thế nào?
-
-Trong phần đầu buổi học, giảng viên nhắc lại một chi tiết dễ nhầm: client ban đầu chưa có IP nên nó dùng DHCP Discover dạng broadcast để tìm DHCP Server. Tuy nhiên, khi server phản hồi, server có thể dựa vào thông tin...
-
-| Bản tin | Ý nghĩa | Ghi chú dễ nhớ |
-| --- | --- | --- |
-| DHCP Discover | Client phát broadcast để hỏi “ai là DHCP Server?” | Dùng khi client chưa có IP hợp lệ. |
-| DHCP Offer | Server đề nghị một địa chỉ IP và thông số mạng. | Offer chứa IP, subnet mask, gateway, DNS, lease time. |
-| DHCP Request | Client chấp nhận và yêu cầu dùng địa chỉ IP được đề nghị. | Nếu có nhiều DHCP Server, client chọn một offer. |
-| DHCP ACK | Server xác nhận cấp phát thành công. | Sau ACK, client dùng IP trong thời gian lease. |
-
-## 3. Bốn tình huống DHCP cần phân biệt
-
-DHCP cùng mạng LAN: client và server ở cùng broadcast domain nên gói Discover có thể tới server trực tiếp.
-
-DHCP khác mạng LAN: broadcast không đi qua router, vì vậy phải có DHCP Relay hoặc lệnh ip helper-address.
-
-Một DHCP Server cấp cho nhiều LAN/VLAN: server phải có nhiều pool, mỗi pool đúng với network/default gateway/DNS của từng LAN.
-
-Trong lab nhỏ: router, switch Layer 3 hoặc firewall cũng có thể đóng vai trò DHCP Server để cấp IP tự động.
-
-## 4. Hiểu đúng các thông số trong DHCP Pool
-
-Một điểm quan trọng trong buổi học là không được nhầm default gateway trong DHCP pool với gateway của chính DHCP Server. Thông số trong pool là thông số mà server sẽ cấp cho client thuộc subnet đó.
-
-| Thông số | Ý nghĩa đúng | Lỗi hay gặp |
-| --- | --- | --- |
-| Pool Name | Tên nhóm cấp phát, ví dụ R1_LAN, R3_LAN, VLAN2. | Đặt tên lung tung khiến khó quản lý khi có nhiều pool. |
-| Network | Dải mạng mà pool cấp phát, ví dụ 192.168.10.0/24. | Khai báo sai network hoặc subnet mask làm client nhận sai dải. |
-| Default Router | Gateway của client trong LAN đó. | Nhầm với gateway của DHCP Server. |
-| DNS Server | DNS mà client sẽ dùng. | Bỏ trống khiến client có IP nhưng khó phân giải tên miền. |
-| Start IP / Excluded Address | Khoảng IP cấp phát hoặc các IP không cấp động. | Không loại trừ IP router/server dẫn đến xung đột địa chỉ. |
-
-## 5. Lab Packet Tracer 7.4.1 - DHCP Server và DHCP Relay
-
-Bài lab trong transcript tập trung vào mô hình R2 làm DHCP Server cho các LAN phía R1 và R3. Vì client ở các mạng khác R2, R1/R3 phải cấu hình DHCP Relay bằng ip helper-address.
-
-## 6. R2 cũng có thể làm DHCP Client
-
-Trong bài lab, một interface của R2 được cấu hình để nhận IP bằng DHCP. Khi đó interface cần lệnh ip address dhcp và no shutdown.
-
-## 7. Checklist xử lý lỗi DHCP trong Packet Tracer
-
-| Triệu chứng | Nguyên nhân thường gặp | Cách kiểm tra/sửa |
-| --- | --- | --- |
-| PC không nhận IP | Chưa bật DHCP trên PC hoặc pool chưa đúng. | Vào Desktop > IP Configuration > DHCP; kiểm tra ip dhcp pool. |
-| PC nhận sai dải | Pool network/default-router khai báo sai. | So sánh network, mask, default-router với bảng địa chỉ. |
-| PC khác LAN không nhận IP | Thiếu ip helper-address trên router gần client. | Cấu hình ip helper-address trên interface LAN của R1/R3. |
-| Có IP nhưng ping không qua mạng khác | Thiếu route hoặc default route. | show ip route; thêm static route hoặc định tuyến động. |
-| DNS không hoạt động | DNS server không được cấp hoặc DNS sai. | Kiểm tra trường dns-server trong DHCP pool. |
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Thông tin bài học | Thông tin bài học |
+| Tình huống | Cần gì |
 | --- | --- |
-| Tiêu đề video | Buổi 25 |
-| URL | https://www.youtube.com/watch?v=sE7bp1kT7Yo |
-| Chủ đề | DHCP Relay, Packet Tracer DHCPv4, FHRP/HSRP recap, static route |
-| Mục tiêu | Nắm được cách cấp IP tự động trong cùng LAN, khác LAN và cách xử lý lab khi thiếu route. |
+| Client và server cùng LAN | Không cần gì thêm, broadcast tới thẳng |
+| Server khác LAN | `ip helper-address` trên cổng gateway của client |
+| Một server cho nhiều LAN/VLAN | Mỗi LAN một pool đúng network, gateway, DNS |
+| Lab nhỏ không có server riêng | Router, switch layer 3 hoặc firewall làm DHCP server |
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | DHCP Relay, HSRP và Static Routing |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+## Hiểu đúng thông số trong pool
 
-## 10. Câu hỏi ôn tập
-
-### Lý thuyết
-
-1. DHCP Relay, HSRP và Static Routing giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| Thông số | Ý nghĩa | Lỗi hay gặp |
 | --- | --- | --- |
-| DHCP | Cấp phát IP tự động | Cấp IP, subnet mask, gateway và DNS cho host. |
-| HSRP | Dự phòng gateway | Tạo virtual gateway để tăng tính sẵn sàng. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Tên pool | Ví dụ `R1_LAN`, `VLAN2` | Đặt tên tùy tiện, khó quản lý |
+| `network` | Dải cấp phát | Sai network hoặc mask |
+| `default-router` | Gateway **của client** | Nhầm với gateway của DHCP server |
+| `dns-server` | DNS của client | Bỏ trống: có IP mà không vào web bằng tên |
+| `excluded-address` | Địa chỉ không cấp | Quên loại router, server nên trùng IP |
 
-## 12. Ghi nhớ nhanh
+## Lab: R2 cấp DHCP cho LAN của R1 và R3
 
-🔑 DHCP Relay, HSRP và Static Routing nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+```text
+PC ── R1 ──── R2 (DHCP server) ──── R3 ── PC
+   192.168.10.0/24                     192.168.30.0/24
+        R1–R2: 10.0.12.0/30     R2–R3: 10.0.23.0/30
+```
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+Sơ đồ này cùng ý tưởng với bài 7.4.1 nhưng địa chỉ do blog tự đặt, đừng chép sang file `.pka` của Cisco.
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+**R2:**
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+```text
+interface g0/0
+ ip address 10.0.12.2 255.255.255.252
+ no shutdown
+interface g0/1
+ ip address 10.0.23.1 255.255.255.252
+ no shutdown
+ip route 192.168.10.0 255.255.255.0 10.0.12.1
+ip route 192.168.30.0 255.255.255.0 10.0.23.2
+ip dhcp excluded-address 192.168.10.1
+ip dhcp excluded-address 192.168.30.1
+ip dhcp pool R1_LAN
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 8.8.8.8
+ip dhcp pool R3_LAN
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 8.8.8.8
+```
 
-## Tham khảo
+**R1:**
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+```text
+interface g0/0
+ ip address 192.168.10.1 255.255.255.0
+ ip helper-address 10.0.12.2
+ no shutdown
+interface g0/1
+ ip address 10.0.12.1 255.255.255.252
+ no shutdown
+ip route 0.0.0.0 0.0.0.0 10.0.12.2
+```
+
+**R3:** tương tự R1, với LAN `192.168.30.1`, link `10.0.23.2`, helper và default route trỏ `10.0.23.1`.
+
+Hai dòng `ip route` trên R2 là chỗ hay thiếu: server nhận được Discover nhưng không biết gửi Offer về đâu.
+
+### Theo chân một Discover
+
+PC ở LAN của R1 vừa bật lên:
+
+1. PC hét lên trong LAN: "Ai là DHCP server?" R2 ở xa, không nghe thấy.
+2. R1 nghe thấy và có `ip helper-address`, nên ghi địa chỉ cổng LAN của mình, `192.168.10.1`, vào ô **giaddr** trong bản tin rồi gửi **unicast** tới `10.0.12.2`.
+3. R2 có hai pool. Nó nhìn giaddr `192.168.10.1`, thấy thuộc `192.168.10.0/24`, và chọn pool `R1_LAN`.
+4. R2 gửi Offer về **`192.168.10.1`**. Muốn gửi được, bảng định tuyến của R2 phải có đường tới `192.168.10.0/24`.
+5. R1 chuyển Offer vào LAN cho PC.
+
+Bước 3 trả lời câu "một server, nhiều LAN, sao nó biết cấp dải nào". Bước 4 trả lời câu ở đầu bài: helper đúng, pool đúng, mà thiếu route thì Offer không có đường về.
+
+### R2 cũng có thể làm DHCP client
+
+Cổng R2 nối ra ngoài nhận IP động:
+
+```text
+interface g0/2
+ ip address dhcp
+ no shutdown
+```
+
+## Ôn HSRP
+
+PC trỏ gateway vào **virtual IP**. Router active phục vụ, standby chờ. `standby 1 ip`, `priority`, `preempt`, kiểm tra bằng `show standby brief`. Xem [Buổi 24](/writeups/ccna-theory/buoi-24-fhrp-hsrp-default-gateway-redundancy/). Nếu có HSRP mà dùng relay, đặt `ip helper-address` trên **cả hai** router.
+
+## Ôn static route
+
+```text
+ip route <mạng đích> <mask> <next-hop>
+ip route 0.0.0.0 0.0.0.0 <next-hop>
+```
+
+Đi được phải về được: mỗi router trên đường cần biết cả hai chiều. Chi tiết ở [Buổi 31](/writeups/ccna-theory/buoi-31-routing-static-route-ipv4-ipv6/).
+
+## Quy trình tìm lỗi
+
+1. `show ip interface brief` trên ba router: mọi cổng `up/up`.
+2. Từ R1 ping `10.0.12.2`.
+3. `show ip route` trên R2: có hai mạng LAN chưa.
+4. `show run | include helper`.
+5. `show ip dhcp binding` và `show ip dhcp pool` trên R2.
+
+## Kinh nghiệm thực tế
+
+- Dựng và kiểm tra **định tuyến trước**, bật DHCP sau. Cho PC đặt IP tay, ping được R2 rồi mới chuyển sang DHCP.
+- `ping 10.0.12.2 source g0/0` trên R1 mô phỏng đúng đường về tới LAN. Ping không kèm `source` thành công chưa chứng minh được gì.
+
+## Tự kiểm tra
+
+1. Server khác mạng cần lệnh gì, đặt ở đâu?
+2. `default-router` là gateway của ai?
+3. R2 nhận Discover nhưng client không nhận Offer. Nghi gì đầu tiên?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. `ip helper-address`, trên cổng gateway của client.
+2. Của client.
+3. R2 thiếu route về mạng client.
+
+</details>
+
+[← Buổi 24](/writeups/ccna-theory/buoi-24-fhrp-hsrp-default-gateway-redundancy/) · [Buổi 26: AAA, RADIUS, 802.1X →](/writeups/ccna-theory/buoi-26-lan-security-aaa-radius-8021x/)

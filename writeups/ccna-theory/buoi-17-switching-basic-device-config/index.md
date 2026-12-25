@@ -1,154 +1,153 @@
 ---
 layout: page-toc
-title: "Buổi 17: Switching và Basic Device Config"
+title: "Buổi 17: Cấu hình cơ bản cho switch"
 permalink: /writeups/ccna-theory/buoi-17-switching-basic-device-config/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Switching và Basic Device Config
+Từ buổi này bắt đầu kỳ 2: **Switching, Routing và Wireless**. Nhân vật đầu tiên là con switch trong tủ mạng. Cắm điện nó làm gì, đèn nhấp nháy nói lên điều gì, và làm sao quản trị nó mà không phải ôm laptop đến tận nơi?
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Switching và Basic Device Config trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Kể được chuỗi khởi động của switch Cisco.
+- Đọc được đèn LED và biết PoE là gì.
+- Đặt management VLAN, truy cập từ xa bằng SSH.
+- Chỉnh duplex, speed, Auto-MDIX và dùng DHCP relay.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 17 trên YouTube](https://www.youtube.com/watch?v=JjLPMA3W97E).
 
-Chủ đề: Switching cơ bản, cấu hình thiết bị, DHCP Relay, quản trị Switch từ xa, Telnet/SSH, Duplex/Speed và Auto-MDIX
+## Kỳ 2 học gì?
 
-Nguồn transcript: YouTube Buổi 17
-
-Learn more on Glasp: https://glasp.co/reader?url=https://www.youtube.com/watch?v=JjLPMA3W97E
-
-## 2. Tổng quan nhanh Buổi 17
-
-Buổi 17 mở đầu cho giai đoạn học mới của CCNA với trọng tâm là Switching, Routing và Wireless. Trong buổi này, giảng viên tập trung vào thiết bị Switch: cách Switch khởi động, cách đặt IP quản lý, cấu hình default gat...
-
-## 3. Mở đầu kỳ 2: Switching, Routing và Wireless
-
-Sau khi hoàn thành phần nền tảng về mô hình TCP/IP, địa chỉ IPv4/IPv6, ICMP, Transport Layer và Application Layer, buổi 17 chuyển sang nội dung thực hành hơn: cấu hình thiết bị mạng. Ba mảng chính của kỳ này gồm Switc...
-
-| Mảng học | Trọng tâm | Ý nghĩa thực tế |
+| Mảng | Trọng tâm | Để làm gì |
 | --- | --- | --- |
-| Switching | Chuyển mạch trong LAN, Switch, VLAN, cổng, quản trị từ xa. | Xây dựng mạng nội bộ cho phòng máy, văn phòng, doanh nghiệp nhỏ. |
-| Routing | Định tuyến giữa các mạng, đặc biệt là định tuyến tĩnh ở giai đoạn đầu. | Giúp các subnet khác nhau giao tiếp được với nhau. |
-| Wireless | Mạng không dây, Access Point, SSID và các vấn đề kết nối Wi-Fi. | Thiết kế mạng Wi-Fi cho lớp học, văn phòng, tòa nhà. |
+| Switching | Switch, VLAN, cổng, quản trị từ xa | Xây LAN cho phòng máy, văn phòng |
+| Routing | Định tuyến, giai đoạn đầu là tĩnh | Cho các subnet nói chuyện với nhau |
+| Wireless | Access point, SSID, sự cố Wi-Fi | Phủ sóng lớp học, tòa nhà |
 
-## 4. Chuỗi khởi động của Cisco Switch
+## Switch khởi động thế nào?
 
-Switch không “chạy ngay” sau khi cắm điện. Nó trải qua một chuỗi khởi động để tự kiểm tra phần cứng, nạp chương trình khởi động, tìm hệ điều hành IOS và nạp cấu hình đã lưu. Nắm được chuỗi này giúp hiểu vì sao có thể...
+1. **POST** (Power-On Self-Test), nằm trong ROM, kiểm tra CPU, RAM, flash.
+2. **Boot loader**, chương trình nhỏ trong ROM, khởi tạo phần cứng và hệ thống file flash.
+3. Tìm và nạp **IOS** (thường nằm trong flash) vào RAM.
+4. IOS nạp **startup-config**. Trên switch, file này lưu trong flash với tên `config.text`. Không có file thì switch chạy cấu hình mặc định.
 
-Cần nhớ
+Chỉ định file IOS để khởi động bằng `boot system`, và xem bằng `show boot`. Khi IOS hỏng hoặc mất mật khẩu, giữ nút **Mode** lúc cấp nguồn để vào boot loader.
 
-POST nằm trong ROM và kiểm tra phần cứng cơ bản như CPU, RAM, Flash.
+## Đèn LED
 
-Boot Loader là chương trình nhỏ hỗ trợ quá trình khởi động.
-
-IOS thường nằm trong Flash.
-
-startup-config của Switch được lưu dưới dạng file config.text.
-
-## 5. Đèn LED, trạng thái cổng và PoE
-
-Mặt trước của Switch Cisco có nhiều đèn LED. Khi làm thực tế, chỉ cần nhìn đèn cũng có thể đoán được thiết bị có nguồn, cổng có link, tốc độ đang chạy hoặc PoE có hoạt động hay không.
-
-| Loại LED | Ý nghĩa |
+| Đèn | Cho biết |
 | --- | --- |
-| System LED | Cho biết thiết bị đã nhận nguồn và hệ thống đang hoạt động. |
-| Port Status | Cho biết trạng thái cổng: có link, đang hoạt động, có traffic hoặc lỗi. |
-| Duplex | Cho biết chế độ truyền dữ liệu của cổng: full-duplex hoặc half-duplex. |
-| Speed | Cho biết tốc độ cổng như 10/100/1000 Mbps. |
-| PoE | Cho biết cổng có đang cấp nguồn qua Ethernet cho thiết bị như AP, IP phone, camera hay không. |
+| SYST | Có nguồn và hệ thống ổn chưa (xanh là tốt, hổ phách là lỗi) |
+| STAT | Trạng thái từng cổng: link, có traffic, bị chặn |
+| DUPLX | Cổng chạy full hay half duplex |
+| SPEED | 10, 100 hay 1000 Mbps |
+| PoE | Cổng đang cấp nguồn |
 
-PoE là gì?
+Nút Mode đổi ý nghĩa của đèn trên cổng giữa STAT, DUPLX, SPEED, PoE. Màu và cách nháy khác nhau theo dòng máy, hãy xem tài liệu đúng model.
 
-## 6. Console, VLAN 1 và VLAN quản lý
+**PoE** (Power over Ethernet) cấp điện qua chính sợi cáp mạng cho access point, IP phone, camera, khỏi phải kéo thêm ổ điện.
 
-Để cấu hình ban đầu, người quản trị thường dùng dây console kết nối trực tiếp từ máy tính vào Switch. Theo mặc định, các cổng Switch nằm trong VLAN 1. Tuy nhiên trong thực tế, không nên dùng VLAN 1 làm VLAN quản lý lâ...
+## Management VLAN và SVI
 
 | Khái niệm | Vai trò | Lưu ý |
 | --- | --- | --- |
-| Console | Cấu hình trực tiếp thiết bị khi mới mua hoặc khi mất cấu hình mạng. | Không phụ thuộc IP, dùng khi chưa thể SSH/Telnet. |
-| VLAN 1 | VLAN mặc định của Switch. | Không nên dùng làm VLAN quản lý trong môi trường thật. |
-| Management VLAN | VLAN dành riêng cho quản trị thiết bị. | Có thể dùng VLAN 99 hoặc VLAN riêng theo quy chuẩn tổ chức. |
-| SVI/interface VLAN | Interface logic để đặt IP quản lý cho Switch. | Ví dụ interface vlan 1 hoặc interface vlan 99. |
+| Console | Cấu hình trực tiếp | Không cần IP |
+| VLAN 1 | VLAN mặc định, mọi cổng nằm sẵn ở đây | Không nên dùng để quản trị ngoài đời |
+| Management VLAN | VLAN riêng cho quản trị | Ví dụ VLAN 99 |
+| SVI (`interface vlan`) | Interface logic để gắn IP cho switch | |
 
-## 7. DHCP Server và DHCP Relay với ip helper-address
+```text
+configure terminal
+vlan 99
+ name MANAGEMENT
+interface vlan 99
+ ip address 192.168.99.2 255.255.255.0
+ no shutdown
+interface fa0/1
+ switchport mode access
+ switchport access vlan 99
+exit
+ip default-gateway 192.168.99.1
+```
 
-Trong demo, giảng viên dựng mô hình có một DHCP Server ở mạng 192.168.1.0/24 và một mạng khác 172.16.1.0/24. Máy ở mạng khác không thể tự gửi broadcast DHCP trực tiếp đến DHCP Server qua router, nên cần lệnh ip helper...
+SVI chỉ `up/up` khi VLAN đó **tồn tại** và có ít nhất một cổng trong VLAN đang hoạt động (hoặc trunk cho VLAN đó đi qua).
 
-Câu lệnh mẫu
+### Switch cần IP và gateway để làm gì?
 
-Router(config)# interface g0/1 Router(config-if)# ip helper-address 192.168.1.254
+Câu này gây nhầm nhiều. Switch layer 2 chuyển frame theo MAC, **không cần IP** để làm việc đó. Tháo sạch IP ra, máy trong LAN vẫn nói chuyện bình thường.
 
-Trong đó 192.168.1.254 là địa chỉ của DHCP Server. Khi client ở mạng khác gửi DHCP Discover, router sẽ chuyển tiếp yêu cầu này đến DHCP Server.
+IP là để *bạn* nói chuyện với switch: SSH vào, ping thử, nhận log. Khi trả lời SSH, switch cư xử như một PC. Nó cũng cần gateway nếu bạn ngồi ở mạng khác. Vì vậy có một triệu chứng rất đặc trưng: SSH từ máy cùng VLAN 99 thì được, từ phòng khác thì không, mà mạng của mọi người vẫn chạy tốt. Hãy nghĩ ngay tới `ip default-gateway`.
 
-## 8. Checklist thực hành
+## Quản trị từ xa: SSH thay Telnet
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
+Telnet gửi mật khẩu dạng chữ, SSH mã hóa.
 
-## 9. Bảng tham chiếu nhanh
+```text
+hostname S1
+ip domain-name lab.local
+username admin secret Lab-Admin-2026
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+```
 
-| Mảng học | Trọng tâm | Ý nghĩa thực tế |
-| --- | --- | --- |
-| Switching | Chuyển mạch trong LAN, Switch, VLAN, cổng, quản trị từ xa. | Xây dựng mạng nội bộ cho phòng máy, văn phòng, doanh nghiệp nhỏ. |
-| Routing | Định tuyến giữa các mạng, đặc biệt là định tuyến tĩnh ở giai đoạn đầu. | Giúp các subnet khác nhau giao tiếp được với nhau. |
-| Wireless | Mạng không dây, Access Point, SSID và các vấn đề kết nối Wi-Fi. | Thiết kế mạng Wi-Fi cho lớp học, văn phòng, tòa nhà. |
+Kiểm tra: `show ip ssh`, rồi từ PC gõ `ssh -l admin 192.168.99.2`. Giải thích đầy đủ ở [Buổi 8](/writeups/ccna-theory/buoi-8-switch-mac-arp-ssh/).
 
-| Mục | Cách kiểm tra / ghi nhớ |
+## Duplex, speed, Auto-MDIX
+
+```text
+interface fa0/1
+ duplex auto
+ speed auto
+ mdix auto
+```
+
+Mặc định là `auto`, và thường nên để vậy. Cần đặt tay thì gõ `speed 100` rồi `duplex full`, và làm giống nhau ở **cả hai đầu**. Đặt tay một đầu mà đầu kia auto dễ gây **lệch duplex**: link vẫn lên nhưng rất chậm. **Auto-MDIX** cho cổng tự đổi chiều phát và thu, nên cáp thẳng hay chéo đều chạy. Trên switch Cisco, muốn Auto-MDIX hoạt động thì `speed` và `duplex` phải để `auto`.
+
+## DHCP relay: `ip helper-address`
+
+DHCP Discover là broadcast, router không chuyển broadcast. Vì vậy máy ở `172.16.1.0/24` không tự xin được địa chỉ từ DHCP server ở `192.168.1.0/24`. Giải pháp là cấu hình trên **cổng router phía client**:
+
+```text
+interface g0/1
+ ip helper-address 192.168.1.254
+```
+
+`192.168.1.254` là DHCP server. Router nhận broadcast, gói thành unicast, gửi tới server, kèm địa chỉ cổng nhận để server biết cấp địa chỉ từ pool nào. Server cũng phải có đường về mạng `172.16.1.0/24`. Chi tiết ở [Buổi 23](/writeups/ccna-theory/buoi-23-dhcpv4-router-pool-relay/).
+
+## Lệnh kiểm tra
+
+| Lệnh | Cho biết |
 | --- | --- |
-| Chủ đề | Switching và Basic Device Config |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| `show version` | IOS, uptime, model |
+| `show boot` | File khởi động |
+| `show interfaces status` | Cổng nào lên, VLAN, duplex, speed |
+| `show ip interface brief` | IP và trạng thái |
+| `show interfaces fa0/1` | Lỗi CRC, collision |
 
-## 10. Câu hỏi ôn tập
+## Kinh nghiệm thực tế
 
-### Lý thuyết
+- Đặt mô tả cho cổng (`description PC-KeToan-01`). Sáu tháng sau bạn sẽ cảm ơn mình.
+- Trước khi cấp nguồn thiết bị PoE, cộng tổng công suất với ngân sách PoE của switch (`show power inline`).
+- Đổi IP quản trị qua chính đường SSH đang dùng là tự cắt chân mình. Làm qua console, hoặc hẹn `reload in` phòng hờ.
 
-1. Switching và Basic Device Config giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+## Tự kiểm tra
 
-### Bài tập
+1. Startup-config của switch nằm ở đâu, tên gì?
+2. `ip helper-address` đặt trên cổng phía client hay phía server?
+3. SVI `vlan 99` báo `down`. Kể hai nguyên nhân.
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+<details markdown="1">
+<summary>Đáp án</summary>
 
-## 11. Thuật ngữ quan trọng
+1. Trong flash, file `config.text`.
+2. Phía client.
+3. Chưa tạo VLAN 99; không có cổng hay trunk nào của VLAN 99 đang hoạt động; hoặc chưa `no shutdown`.
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| Switch | Bộ chuyển mạch | Thiết bị Layer 2 chuyển frame dựa vào MAC address. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+</details>
 
-## 12. Ghi nhớ nhanh
-
-🔑 Switching và Basic Device Config nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
-
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
-
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
-
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
-
-## Tham khảo
-
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+[← Buổi 16](/writeups/ccna-theory/buoi-16-dns-network-security-small-network/) · [Buổi 18: VLAN và trunk →](/writeups/ccna-theory/buoi-18-switching-vlan-trunk/)

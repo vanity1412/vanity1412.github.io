@@ -1,151 +1,151 @@
 ---
 layout: page-toc
-title: "Buổi 38: Tổng kết CCNA và Final Project"
+title: "Buổi 38: Tổng kết CCNA và project cuối"
 permalink: /writeups/ccna-theory/buoi-38-tong-ket-ccna-final-project/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Tổng kết CCNA và Final Project
+Đến đây bạn đã cấu hình được từng thứ một. Project cuối hỏi câu khó hơn: ghép tất cả lại, mạng có chạy không, và khi không chạy thì bạn tìm lỗi ở đâu?
 
-## Mục tiêu học tập
+Buổi này ôn ba kỳ: nền tảng mạng; switching, routing, wireless; rồi OSPF, ACL, NAT, WAN.
 
-- Nắm vai trò của Tổng kết CCNA và Final Project trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+Nguồn bài giảng: [video Buổi 38 trên YouTube](https://www.youtube.com/watch?v=hX4LBr2l86g).
 
-## 1. Tổng quan
+## Bản đồ kiến thức
 
-Ôn tập 3 kỳ học: Network Fundamentals - Switching/Routing/Wireless - OSPF/ACL/NAT/WAN
+| Nhóm | Cần nhớ | Lệnh, khái niệm | Đọc lại |
+| --- | --- | --- | --- |
+| Nền tảng | Thiết bị, media, protocol, OSI, TCP/IP | end/intermediary device | [1](/writeups/ccna-theory/buoi-1-thanh-phan-mang-packettracer-formatted/), [3](/writeups/ccna-theory/buoi-3-giao-thuc-va-mo-hinh-mang/) |
+| Ethernet | Frame, MAC, switch học nguồn, chuyển theo đích | `show mac address-table` | [7](/writeups/ccna-theory/buoi-7-data-link-ethernet-switching-tai-lieu-hoc-tap/) |
+| ARP, NDP | IPv4 dùng ARP, IPv6 dùng NDP | `arp -a`, `show ip arp`, NS/NA | [10](/writeups/ccna-theory/buoi-10-phan-giai-dia-chi-arp-ndp/) |
+| Địa chỉ | Subnet, prefix, gateway, private/public | /24, /26, /64 | [11](/writeups/ccna-theory/buoi-11-ipv4-subnetting/), [13](/writeups/ccna-theory/buoi-13-ipv6/) |
+| Transport, Application | TCP/UDP, port, bắt tay ba bước | TCP 22/80/443, UDP 53/67/68 | [15](/writeups/ccna-theory/buoi-15-transport-application-layer/) |
 
-| Nguồn video | https://www.youtube.com/watch?v=hX4LBr2l86g |
+## VLAN, trunk, inter-VLAN
+
+- VLAN chia broadcast domain. Trunk 802.1Q chở nhiều VLAN trên một link.
+- Ba cách inter-VLAN: legacy, router-on-a-stick, switch layer 3.
+- Đọc lại: [18](/writeups/ccna-theory/buoi-18-switching-vlan-trunk/), [19](/writeups/ccna-theory/buoi-19-vlan-trunk-native-dtp/), [20](/writeups/ccna-theory/buoi-20-intervlan-routing/).
+
+## STP, EtherChannel, dự phòng
+
+- STP chống loop: root bridge, root port, designated, blocking.
+- EtherChannel gộp link: LACP `active`, PAgP `desirable`.
+- HSRP dự phòng gateway bằng virtual IP.
+- DHCP: DORA, relay bằng `ip helper-address`.
+- Đọc lại: [21](/writeups/ccna-theory/buoi-21-stp-spanning-tree-protocol/) đến [24](/writeups/ccna-theory/buoi-24-fhrp-hsrp-default-gateway-redundancy/).
+
+## Bảo mật và wireless
+
+Port security, DHCP snooping, DAI, BPDU Guard, AAA, 802.1X, WPA2/WPA3. Đọc lại: [26](/writeups/ccna-theory/buoi-26-lan-security-aaa-radius-8021x/) đến [29](/writeups/ccna-theory/buoi-29-wireless-lan-wrt300n-packettracer/).
+
+## OSPF
+
+- Link-state: dựng LSDB, chạy SPF, đưa đường tốt nhất vào routing table.
+- Phân biệt neighbor table, LSDB, routing table.
+- router-id, wildcard, `network`, `passive-interface`, DR/BDR, cost.
+
+## ACL
+
+- Standard lọc theo nguồn, đặt gần đích.
+- Extended lọc nguồn, đích, giao thức, port, đặt gần nguồn.
+- Đọc từ trên xuống, cuối là implicit deny.
+
+## NAT/PAT
+
+- Static: một private ↔ một public cố định.
+- Dynamic: mượn từ pool, ai trước được trước.
+- PAT: nhiều máy chung một public, phân biệt bằng port.
+
+## WAN
+
+Nối LAN ở nhiều nơi qua nhà cung cấp. Topology: point-to-point, hub-and-spoke, dual-homed, full mesh, partial mesh. Thuật ngữ: DTE, DCE, CPE, CO, service provider, leased line, packet switching, MPLS, VPN.
+
+## Project tích hợp
+
+Đề bài tự luyện gom cả ba kỳ. Một công ty có trụ sở và một chi nhánh:
+
+| Yêu cầu | Chi tiết |
 | --- | --- |
-| Trọng tâm | Tổng kết kiến thức CCNA và hướng dẫn project tích hợp |
-| Đối tượng | Sinh viên ôn CCNA/Packet Tracer trước final exam |
-| Ghi chú Glasp | Đã tìm Glasp nhưng không thấy highlight trực tiếp phù hợp cho video này |
+| VLAN trụ sở | 10 Kế toán, 20 Kỹ thuật, 30 Khách, 99 Quản trị |
+| Địa chỉ | Chia `192.168.0.0/22` bằng VLSM theo số máy bạn tự đặt |
+| Switching | Trunk, native VLAN riêng, EtherChannel giữa hai switch, root bridge chỉ định |
+| Gateway | Inter-VLAN trên switch layer 3 hoặc router-on-a-stick |
+| DHCP | Server tập trung, relay |
+| Routing | OSPF area 0 giữa trụ sở và chi nhánh, default route ra ISP |
+| Bảo mật | SSH, port security, DHCP snooping, ACL chặn Khách vào mạng nội bộ |
+| Internet | PAT |
 
-## 2. Các nhóm kiến thức cần nắm
+### Gợi ý chia địa chỉ
 
-| Nhóm kiến thức | Cần nhớ | Lệnh/khái niệm gợi ý |
+Giả sử Khách 200 máy, Kỹ thuật 100, chi nhánh 60, Kế toán 50, Quản trị 20 và một đường nối hai router. Xếp từ lớn đến nhỏ:
+
+| Mạng | Cần | Cấp | Broadcast |
+| --- | --- | --- | --- |
+| VLAN 30 Khách | 200 | `192.168.0.0/24` | `192.168.0.255` |
+| VLAN 20 Kỹ thuật | 100 | `192.168.1.0/25` | `192.168.1.127` |
+| LAN chi nhánh | 60 | `192.168.1.128/26` | `192.168.1.191` |
+| VLAN 10 Kế toán | 50 | `192.168.1.192/26` | `192.168.1.255` |
+| VLAN 99 Quản trị | 20 | `192.168.2.0/27` | `192.168.2.31` |
+| Đường nối router | 2 | `192.168.2.32/30` | `192.168.2.35` |
+
+Hãy tự chia trước rồi mới so. Chi nhánh 60 máy cộng gateway là 61 trên 62 địa chỉ, vừa khít. Trong mạng thật, bạn có dám cấp sát như vậy không?
+
+Làm theo thứ tự, **kiểm tra xong mới sang bước sau**:
+
+1. Sơ đồ và bảng IP.
+2. Cấu hình cơ bản, hostname, mật khẩu.
+3. VLAN, trunk, EtherChannel, STP.
+4. Gateway và inter-VLAN.
+5. OSPF và default route.
+6. DHCP.
+7. NAT.
+8. ACL và bảo mật, làm **cuối** để không nhầm lỗi cấu hình với gói bị chặn.
+9. Lưu cấu hình.
+
+## Tìm lỗi từ dưới lên
+
+| Tầng | Hỏi | Lệnh |
 | --- | --- | --- |
-| Network fundamentals | Thiết bị đầu cuối, thiết bị trung gian, media, protocol, OSI/TCP-IP. | end device, intermediary device, router, switch, NIC |
-| Ethernet & switching | Ethernet frame, MAC address, switch học địa chỉ nguồn và forward theo CAM/MAC table. | show mac address-table, ARP table |
-| ARP/NDP | IPv4 dùng ARP để tìm MAC; IPv6 dùng Neighbor Discovery. | arp -a, show ip arp, ICMPv6 NS/NA |
-| IPv4/IPv6 & subnet | Chia mạng, prefix, default gateway, địa chỉ private/public. | /24, /26, /64, gateway |
-| Transport/Application | TCP/UDP, port, 3-way handshake, HTTP/DNS/DHCP/SSH/FTP/SMTP. | TCP 80/443/22, UDP 53/67/68 |
+| 1 | Cổng có `up` không? | `show ip interface brief` |
+| 2 | Đúng VLAN, trunk đúng, STP chặn gì? | `show vlan brief`, `show interfaces trunk`, `show spanning-tree` |
+| 3 | IP, gateway, route? | `ipconfig`, `show ip route`, `show ip ospf neighbor` |
+| 4+ | ACL, NAT, dịch vụ? | `show access-lists`, `show ip nat translations` |
 
-## 3. Trọng tâm kỹ thuật
+### Phá án: Kế toán không ra được Internet
 
-VLAN, trunk và inter-VLAN routing
+Bạn làm xong cả chín bước. Kỹ thuật vào web được, Kế toán thì không.
 
-Tạo VLAN để chia broadcast domain.
+1. **Khoanh vùng.** Kỹ thuật vẫn ra được, nên đường ISP và default route ổn. Lỗi chỉ dính tới VLAN 10.
+2. PC Kế toán ping gateway: được. Tầng 1, 2 và SVI ổn.
+3. PC Kế toán ping server ở chi nhánh: được. OSPF ổn.
+4. Ping `8.8.8.8`: thất bại. Chỉ hỏng khi **ra ngoài**.
+5. Trên router biên, `show ip nat translations`: có dòng của Kỹ thuật, không có dòng nào của Kế toán.
+6. `show access-lists`: ACL dùng cho NAT chỉ `permit` mạng của Kỹ thuật.
 
-Trunk 802.1Q để mang nhiều VLAN qua một link.
+Thêm mạng Kế toán vào ACL là xong. Để ý bước 1: chỉ một câu "ai vẫn chạy được?" đã loại bỏ nửa số nguyên nhân trước khi gõ lệnh nào.
 
-Inter-VLAN có 3 cách: legacy, Router-on-a-Stick, switch Layer 3.
+## Kinh nghiệm thực tế
 
-STP và EtherChannel
+- Lưu file `.pkt` thành nhiều phiên bản theo từng bước. Hỏng thì quay lại, khỏi dò cả mạng.
+- Sửa một thứ, thử, rồi mới sửa thứ tiếp theo.
+- Ghi lại lỗi và cách sửa. Đó là tài liệu ôn thi tốt nhất của bạn.
 
-STP chống loop trong mạng switch dự phòng.
+## Tự kiểm tra
 
-## 4. OSPF
+1. PC ở VLAN 10 ping được gateway, không ra Internet. Kể ba chỗ cần xem theo thứ tự.
+2. Vì sao cấu hình ACL sau cùng?
 
-OSPF là giao thức link-state: router học trạng thái liên kết, xây LSDB, chạy SPF rồi đưa route tốt nhất vào routing table.
+<details markdown="1">
+<summary>Đáp án</summary>
 
-Cần phân biệt neighbor table, topology/LSDB và routing table.
+1. Ví dụ: `show ip route` (default route), `show ip nat translations` và ACL của NAT, rồi ACL trên các cổng.
+2. Để khi ping hỏng bạn biết đó là lỗi nền, không phải do bị lọc.
 
-Cần nhớ router-id, wildcard mask, network command, passive-interface, DR/BDR và metric/cost.
+</details>
 
-## 5. ACL
+Sáu bài bổ sung từ [Buổi 39](/writeups/ccna-theory/buoi-39-giam-sat-mang-syslog-snmp-ntp-cdp-lldp/) đến [Buổi 44](/writeups/ccna-theory/buoi-44-qos-quan-ly-file-ios/) đi tiếp những phần đề thi có hỏi mà 37 buổi trước chưa nói kỹ. Sau đó là [đề cương CCNA 200-301](/writeups/ccna-theory/de-cuong-ccna/), [tự động hóa mạng](/writeups/ccna-theory/tu-dong-hoa-va-ai/) và [bài tập ôn](/writeups/ccna-theory/on-tap/).
 
-Standard ACL lọc chủ yếu theo source IP, thường đặt gần đích.
-
-Extended ACL lọc theo source, destination, protocol, port, thường đặt gần nguồn.
-
-ACL đọc từ trên xuống; nếu không match dòng nào thì bị implicit deny ở cuối.
-
-## 6. NAT/PAT
-
-Static NAT ánh xạ 1 private IP sang 1 public IP cố định.
-
-Dynamic NAT dùng pool public IP; ai dùng trước thì được cấp trước.
-
-PAT/Overload cho nhiều inside hosts dùng chung một public IP bằng cách phân biệt theo port.
-
-## 7. WAN
-
-WAN kết nối nhiều LAN ở các vị trí địa lý khác nhau thông qua nhà cung cấp dịch vụ.
-
-Topology thường gặp: point-to-point, hub-and-spoke, dual-homed, full mesh, partial mesh.
-
-Thuật ngữ cần biết: DTE, DCE, CPE, CO, service provider, leased line, packet switching, MPLS, VPN.
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Nguồn video | https://www.youtube.com/watch?v=hX4LBr2l86g |
-| --- | --- |
-| Trọng tâm | Tổng kết kiến thức CCNA và hướng dẫn project tích hợp |
-| Đối tượng | Sinh viên ôn CCNA/Packet Tracer trước final exam |
-| Ghi chú Glasp | Đã tìm Glasp nhưng không thấy highlight trực tiếp phù hợp cho video này |
-
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | Tổng kết CCNA và Final Project |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
-
-## 10. Câu hỏi ôn tập
-
-### Lý thuyết
-
-1. Tổng kết CCNA và Final Project giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| Tổng kết CCNA và Final Project | Chủ đề chính | Khái niệm trọng tâm cần nắm trong bài. |
-| Topology | Sơ đồ mạng | Cách các thiết bị được kết nối trong lab. |
-| Verification | Kiểm tra | Bước xác nhận cấu hình hoạt động đúng. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
-
-## 12. Ghi nhớ nhanh
-
-🔑 Tổng kết CCNA và Final Project nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
-
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
-
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
-
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
-
-## Tham khảo
-
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+[← Buổi 37](/writeups/ccna-theory/buoi-37-nat-pat-wan-concepts/) · [Buổi 39: Giám sát mạng →](/writeups/ccna-theory/buoi-39-giam-sat-mang-syslog-snmp-ntp-cdp-lldp/)

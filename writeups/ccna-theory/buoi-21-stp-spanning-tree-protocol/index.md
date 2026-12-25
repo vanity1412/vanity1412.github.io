@@ -1,165 +1,159 @@
 ---
 layout: page-toc
-title: "Buổi 21: STP"
+title: "Buổi 21: Spanning Tree Protocol"
 permalink: /writeups/ccna-theory/buoi-21-stp-spanning-tree-protocol/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# STP
+Để một dây đứt mà mạng vẫn chạy, bạn nối ba switch thành hình tam giác. Nếu switch không có cơ chế chống loop, chỉ một gói ARP cũng đủ để đèn mọi cổng nhấp nháy điên cuồng và cả mạng đứng. Đó là **vòng lặp tầng 2**. Switch Cisco bật sẵn STP nên bạn thường không thấy cảnh đó, và buổi này giải thích STP đã âm thầm cứu bạn thế nào.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của STP trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Giải thích được broadcast storm xảy ra thế nào.
+- Tự tính được root bridge, root port, designated port và cổng bị chặn.
+- Dùng PortFast và BPDU Guard đúng chỗ.
 
-## 1. TÀI LIỆU HỌC TẬP CCNA
+Nguồn bài giảng: [video Buổi 21 trên YouTube](https://www.youtube.com/watch?v=j5tqelbUxZw).
 
-Chống loop Layer 2, Root Bridge, BPDU, PortFast, BPDU Guard và phân tích cổng bị block
+## Dự phòng và cái giá của nó
 
-| Nguồn bài giảng | Nguồn bài giảng |
+| Mạng đáng tin cần | STP liên quan thế nào |
 | --- | --- |
-| Video | https://www.youtube.com/watch?v=j5tqelbUxZw |
-| Phạm vi | STP, loop Layer 2, broadcast storm, BPDU, Root Bridge, Root Port, Designated Port, Blocking Port, PortFast và BPDU Guard. |
-| Ghi chú | Tìm kiếm Glasp theo yêu cầu nhưng không tìm thấy insight trực tiếp đủ phù hợp; tài liệu dưới đây được biên soạn từ transcript người học cung cấp. |
+| Dự phòng | Có đường thay thế khi một link hỏng, mà không loop |
+| Mở rộng | Càng nhiều switch càng cần kiểm soát loop |
+| An toàn | Loop có thể làm sập cả mạng |
+| Hiệu năng | Broadcast storm làm nghẽn mọi thứ |
 
-## 2. Vì sao cần STP trong mạng switch?
+## Vòng lặp tầng 2
 
-Một mạng tin cậy cần có khả năng dự phòng. Nếu chỉ có một đường duy nhất giữa các switch, khi đường đó lỗi thì toàn bộ luồng dữ liệu có thể bị gián đoạn. Vì vậy, trong thực tế người ta thường thiết kế nhiều đường kết...
+IP có TTL để gói lạc tự chết. **Ethernet frame không có TTL**, nên nó quay mãi. Switch flood broadcast và unknown unicast ra mọi cổng trừ cổng vào; nếu các switch tạo vòng thì frame quay về, lại bị flood tiếp. Hậu quả:
 
-Tuy nhiên, nhiều đường kết nối giữa các switch lại tạo ra nguy cơ loop Layer 2. Khác với IP ở Layer 3 có TTL để giới hạn thời gian sống của packet, frame Ethernet ở Layer 2 không có cơ chế TTL tương tự. Nếu bị loop, f...
+- **Broadcast storm**: frame nhân lên đến khi nghẽn hết. Trong tam giác S1–S2–S3, một ARP từ PC ở S1 được flood sang cả S2 và S3; S2 chuyển sang S3, S3 chuyển sang S2, rồi cả hai bản quay về S1 và S1 lại flood tiếp. PC chỉ gửi **một** gói, còn mạng thì không bao giờ xong việc với nó.
+- **Bảng MAC nhảy loạn**: cùng một MAC lúc thấy ở cổng này, lúc cổng kia.
+- Máy đích nhận trùng nhiều bản.
 
-| Yếu tố mạng tin cậy | Ý nghĩa | Liên quan đến STP |
-| --- | --- | --- |
-| Dự phòng | Có nhiều đường thay thế khi một đường lỗi | STP cho phép dự phòng nhưng tránh loop |
-| Khả năng mở rộng | Mạng có thể tăng thêm switch, VLAN, người dùng | Mạng càng lớn càng cần kiểm soát loop |
-| An toàn thông tin | Tránh thiết kế làm lộ hoặc làm sập mạng | Loop có thể gây gián đoạn dịch vụ nghiêm trọng |
-| QoS / hiệu năng | Đảm bảo chất lượng truyền dữ liệu | Broadcast storm làm nghẽn mạng và giảm hiệu năng |
+## STP làm gì?
 
-## 3. Loop Layer 2 và broadcast storm
+STP (IEEE 802.1D) không rút dây, nó chỉ **chặn logic** một số cổng để mạng thành hình cây, không còn vòng. Link chính hỏng thì cổng bị chặn mở ra.
 
-Loop là tình huống dữ liệu đi vòng quanh mạng và không có điểm dừng rõ ràng. Trong mạng switch, khi switch chưa biết MAC đích, nó có thể flood frame ra các cổng còn lại. Nếu topology có vòng tròn, frame có thể quay lạ...
+Các switch trao đổi **BPDU** (mỗi 2 giây) để thống nhất.
 
-Switch flood unknown unicast hoặc broadcast ra các cổng còn lại, trừ cổng nhận vào.
+## Bước 1: Bầu Root Bridge
 
-Nếu có vòng kết nối giữa các switch, frame có thể quay lại điểm xuất phát.
+Ban đầu switch nào cũng tự nhận mình là root. So **Bridge ID**, **thấp nhất thắng**:
 
-Switch có thể học sai vị trí MAC trong CAM/MAC address table.
-
-PC đích có thể nhận trùng một frame nhiều lần.
-
-Mạng có thể bị tắc nghẽn vì lượng frame nhân bản tăng liên tục.
-
-## 4. Cách STP chống loop bằng blocking port
-
-STP không xóa đường dây vật lý. Nó chỉ đưa một số cổng vào trạng thái blocking ở mức logic. Nhờ vậy, mạng vẫn giữ được đường dự phòng. Khi đường chính gặp sự cố, STP có thể chuyển cổng dự phòng từ blocking sang forwar...
-
-| Trạng thái logic | Ý nghĩa | Ví dụ trong bài |
-| --- | --- | --- |
-| Forwarding | Cổng được phép chuyển frame | Đường chính từ PC1 đến PC2 đi qua các switch đang forwarding |
-| Blocking | Cổng không chuyển frame dữ liệu để tránh loop | Một link trong tam giác switch bị block |
-| Dự phòng | Đường chưa dùng nhưng có thể kích hoạt khi link khác lỗi | Nếu link S1-S2 lỗi, cổng bị block có thể mở lại |
-
-## 5. BPDU và quy trình bầu Root Bridge
-
-Các switch trao đổi bản tin BPDU để bầu ra Root Bridge. Ban đầu, mỗi switch có thể tự xem mình là root. Sau khi trao đổi BPDU, switch nào có Bridge ID thấp nhất sẽ trở thành Root Bridge.
-
-| Thành phần | Ý nghĩa | Ghi chú học tập |
-| --- | --- | --- |
-| Extended System ID | Liên quan VLAN ID | Dùng khi STP chạy theo từng VLAN. |
-| MAC Address | Địa chỉ MAC đại diện của switch/VLAN | Nếu priority bằng nhau, MAC thấp hơn sẽ thắng. |
-| Bridge ID | Tổng hợp các giá trị trên | Bridge ID thấp nhất trở thành Root Bridge. |
-
-Trong bài giảng, giảng viên nhấn mạnh không nên chỉ nhìn MAC của từng cổng vật lý một cách vội vàng. Khi phân tích Root Bridge, cần xem Bridge ID/MAC đại diện trong output của STP, thường nằm trong phần thông tin VLAN...
-
-## 6. Root Port, Designated Port và Blocking Port
-
-Sau khi xác định Root Bridge, STP tiếp tục xác định vai trò của từng cổng. Mục tiêu là giữ lại đường tốt nhất về Root Bridge và block các đường còn lại để tránh loop.
-
-| Khái niệm | Cách hiểu | Quy tắc nhanh |
-| --- | --- | --- |
-| Root Bridge | Switch trung tâm của cây STP | Bridge ID thấp nhất |
-| Root Port | Cổng trên non-root switch đi về Root Bridge tốt nhất | Gần Root nhất / cost tốt nhất |
-| Designated Port | Cổng đại diện cho một segment | Trên Root Bridge, các cổng thường là Designated Port |
-| Blocking / Alternate Port | Cổng bị chặn để tránh loop | Đường kém ưu tiên hơn sẽ bị block |
-
-## 7. PortFast và BPDU Guard
-
-Trong Packet Tracer, khi cắm PC vào switch, cổng thường mất một khoảng thời gian mới chuyển sang màu xanh vì STP phải trải qua các bước kiểm tra/học. Với cổng nối trực tiếp đến PC, có thể dùng PortFast để cổng chuyển...
-
-BPDU Guard dùng để bảo vệ cổng access. Nếu một cổng được xem là cổng nối PC nhưng lại nhận BPDU từ một switch lạ, điều đó có thể gây loop hoặc phá hoại topology. BPDU Guard giúp ngăn tình huống này.
-
-| Tính năng | Dùng ở đâu? | Ý nghĩa |
-| --- | --- | --- |
-| PortFast | Cổng access nối PC, printer, server đơn lẻ | Giúp cổng lên forwarding nhanh, không phải chờ lâu |
-| BPDU Guard | Cổng access không mong muốn nhận BPDU | Bảo vệ khi có switch lạ cắm vào cổng người dùng |
-| Không nên dùng PortFast trên trunk giữa switch | Link switch-switch | Có thể gây loop nếu dùng sai |
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Nguồn bài giảng | Nguồn bài giảng |
+| Thành phần Bridge ID | Ghi chú |
 | --- | --- |
-| Video | https://www.youtube.com/watch?v=j5tqelbUxZw |
-| Phạm vi | STP, loop Layer 2, broadcast storm, BPDU, Root Bridge, Root Port, Designated Port, Blocking Port, PortFast và BPDU Guard. |
-| Ghi chú | Tìm kiếm Glasp theo yêu cầu nhưng không tìm thấy insight trực tiếp đủ phù hợp; tài liệu dưới đây được biên soạn từ transcript người học cung cấp. |
+| Priority | Mặc định 32768, chỉ đổi được theo bước 4096 |
+| Extended System ID | VLAN ID, dùng khi STP chạy theo từng VLAN |
+| MAC address | So khi priority bằng nhau, thấp hơn thắng |
 
-| Mục | Cách kiểm tra / ghi nhớ |
+Ví dụ VLAN 1: priority hiện ra là `32769` (32768 + 1). MAC dùng để so là MAC của cả switch, xem ở dòng `Address` dưới `Bridge ID` trong `show spanning-tree`. Đừng lấy MAC của từng cổng.
+
+## Bước 2: Root Port
+
+Mỗi switch **không phải root** chọn đúng một cổng tốt nhất về root, theo tổng **cost**:
+
+| Tốc độ link | Cost |
 | --- | --- |
-| Chủ đề | STP |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| 10 Mbps | 100 |
+| 100 Mbps | 19 |
+| 1 Gbps | 4 |
+| 10 Gbps | 2 |
 
-## 10. Câu hỏi ôn tập
+Bằng nhau thì xét lần lượt: Bridge ID của switch hàng xóm → port ID của hàng xóm (priority, rồi số cổng), đều lấy thấp hơn.
 
-### Lý thuyết
+## Bước 3: Designated Port và cổng bị chặn
 
-1. STP giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+Mỗi đoạn link có đúng một **designated port**, là cổng ở phía switch gần root hơn (bằng nhau thì Bridge ID thấp hơn). Mọi cổng trên root bridge đều là designated. Cổng không phải root port cũng không phải designated thì bị **block** (alternate).
 
-### Bài tập
+| Vai trò | Ý nghĩa |
+| --- | --- |
+| Root Bridge | Gốc của cây |
+| Root Port | Đường tốt nhất về root |
+| Designated Port | Đại diện forward cho một segment |
+| Alternate / Blocking | Đường dự phòng đang bị chặn |
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+### Ví dụ tam giác
 
-## 11. Thuật ngữ quan trọng
+S1, S2, S3 nối đôi một bằng link FastEthernet, priority mặc định, MAC: S1 < S2 < S3.
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
+1. S1 là root (MAC thấp nhất).
+2. Root port của S2 là cổng nối S1 (cost 19, so với 38 nếu đi vòng qua S3). S3 cũng vậy.
+3. Link S2–S3: cost về root bằng nhau (19), S2 có Bridge ID thấp hơn nên cổng S2 là designated, **cổng S3 bị chặn**.
+
+## Trạng thái cổng
+
+| Trạng thái | Chuyển dữ liệu | Học MAC | Thời gian |
+| --- | --- | --- | --- |
+| Blocking | Không | Không | Đến 20 giây (max age) |
+| Listening | Không | Không | 15 giây |
+| Learning | Không | Có | 15 giây |
+| Forwarding | Có | Có | |
+| Disabled | Không | Không | Cổng bị tắt |
+
+Vì vậy STP cổ điển hội tụ mất 30 đến 50 giây. [Rapid STP](/writeups/ccna-theory/buoi-22-stp-tuning-etherchannel/) nhanh hơn nhiều.
+
+## PortFast và BPDU Guard
+
+PC cắm vào switch mà phải chờ đèn xanh là vì các bước trên.
+
+| Tính năng | Dùng ở đâu | Làm gì |
 | --- | --- | --- |
-| STP | Spanning Tree Protocol | Ngăn loop Layer 2 bằng cách blocking một số port. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| PortFast | Cổng access nối PC, máy in, server | Vào forwarding ngay |
+| BPDU Guard | Cổng không được phép có switch | Nhận BPDU thì đưa cổng vào `err-disabled` |
 
-## 12. Ghi nhớ nhanh
+```text
+interface range fa0/1 - 20
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+```
 
-🔑 STP nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+Không bật PortFast trên link giữa các switch.
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+Mở lại cổng `err-disabled`: gỡ switch lạ ra, rồi `shutdown` và `no shutdown`.
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+## Lệnh kiểm tra
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+```text
+show spanning-tree
+show spanning-tree vlan 1
+show spanning-tree summary
+show interfaces status err-disabled
+```
 
-## Tham khảo
+Trong `show spanning-tree`: phần **Root ID** là root của VLAN đó, **Bridge ID** là switch bạn đang đứng. Thấy `This bridge is the root` là biết mình đang ở root.
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+## Thực hành
+
+1. Nối ba switch thành tam giác, chờ hội tụ.
+2. Dùng `show spanning-tree` trên cả ba, đoán trước cổng bị chặn rồi đối chiếu.
+3. `shutdown` một link đang forward và đếm thời gian cổng dự phòng mở.
+
+## Kinh nghiệm thực tế
+
+- Đừng để root được chọn theo MAC: switch **cũ nhất** thường có MAC thấp nhất và sẽ thành root. Hãy đặt priority cho switch lõi.
+- Mạng đột nhiên chậm, đèn nháy đồng loạt, CPU switch cao: nghi loop. Rút bớt dây dự phòng để cắt trước, điều tra sau.
+- Đừng tắt STP "cho nhanh". Một người cắm nhầm hai đầu dây vào cùng switch là đủ làm sập tầng.
+
+## Tự kiểm tra
+
+1. Priority bằng nhau thì root được chọn theo gì?
+2. Cost của link 1 Gbps?
+3. Cổng Learning có chuyển dữ liệu không?
+4. BPDU Guard làm gì khi nhận BPDU?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. MAC thấp nhất.
+2. 4.
+3. Không, chỉ học MAC.
+4. Đưa cổng vào err-disabled.
+
+</details>
+
+[← Buổi 20](/writeups/ccna-theory/buoi-20-intervlan-routing/) · [Buổi 22: Tinh chỉnh STP và EtherChannel →](/writeups/ccna-theory/buoi-22-stp-tuning-etherchannel/)

@@ -1,127 +1,159 @@
 ---
 layout: page-toc
-title: "Buổi 37: NAT, PAT và WAN"
+title: "Buổi 37: Ôn NAT/PAT và khái niệm WAN"
 permalink: /writeups/ccna-theory/buoi-37-nat-pat-wan-concepts/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# NAT, PAT và WAN
+LAN trong một tòa nhà thì bạn tự kéo dây. Nối trụ sở Hà Nội với chi nhánh Sài Gòn thì không ai tự kéo được: phải thuê nhà cung cấp. Đó là **WAN**. Trước đó, ôn lại phần NAT hay sai nhất.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của NAT, PAT và WAN trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Hiểu đúng vai trò ACL trong NAT và tìm lỗi NAT.
+- So sánh các topology WAN.
+- Cấu hình link serial và biết các công nghệ WAN cũ, mới.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 37 trên YouTube](https://www.youtube.com/watch?v=USxb7nBoRLw).
 
-NAT/PAT Lab Review & WAN Concepts
+## ACL trong NAT không phải ACL lọc
 
-URL: https://www.youtube.com/watch?v=USxb7nBoRLw
+Trong bài NAT, ACL standard dùng để **chọn nguồn được dịch**. Nó không áp lên cổng và không chặn ai. Gói không khớp ACL vẫn được định tuyến, chỉ là không được dịch.
 
-## 2. ACL trong bài NAT không phải ACL lọc traffic
+```text
+ip access-list standard R2NAT
+ permit 192.168.10.0 0.0.0.255
+ permit 192.168.20.0 0.0.0.255
+ permit 192.168.30.0 0.0.0.255
+ip nat inside source list R2NAT interface s0/0/0 overload
+```
 
-Trong bài NAT/PAT, ACL standard thường được dùng để chọn nguồn nào được phép dịch địa chỉ. Nó không nhất thiết là ACL gắn trực tiếp vào interface theo chiều in/out để chặn hoặc cho phép traffic.
+(Cổng ra trong ví dụ là `s0/0/0`, đổi theo sơ đồ của bạn.)
 
-ip access-list standard R2NAT permit 192.168.10.0 0.0.0.255 permit 192.168.20.0 0.0.0.255 permit 192.168.30.0 0.0.0.255 ! ip nat inside source list R2NAT interface g0/1 overload ! interface g0/0 ip nat inside interfac...
+## Khi NAT/PAT chưa chạy
 
-## 3. Lệnh kiểm tra khi NAT/PAT chưa chạy
+```text
+show ip nat translations
+show ip nat statistics
+show running-config | include ip nat|access-list
+ping <địa chỉ ngoài>
+traceroute <địa chỉ ngoài>
+clear ip nat translation *
+```
 
-show ip nat translations show ip nat statistics show running-config | include ip nat|access-list ping <outside-ip> traceroute <outside-ip> clear ip nat translation *
-
-## 4. WAN là gì và vì sao cần WAN?
-
-LAN chỉ phục vụ một khu vực nhỏ như nhà, phòng lab, văn phòng hoặc một tòa nhà. Khi cần nối các LAN ở nhiều vị trí địa lý khác nhau, tổ chức phải dùng WAN. Hạ tầng WAN thường thuộc ISP/carrier, còn doanh nghiệp thuê d...
-
-## 5. Các WAN topology thường gặp
-
-| Topology | Cách hiểu | Khi dùng |
-| --- | --- | --- |
-| Point-to-point | Hai site nối trực tiếp với nhau. | Dễ hiểu, ổn định nhưng tốn chi phí nếu có nhiều site. |
-| Hub-and-spoke | Các chi nhánh đi qua một hub trung tâm. | Phổ biến khi cần tiết kiệm kết nối và quản lý tập trung. |
-| Dual-homed | Một site có hai đường/nhà cung cấp để dự phòng. | Tăng tính sẵn sàng, tránh mất kết nối khi một đường hỏng. |
-| Full mesh | Site nào cũng nối với site còn lại. | Dự phòng tốt nhưng rất đắt và khó quản trị. |
-| Partial mesh | Chỉ một số site quan trọng được nối chéo. | Cân bằng giữa chi phí và khả năng dự phòng. |
-
-## 6. WAN operation: Layer 1, Layer 2 và serial connection
-
-WAN không chỉ là router. Nó bao gồm lớp vật lý truyền dẫn, lớp liên kết dữ liệu, thiết bị chuyển đổi, thiết bị carrier và dịch vụ thuê từ ISP. Trong Packet Tracer, khi dùng serial link, thường cần lưu ý đầu DCE cấp cl...
-
-interface s0/0/0 ip address 192.168.1.1 255.255.255.252 clock rate 64000 ! chỉ cần trên đầu DCE trong lab no shutdown
-
-## 7. Traditional WAN
-
-Các khái niệm truyền thống gồm leased line/dedicated line, PSTN, circuit switching, packet switching cũ như Frame Relay/ATM. Những công nghệ này giúp hiểu lịch sử phát triển WAN nhưng nhiều mô hình hiện nay đã thay bằ...
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Topology | Cách hiểu | Khi dùng |
-| --- | --- | --- |
-| Point-to-point | Hai site nối trực tiếp với nhau. | Dễ hiểu, ổn định nhưng tốn chi phí nếu có nhiều site. |
-| Hub-and-spoke | Các chi nhánh đi qua một hub trung tâm. | Phổ biến khi cần tiết kiệm kết nối và quản lý tập trung. |
-| Dual-homed | Một site có hai đường/nhà cung cấp để dự phòng. | Tăng tính sẵn sàng, tránh mất kết nối khi một đường hỏng. |
-| Full mesh | Site nào cũng nối với site còn lại. | Dự phòng tốt nhưng rất đắt và khó quản trị. |
-| Partial mesh | Chỉ một số site quan trọng được nối chéo. | Cân bằng giữa chi phí và khả năng dự phòng. |
-
-| Mục | Cách kiểm tra / ghi nhớ |
+| Thấy gì | Nghĩa |
 | --- | --- |
-| Chủ đề | NAT, PAT và WAN |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| `Hits: 0`, `Misses` tăng | Traffic không khớp ACL hoặc sai inside/outside |
+| Có translation mà ping vẫn hỏng | Đường về |
+| Không có translation | Chưa đánh dấu cổng, thiếu default route |
 
-## 10. Câu hỏi ôn tập
+Ôn đầy đủ ở [Buổi 36](/writeups/ccna-theory/buoi-36-nat-ipv4-static-dynamic-pat/).
 
-### Lý thuyết
+## WAN
 
-1. NAT, PAT và WAN giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| | LAN | WAN |
 | --- | --- | --- |
-| NAT | Chuyển đổi địa chỉ | Dịch private IP sang public IP khi ra ngoài. |
-| PAT | NAT overload | Nhiều host dùng chung một public IP bằng port. |
-| WAN | Mạng diện rộng | Kết nối các LAN ở nhiều địa điểm khác nhau. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Phạm vi | Nhà, phòng lab, một tòa nhà | Nhiều địa điểm xa nhau |
+| Hạ tầng | Của bạn | Thuê nhà cung cấp |
+| Công nghệ | Ethernet, Wi-Fi | Leased line, MPLS, Internet, VPN… |
+| Chi phí | Đầu tư một lần | Trả định kỳ |
 
-## 12. Ghi nhớ nhanh
+### Thử thiết kế: chuỗi 10 cửa hàng cà phê
 
-🔑 NAT, PAT và WAN nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+Chuỗi cà phê có trụ sở ở Hà Nội và 10 cửa hàng. Bạn nối chúng thế nào?
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+- **Full mesh** cần 11 × 10 / 2 = **55** đường. Mà cửa hàng Cầu Giấy có bao giờ cần nói chuyện trực tiếp với cửa hàng Đống Đa? Phí tiền.
+- **Hub-and-spoke** cần 10 đường, mọi cửa hàng về trụ sở. Hợp lý, vì phần mềm bán hàng nằm ở đó.
+- Nhưng trụ sở mất mạng là cả chuỗi ngừng bán. Vậy cho riêng trụ sở **dual-homed**: hai nhà mạng.
+- Cửa hàng chỉ cần cáp quang thường kèm **VPN** về trụ sở, rẻ hơn thuê đường riêng rất nhiều.
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+Để ý cách nghĩ: bắt đầu từ **ai cần nói với ai** và **hỏng chỗ nào thì đau nhất**, rồi mới đến tên công nghệ.
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+## Topology
 
-## Tham khảo
+| Topology | Cách nối | Khi dùng |
+| --- | --- | --- |
+| Point-to-point | Hai site nối thẳng | Đơn giản, ổn định; nhiều site thì tốn |
+| Hub-and-spoke | Chi nhánh đi qua trung tâm | Tiết kiệm, quản lý tập trung; hub là điểm yếu |
+| Dual-homed | Một site có hai đường, hai nhà mạng | Cần sẵn sàng cao |
+| Full mesh | Site nào cũng nối nhau | Dự phòng tốt, đắt: n(n−1)/2 đường |
+| Partial mesh | Nối chéo các site quan trọng | Cân bằng chi phí và dự phòng |
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+## Tầng 1, tầng 2 và thuật ngữ
+
+WAN hoạt động chủ yếu ở tầng 1 (đường truyền) và tầng 2 (đóng gói).
+
+| Thuật ngữ | Nghĩa |
+| --- | --- |
+| CPE | Thiết bị đặt tại nhà khách hàng |
+| DTE | Đầu dữ liệu, thường là router của bạn |
+| DCE | Đầu cấp xung clock, thường là modem, CSU/DSU |
+| Demarcation point | Ranh giới trách nhiệm giữa bạn và nhà mạng |
+| Local loop | Đoạn từ khách hàng đến tổng đài |
+| CO (central office) | Tổng đài của nhà cung cấp |
+
+## Link serial trong lab
+
+```text
+interface s0/0/0
+ ip address 192.168.1.1 255.255.255.252
+ clock rate 64000
+ no shutdown
+```
+
+`clock rate` chỉ cần ở đầu **DCE** trong lab. Xem đầu nào: `show controllers s0/0/0`. Cisco mặc định đóng gói **HDLC**; **PPP** (`encapsulation ppp`) là chuẩn mở, có xác thực. Hai đầu phải giống nhau.
+
+## WAN truyền thống và hiện đại
+
+| Truyền thống | Ghi chú |
+| --- | --- |
+| Leased line | Đường thuê riêng, ổn định, đắt |
+| PSTN, ISDN | Circuit switching: thiết lập mạch rồi mới truyền |
+| Frame Relay, ATM | Packet/cell switching, gần như đã ngừng |
+
+| Hiện đại | Ghi chú |
+| --- | --- |
+| Metro Ethernet | Nhà mạng cung cấp Ethernet giữa các site |
+| MPLS | Chuyển tiếp theo nhãn trong mạng nhà cung cấp |
+| Cáp quang, DSL, cable, 4G/5G | Truy cập Internet |
+| VPN qua Internet | Đường hầm mã hóa, rẻ |
+| SD-WAN | Điều khiển tập trung, chọn đường theo ứng dụng |
+
+**Circuit switching** giống bao trọn một chuyến xe: đường là của riêng bạn, kể cả lúc xe chạy không. **Packet switching** giống gửi hàng qua bưu điện: kiện của mọi người đi chung xe, rẻ hơn nhiều, đổi lại giờ cao điểm có thể chậm. Internet chạy theo cách thứ hai.
+
+### MPLS và VPN qua Internet khác nhau chỗ nào?
+
+Cả hai đều nối chi nhánh với nhau, nên hay bị lẫn.
+
+| | MPLS | VPN qua Internet |
+| --- | --- | --- |
+| Đi trên | Mạng riêng của nhà cung cấp | Internet công cộng |
+| Mã hóa | Không tự có, chỉ **tách riêng** khách hàng | Có (IPsec) |
+| Chất lượng | Thường được cam kết | Tùy Internet lúc đó |
+| Chi phí | Cao hơn | Thấp hơn |
+
+Điểm dễ sai trong đề: MPLS "riêng tư" theo nghĩa tách biệt, **không** có nghĩa là đã mã hóa.
+
+## Kinh nghiệm thực tế
+
+- Cổng serial `up/down`: kiểm tra encapsulation và clock rate trước.
+- Trước khi gọi nhà mạng, xác định lỗi nằm bên nào của demarc và chuẩn bị mã đường truyền.
+- Hai đường dự phòng chung một ống cáp thì một máy xúc là mất cả hai. Hỏi nhà mạng về đường đi vật lý.
+
+## Tự kiểm tra
+
+1. ACL trong NAT có chặn gói không khớp không?
+2. 6 site full mesh cần mấy đường?
+3. Đầu nào đặt `clock rate`?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. Không, chỉ không dịch.
+2. 15.
+3. DCE.
+
+</details>
+
+[← Buổi 36](/writeups/ccna-theory/buoi-36-nat-ipv4-static-dynamic-pat/) · [Buổi 38: Tổng kết và project →](/writeups/ccna-theory/buoi-38-tong-ket-ccna-final-project/)

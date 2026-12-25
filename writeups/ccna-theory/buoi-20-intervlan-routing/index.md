@@ -1,147 +1,181 @@
 ---
 layout: page-toc
-title: "Buổi 20: Inter-VLAN Routing"
+title: "Buổi 20: Inter-VLAN routing"
 permalink: /writeups/ccna-theory/buoi-20-intervlan-routing/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Inter-VLAN Routing
+Bạn đã chia VLAN để tách phòng kế toán và phòng kỹ thuật. Giờ cả hai cần dùng chung một máy chủ in ở VLAN khác. Tách được rồi, làm sao cho chúng nói chuyện lại **một cách có kiểm soát**?
 
-## Mục tiêu học tập
+VLAN là các broadcast domain riêng, nên đi từ VLAN này sang VLAN kia phải qua thiết bị **tầng 3**. Đó là inter-VLAN routing.
 
-- Nắm vai trò của Inter-VLAN Routing trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+Học xong, bạn sẽ:
 
-## 1. INTER-VLAN ROUTING
+- So sánh ba cách: legacy, router-on-a-stick, switch layer 3.
+- Cấu hình được cả ba trong Packet Tracer.
+- Tìm lỗi khi hai VLAN không ping được.
 
-Legacy Router; Router-on-a-Stick; Switch Layer 3; SVI; Routed Port
+Nguồn bài giảng: [video Buổi 20 trên YouTube](https://www.youtube.com/watch?v=5rfnJ5K3Tqc).
 
-| Chủ đề chính | Định tuyến giữa các VLAN để các mạng đã bị tách bởi VLAN có thể giao tiếp có kiểm soát. |
-| --- | --- |
-| Nguồn video | https://www.youtube.com/watch?v=5rfnJ5K3Tqc |
-| Trọng tâm thực hành | Cấu hình legacy inter-VLAN routing, router-on-a-stick, switch layer 3 SVI và routed port trong Packet Tracer. |
+## So sánh nhanh
 
-## 2. Nguồn tham khảo
+| Cách | Cần gì | Ưu | Nhược |
+| --- | --- | --- | --- |
+| Legacy | Mỗi VLAN một cổng router | Dễ hiểu | Tốn cổng |
+| Router-on-a-stick | Một cổng router, một trunk | Tiết kiệm cổng | Một link gánh mọi VLAN |
+| Switch layer 3 (SVI) | Switch có định tuyến | Nhanh, chuẩn cho LAN lớn | Thiết bị đắt hơn |
 
-Hiểu vì sao các VLAN mặc định bị cách ly và cần thiết bị Layer 3 để giao tiếp với nhau.
+Ví dụ chung: VLAN 2 `192.168.2.0/24`, VLAN 3 `192.168.3.0/24`, gateway là `.1`.
 
-Phân biệt được các phương án inter-VLAN routing: legacy router, router-on-a-stick, switch layer 3 với SVI và routed port.
+## Cách 1: Legacy inter-VLAN routing
 
-Biết cấu hình trunk từ switch lên router, tạo router subinterface và gán encapsulation dot1q.
+Mỗi VLAN một dây từ router xuống một **access port** của đúng VLAN đó.
 
-Biết cấu hình interface vlan trên switch layer 3 và bật ip routing.
+Trên switch:
 
-Biết cách kiểm tra lỗi bằng show vlan brief, show interfaces trunk, show ip interface brief, ping và Simulation Mode trong Packet Tracer.
+```text
+vlan 2
+vlan 3
+interface range fa0/1 - 5
+ switchport mode access
+ switchport access vlan 2
+interface range fa0/6 - 10
+ switchport mode access
+ switchport access vlan 3
+```
 
-## 3. Bài toán Inter-VLAN Routing
+(Cổng `fa0/5` và `fa0/10` cắm lên router.)
 
-Ở các buổi trước, VLAN được dùng để chia nhỏ một switch Layer 2 thành nhiều vùng logic độc lập. Mỗi VLAN hoạt động như một broadcast domain riêng. Điều đó giúp giảm broadcast, tăng khả năng quản lý và tăng tính cách l...
+Trên router:
 
-Tuy nhiên, khi các VLAN đã bị tách biệt, thiết bị ở VLAN 2 không thể tự nói chuyện với thiết bị ở VLAN 3 nếu chỉ có switch Layer 2. Muốn các VLAN giao tiếp với nhau, phải có thiết bị Layer 3 tham gia định tuyến.
+```text
+interface g0/0
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+interface g0/1
+ ip address 192.168.3.1 255.255.255.0
+ no shutdown
+```
 
-## 4. Phương án 1: Legacy Inter-VLAN Routing
+PC ở VLAN nào dùng gateway là IP cổng router của VLAN đó. Ba VLAN cần ba cổng, nên không mở rộng được.
 
-Đây là cách định tuyến VLAN truyền thống. Với mỗi VLAN, router cần một interface vật lý riêng kết nối vào một access port thuộc đúng VLAN đó trên switch. Interface router sẽ đóng vai trò default gateway cho VLAN tương...
+## Cách 2: Router-on-a-stick
 
-Nếu có 3 VLAN thì router cần 3 interface vật lý. Cách này dễ hiểu, dễ demo nhưng rất tốn cổng và không phù hợp khi số VLAN tăng.
+Một đường **trunk** lên router, router chia cổng vật lý thành các **subinterface**.
 
-## 5. Logic cấu hình
+Trên switch:
 
-Tạo VLAN 2, VLAN 3, VLAN 4 trên switch.
+```text
+interface g0/1
+ switchport mode trunk
+```
 
-Gán các cổng kết nối PC/DHCP server/router vào đúng VLAN bằng access port.
+Trên router:
 
-Mỗi cổng router nối xuống switch được đặt IP gateway thuộc subnet của VLAN đó.
+```text
+interface g0/0
+ no shutdown
+interface g0/0.2
+ encapsulation dot1q 2
+ ip address 192.168.2.1 255.255.255.0
+interface g0/0.3
+ encapsulation dot1q 3
+ ip address 192.168.3.1 255.255.255.0
+```
 
-PC trong VLAN phải dùng IP gateway là địa chỉ interface router cùng VLAN.
+Cần nhớ:
 
-Sau khi cấu hình, thiết bị ở VLAN khác nhau có thể ping qua router.
+- `no shutdown` đặt trên cổng **vật lý**.
+- Gõ `encapsulation dot1q` **trước** `ip address`.
+- Số subinterface (`.2`) không bắt buộc trùng VLAN ID, nhưng nên trùng.
+- Native VLAN thì dùng `encapsulation dot1q 99 native`.
+- Cổng trunk phía switch phải đặt cứng: router không thương lượng DTP.
 
-Lệnh gán access port trên switch
+## Cách 3: Switch layer 3 với SVI
 
-## 6. Phương án 2: Router-on-a-Stick
+Switch tự định tuyến bằng phần cứng, mỗi VLAN một SVI làm gateway.
 
-Router-on-a-Stick giải quyết nhược điểm tốn interface của phương án legacy. Thay vì mỗi VLAN cần một dây riêng, switch chỉ cần một đường trunk lên router. Trên router, một interface vật lý được chia thành nhiều subint...
+```text
+ip routing
+vlan 2
+vlan 3
+interface vlan 2
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+interface vlan 3
+ ip address 192.168.3.1 255.255.255.0
+ no shutdown
+```
 
-## 7. Các bước cấu hình
+Quên `ip routing` là SVI vẫn ping được từ VLAN của nó nhưng không sang VLAN khác.
 
-Trên switch: cấu hình cổng nối router ở mode trunk.
+Trên 3560, trunk cần khai báo đóng gói trước:
 
-Trên router: bật interface vật lý bằng no shutdown.
+```text
+interface g0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+```
 
-Tạo subinterface, ví dụ g0/0.2, g0/0.3, g0/0.4.
+### Routed port
 
-Mỗi subinterface phải có encapsulation dot1q VLAN_ID.
+Cổng switch layer 3 nối lên router có thể biến thành cổng định tuyến:
 
-Đặt IP cho subinterface. IP này là default gateway cho thiết bị trong VLAN tương ứng.
+```text
+interface g0/2
+ no switchport
+ ip address 10.0.0.1 255.255.255.252
+ip route 0.0.0.0 0.0.0.0 10.0.0.2
+```
 
-Kiểm tra bằng ping, show ip interface brief và Simulation Mode nếu Packet Tracer phản hồi chậm.
+Routed port không thuộc VLAN nào và hoạt động như cổng router. Nhớ cấu hình đường về trên router phía trên.
 
-## 8. Checklist thực hành
+## Gói tin đi thế nào?
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
+PC VLAN 2 gửi cho PC VLAN 3: PC thấy khác mạng nên gửi frame đến MAC của gateway. Thiết bị layer 3 nhận trong VLAN 2, định tuyến, ARP trong VLAN 3 rồi gửi ra. Với router-on-a-stick, gói đi lên trunk mang tag 2 và quay xuống cùng sợi đó mang tag 3.
 
-## 9. Bảng tham chiếu nhanh
+Nhìn riêng router-on-a-stick, gói đi từ PC-A (`192.168.2.10`) sang PC-B (`192.168.3.10`):
 
-| Chủ đề chính | Định tuyến giữa các VLAN để các mạng đã bị tách bởi VLAN có thể giao tiếp có kiểm soát. |
-| --- | --- |
-| Nguồn video | https://www.youtube.com/watch?v=5rfnJ5K3Tqc |
-| Trọng tâm thực hành | Cấu hình legacy inter-VLAN routing, router-on-a-stick, switch layer 3 SVI và routed port trong Packet Tracer. |
+| Chặng | Tag trên trunk | MAC đích | IP đích |
+| --- | --- | --- | --- |
+| PC-A → switch → router | 2 | MAC router | `192.168.3.10` |
+| Router → switch → PC-B | 3 | MAC PC-B | `192.168.3.10` |
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | Inter-VLAN Routing |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+Router nhận và gửi trên **cùng một cổng vật lý**, chỉ khác tag. Vì thế hai máy ngồi cạnh nhau, cắm chung một switch, mà dữ liệu vẫn phải chạy lên router rồi quay xuống. Cổng đó bị dùng hai lần cho mỗi gói, và đây là lý do cách này đuối khi lưu lượng giữa các VLAN lớn. Switch layer 3 làm việc định tuyến ngay bên trong nên không có đoạn đường vòng này.
 
-## 10. Câu hỏi ôn tập
+## Gặp lỗi thì xem gì?
 
-### Lý thuyết
-
-1. Inter-VLAN Routing giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| Bước | Lệnh | Tìm |
 | --- | --- | --- |
-| VLAN | Mạng LAN ảo | Chia switch thành nhiều broadcast domain logic. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| 1 | `ipconfig` trên PC | Gateway đúng VLAN chưa |
+| 2 | `show vlan brief` | Cổng đúng VLAN chưa |
+| 3 | `show interfaces trunk` | Trunk lên chưa, VLAN được phép chưa |
+| 4 | `show ip interface brief` | Subinterface, SVI `up/up` chưa |
+| 5 | `show ip route` | Có đủ các mạng connected chưa |
 
-## 12. Ghi nhớ nhanh
+Ping theo thứ tự: gateway của mình → gateway VLAN kia → PC VLAN kia. Simulation Mode giúp thấy gói dừng ở đâu.
 
-🔑 Inter-VLAN Routing nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+## Kinh nghiệm thực tế
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+- Định tuyến xong là mọi VLAN thấy nhau. Muốn khách không vào được kế toán thì phải thêm [ACL](/writeups/ccna-theory/buoi-35-acl-access-control-list/).
+- Ping lần đầu hay timeout một, hai gói do ARP ở hai phía.
+- Văn phòng nhỏ dùng router-on-a-stick là đủ; lưu lượng giữa VLAN lớn thì chuyển sang SVI.
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+## Tự kiểm tra
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+1. Router-on-a-stick đặt `no shutdown` ở đâu?
+2. SVI đã cấu hình đủ mà VLAN không sang nhau được. Thiếu gì?
+3. Lệnh nào biến cổng switch thành routed port?
 
-## Tham khảo
+<details markdown="1">
+<summary>Đáp án</summary>
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+1. Cổng vật lý.
+2. `ip routing`.
+3. `no switchport`.
+
+</details>
+
+[← Buổi 19](/writeups/ccna-theory/buoi-19-vlan-trunk-native-dtp/) · [Buổi 21: Spanning Tree Protocol →](/writeups/ccna-theory/buoi-21-stp-spanning-tree-protocol/)

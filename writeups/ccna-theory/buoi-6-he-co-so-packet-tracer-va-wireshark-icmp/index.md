@@ -1,165 +1,150 @@
 ---
 layout: page-toc
-title: "Buổi 6: Hệ cơ số, Packet Tracer và ICMP"
+title: "Buổi 6: Hệ cơ số, Packet Tracer và ICMP trên Wireshark"
 permalink: /writeups/ccna-theory/buoi-6-he-co-so-packet-tracer-va-wireshark-icmp/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Hệ cơ số, Packet Tracer và ICMP
+Bạn gõ `192.168.1.1`. Máy tính không thấy số 192, nó thấy `11000000`. Muốn sau này chia subnet mà không phải đoán, bạn cần đổi qua lại giữa hai cách viết này thật nhanh. Buổi này luyện đúng việc đó, rồi quay lại với Packet Tracer và Wireshark.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Hệ cơ số, Packet Tracer và ICMP trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Đổi được giữa nhị phân, thập phân và thập lục phân.
+- Đọc được bản chất nhị phân của một địa chỉ IPv4.
+- Gắn thêm module, chọn cáp và kiểm tra interface trong Packet Tracer.
+- Đọc được gói ICMP khi ping trong Wireshark.
 
-## 1. TÀI LIỆU HỌC TẬP MẠNG MÁY TÍNH
+Nguồn bài giảng: [video Buổi 6 trên YouTube](https://www.youtube.com/watch?v=v_ZmHOhM720).
 
-Hệ cơ số, Packet Tracer và Wireshark ICMP
+Buổi trước nói rằng [tầng vật lý](/writeups/ccna-theory/buoi-5-physical-layer/) chỉ truyền bit 0 và 1, không quan tâm nội dung. Vậy trước hết hãy làm quen với các con số đó.
 
-| --- | --- |
-| Buổi số | 6 |
-| Nguồn | Transcript video bài giảng |
-| Link video | https://www.youtube.com/watch?v=v_ZmHOhM720 |
-| Ngày | Chưa cung cấp trong transcript |
+## Bốn hệ cơ số
 
-## 2. Mẹo ghi nhớ nhanh
+| Hệ | Chữ số | Dùng trong mạng để |
+| --- | --- | --- |
+| Binary (cơ số 2) | 0, 1 | Biểu diễn dữ liệu thật, bit của địa chỉ IP, subnet mask |
+| Octal (cơ số 8) | 0–7 | Ít gặp trong CCNA, mỗi chữ số gom 3 bit |
+| Decimal (cơ số 10) | 0–9 | Cách người đọc, ví dụ `192.168.1.1` |
+| Hexadecimal (cơ số 16) | 0–9, A–F | Địa chỉ MAC, IPv6, viết byte cho gọn |
 
-Sau buổi học này, sinh viên cần đạt được các năng lực sau:
+## Binary sang decimal
 
-Ôn lại vai trò của Physical Layer trong mô hình OSI và mối liên hệ giữa bit 0/1 với đường truyền mạng.
+Mỗi octet IPv4 có 8 bit, mỗi vị trí mang một trọng số. Thuộc hàng này là xong một nửa:
 
-Hiểu các hệ cơ số thường gặp trong mạng máy tính: Binary, Decimal, Hexadecimal và Octal.
-
-Thành thạo chuyển đổi giữa nhị phân, thập phân và thập lục phân, đặc biệt trong phạm vi một octet IPv4.
-
-Biết cách đọc địa chỉ IPv4 ở dạng decimal và hiểu bản chất nhị phân bên dưới.
-
-Thực hành thêm module, chọn loại cáp và kiểm tra interface trong Cisco Packet Tracer.
-
-## 3. Ôn lại Physical Layer trong mô hình OSI
-
-Trong phần đầu, giảng viên nhắc lại nội dung Module 4: tầng vật lý là tầng thấp nhất trong mô hình OSI, chịu trách nhiệm truyền bit 0/1 qua môi trường truyền dẫn như cáp đồng, cáp quang hoặc sóng không dây.
-
-| Lớp giải thích | Nội dung |
-| --- | --- |
-| Định nghĩa học thuật | Physical Layer là tầng thứ nhất của mô hình OSI, quy định cách biểu diễn và truyền tín hiệu bit qua môi trường vật lý. |
-| Ví dụ thực tế | Khi hai máy tính trao đổi dữ liệu qua dây LAN, các bit 0/1 được chuyển thành tín hiệu điện trên cáp Ethernet. |
-
-- Tầng vật lý không quan tâm nội dung dữ liệu là gì
-- nó chỉ quan tâm cách đưa bit qua đường truyền.
-- Các bài lab chọn cáp, module, cổng kết nối trong Packet Tracer chính là đang làm việc với tư duy của tầng vật lý.
-
-## 4. Module 5 - Các hệ cơ số trong mạng máy tính
-
-Trọng tâm của Module 5 là hệ cơ số. Trong máy tính và mạng máy tính, dữ liệu cuối cùng đều được biểu diễn bằng bit 0/1, nhưng con người thường đọc ở dạng thập phân hoặc thập lục phân cho dễ nhìn.
-
-| Hệ cơ số | Tên tiếng Anh | Ký hiệu dùng | Chữ số hợp lệ | Vai trò trong mạng |
-| --- | --- | --- | --- | --- |
-| 2 | Binary | bin | 0, 1 | Biểu diễn bản chất dữ liệu máy tính và bit của địa chỉ IP. |
-| 8 | Octal | oct | 0-7 | Ít dùng hơn trong nội dung bài này; nguyên lý tương tự nhóm bit. |
-| 10 | Decimal | dec | 0-9 | Dạng con người thường đọc, ví dụ 192.168.1.1. |
-| 16 | Hexadecimal | hex | 0-9, A-F | Dùng nhiều trong MAC address, IPv6 và biểu diễn byte gọn hơn. |
-
-- Máy tính chỉ hiểu bit 0 và 1, còn decimal/hex là cách con người biểu diễn cho dễ đọc.
-
-## 5. Chuyển đổi Binary sang Decimal
-
-Khi học IPv4, mỗi octet gồm 8 bit. Vì vậy, khi đổi nhị phân sang thập phân trong mạng, ta thường dùng bảng trọng số gồm 8 vị trí: 128, 64, 32, 16, 8, 4, 2, 1.
-
-| Vị trí bit từ trái sang phải | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+| Vị trí | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Trọng số | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
-| Ví dụ 10101000 | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 0 |
-| Cộng giá trị | 128 | 0 | 32 | 0 | 8 | 0 | 0 | 0 |
 
-Công thức tổng quát:
+Đổi bằng cách cộng trọng số ở những ô có bit 1. Với `10101000`: 128 + 32 + 8 = **168**.
 
-Giá trị decimal = b7×2^7 + b6×2^6 + b5×2^5 + ... + b1×2^1 + b0×2^0
+Viết thành công thức: giá trị = b7×2⁷ + b6×2⁶ + … + b1×2¹ + b0×2⁰.
 
-## 6. Chuyển đổi Decimal sang Binary
+## Decimal sang binary
 
-Ngược lại, khi đổi thập phân sang nhị phân trong phạm vi một octet, ta dùng bảng trọng số 128-64-32-16-8-4-2-1 và so sánh từ trái sang phải.
+Đi từ trái sang phải. Ở mỗi trọng số, nếu số còn lại đủ lớn thì ghi 1 và trừ đi, không thì ghi 0. Làm đến trọng số 1.
 
-## 7. Lặp lại cho đến trọng số cuối cùng là 1.
+Ví dụ 178:
 
-| Số decimal | Cách nhẩm | Kết quả binary 8 bit |
+| Trọng số | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ghi | 1 | 0 | 1 | 1 | 0 | 0 | 1 | 0 |
+| Còn lại | 50 | 50 | 18 | 2 | 2 | 2 | 0 | 0 |
+
+| Decimal | Cách nhẩm | Binary |
 | --- | --- | --- |
-| 192 | 192 >=128 -> 1, còn 64; 64 >=64 -> 1; còn lại 0 | 11000000 |
-| 178 | 128 + 32 + 16 + 2 | 10110010 |
-| 100 | 64 + 32 + 4 | 01100100 |
-| 255 | 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 | 11111111 |
+| 192 | 128 + 64 | `11000000` |
+| 178 | 128 + 32 + 16 + 2 | `10110010` |
+| 100 | 64 + 32 + 4 | `01100100` |
+| 255 | cộng cả tám trọng số | `11111111` |
 
-- Trong một octet 8 bit, giá trị lớn nhất là 255 vì tất cả 8 bit đều bằng 1.
-- Nếu cần biểu diễn số 256 trở lên thì phải dùng 9 bit hoặc nhiều hơn, không còn nằm trong phạm vi một octet 8 bit.
-- Khi học địa chỉ IPv4, mỗ...
+Một octet lớn nhất là 255. Số 256 cần đến 9 bit, nên địa chỉ kiểu `192.168.1.300` không tồn tại.
 
-## 8. Checklist thực hành
+Vài giá trị nên thuộc vì chúng là subnet mask:
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
+| Số bit 1 liên tiếp | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Giá trị | 128 | 192 | 224 | 240 | 248 | 252 | 254 | 255 |
 
-## 9. Bảng tham chiếu nhanh
+## Hexadecimal
 
-| --- | --- |
-| Buổi số | 6 |
-| Nguồn | Transcript video bài giảng |
-| Link video | https://www.youtube.com/watch?v=v_ZmHOhM720 |
-| Ngày | Chưa cung cấp trong transcript |
+Hex có 16 chữ số, sau 9 là A=10, B=11, C=12, D=13, E=14, F=15. Một chữ số hex đúng bằng **4 bit**, nên đổi hex và binary chỉ là tách nhóm.
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | Hệ cơ số, Packet Tracer và ICMP |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+- Binary sang hex: `11000000` → `1100` `0000` → **C0**.
+- Hex sang binary: **A8** → `1010` `1000`.
+- Hex sang decimal: **A8** = 10×16 + 8 = 168.
+- Decimal sang hex: 192 chia 16 được 12 dư 0 → **C0**.
 
-## 10. Câu hỏi ôn tập
+Để khỏi nhầm, người ta viết hex kèm tiền tố, ví dụ `0x0800`. Địa chỉ MAC `00:1A:2B:3C:4D:5E` là 48 bit viết bằng 12 chữ số hex.
 
-### Lý thuyết
+## IPv4 nhìn bằng con mắt máy tính
 
-1. Hệ cơ số, Packet Tracer và ICMP giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+```text
+192      .168      .1        .1
+11000000 .10101000 .00000001 .00000001
+```
 
-### Bài tập
+Địa chỉ 32 bit, chia bốn octet. Dạng thập phân có dấu chấm chỉ để người đọc.
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+## Module, cáp và interface trong Packet Tracer
 
-## 11. Thuật ngữ quan trọng
+Một số router chưa có sẵn loại cổng bạn cần, ví dụ cổng serial. Bạn gắn module:
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
+1. Bấm vào router, mở tab **Physical**.
+2. **Tắt nguồn** bằng công tắc trên hình thiết bị. Không tắt thì không gắn được.
+3. Kéo module (ví dụ HWIC-2T cho serial) vào khe trống.
+4. Bật nguồn lại và đợi khởi động.
+
+Chọn cáp: straight-through cho thiết bị khác loại, cross-over cho cùng loại, console cho cấu hình, serial DCE/DTE cho router nối router qua cổng serial, fiber cho cổng quang.
+
+Kiểm tra cổng:
+
+```text
+show ip interface brief
+show interfaces
+```
+
+## ICMP trên Wireshark
+
+**ICMP** là giao thức báo lỗi và kiểm tra kết nối của tầng Network. Lệnh `ping` gửi **Echo Request** và chờ **Echo Reply**.
+
+1. Mở Wireshark, bắt trên card mạng đang dùng.
+2. Gõ `ping 8.8.8.8`.
+3. Lọc `icmp`.
+
+| Trường | Echo Request | Echo Reply |
 | --- | --- | --- |
-| Packet Tracer | Trình mô phỏng mạng | Dùng để dựng topology, cấu hình và kiểm tra lab CCNA. |
-| ICMP | Giao thức thông báo lỗi | Hỗ trợ ping, traceroute và báo lỗi IP. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Type | 8 | 0 |
+| Code | 0 | 0 |
+| IP nguồn | Máy bạn | 8.8.8.8 |
+| IP đích | 8.8.8.8 | Máy bạn |
+| Identifier, Sequence | Một cặp giá trị | Giống hệt request tương ứng |
 
-## 12. Ghi nhớ nhanh
+Bấm vào phần dữ liệu trong cây gói tin, khung byte phía dưới hiện cùng nội dung bằng hex. Đây là lúc bảng đổi hex ở trên có ích. Windows gửi mặc định 4 request, mỗi request 32 byte dữ liệu.
 
-🔑 Hệ cơ số, Packet Tracer và ICMP nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+Không thấy reply chưa chắc máy đích đã tắt: nhiều firewall chặn ICMP.
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+## Kinh nghiệm thực tế
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+- Đừng chỉ đọc bảng đổi số. Mỗi ngày đổi tay năm, mười số thì sau một tuần sẽ thuộc.
+- Mẹo nhẩm: các số mask đều bằng 256 trừ đi một lũy thừa của 2, ví dụ 224 = 256 − 32.
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+## Luyện tập
 
-## Tham khảo
+1. Đổi `11100000`, `01111111`, `00001010` sang decimal.
+2. Đổi 10, 172, 240 sang binary.
+3. Đổi `FF`, `2F` sang decimal và `11011110` sang hex.
+4. Echo Reply có Type bằng mấy?
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. 224, 127, 10.
+2. `00001010`, `10101100`, `11110000`.
+3. 255, 47, `DE`.
+4. 0.
+
+</details>
+
+[← Buổi 5](/writeups/ccna-theory/buoi-5-physical-layer/) · [Buổi 7: Data Link và Ethernet switching →](/writeups/ccna-theory/buoi-7-data-link-ethernet-switching-tai-lieu-hoc-tap/)

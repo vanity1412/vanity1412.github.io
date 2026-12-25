@@ -1,150 +1,192 @@
 ---
 layout: page-toc
-title: "Buổi 23: DHCPv4"
+title: "Buổi 23: DHCPv4, pool trên router và relay"
 permalink: /writeups/ccna-theory/buoi-23-dhcpv4-router-pool-relay/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# DHCPv4
+Đặt IP tay cho 3 máy thì ổn. Cho 300 máy, cộng thêm điện thoại của khách ra vào cả ngày, thì không. **DHCP** phát địa chỉ tự động, và router Cisco làm được việc đó.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của DHCPv4 trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Kể được bốn bước DORA.
+- Cấu hình DHCP pool trên router cho một hay nhiều VLAN.
+- Dùng `ip helper-address` khi server ở mạng khác.
+- Tìm lỗi khi máy không nhận được IP.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 23 trên YouTube](https://www.youtube.com/watch?v=Vk3UrtopJv0).
 
-DORA, DHCP Pool trên Router, DHCP theo VLAN, Router-on-a-Stick và ip helper-address
+## DHCP cấp những gì?
 
-| Thông tin bài học | Thông tin bài học |
+| Thông số | Ý nghĩa |
 | --- | --- |
-| Nguồn | https://www.youtube.com/watch?v=Vk3UrtopJv0 |
-| Chủ đề chính | DHCPv4, cơ chế cấp phát IP tự động, DHCP pool trên router, DHCP theo VLAN, DHCP Relay và ip helper-address. |
-| Mục tiêu | Hiểu DORA, biết cấu hình DHCP trên router, biết vì sao DHCP request không tự đi qua router và biết dùng helper để trỏ về DHCP server tập trung. |
-| Ghi chú Glasp | Đã tìm kiếm Glasp theo các từ khóa liên quan DHCPv4, Cisco Packet Tracer, DHCP Relay, ip helper-address nhưng không tìm thấy insight trực tiếp phù hợp để bổ sung. |
+| IP address | Địa chỉ máy sẽ dùng |
+| Subnet mask | Phạm vi mạng con |
+| Default gateway | Đường ra mạng khác |
+| DNS server | Phân giải tên miền |
+| Domain name | Tên miền nội bộ |
+| Lease time | Được mượn địa chỉ bao lâu |
 
-## 2. DHCP là gì và vì sao cần dùng?
+## DORA
 
-DHCP (Dynamic Host Configuration Protocol) là giao thức cho phép thiết bị trong mạng tự động nhận các thông số cấu hình IP. Trong thực tế, nếu một lớp học, văn phòng hoặc doanh nghiệp có hàng chục đến hàng trăm máy, v...
-
-| Thông tin DHCP thường cấp | Ý nghĩa |
-| --- | --- |
-| IP Address | Địa chỉ IP client sẽ sử dụng trong mạng. |
-| Subnet Mask | Xác định phạm vi mạng con. |
-| Default Gateway | Địa chỉ router để đi ra mạng khác/Internet. |
-| DNS Server | Máy chủ phân giải tên miền. |
-| Domain Name | Tên miền nội bộ hoặc domain tổ chức. |
-| Lease Time | Thời gian client được thuê địa chỉ IP. |
-
-## 3. Quy trình DHCP DORA
-
-| Bước | Bản tin | Hướng truyền | Giải thích |
+| Bước | Bản tin | Hướng | Nội dung |
 | --- | --- | --- | --- |
-| 1 | DHCP Discover | Client → Broadcast | Client chưa có IP nên phát broadcast để tìm DHCP server. |
-| 2 | DHCP Offer | Server → Client | Server đề nghị một địa chỉ IP và thông số cấu hình. |
-| 3 | DHCP Request | Client → Server/Broadcast | Client yêu cầu sử dụng địa chỉ IP được đề nghị. |
-| 4 | DHCP ACK | Server → Client | Server xác nhận client được dùng IP trong thời gian lease. |
+| 1 | **D**iscover | Client → broadcast | Có DHCP server nào không? |
+| 2 | **O**ffer | Server → client | Tôi có địa chỉ này cho bạn |
+| 3 | **R**equest | Client → broadcast | Tôi lấy địa chỉ đó |
+| 4 | **A**CK | Server → client | Xác nhận, dùng đi |
 
-DORA là trình tự nền tảng nhất của DHCP. Khi troubleshoot lỗi “PC không nhận IP”, cần nghĩ đến việc bản tin Discover có đi tới DHCP server được không và ACK có quay lại client được không.
+Request vẫn broadcast để các server khác biết client đã chọn ai. Client dùng UDP port 68, server port 67.
 
-## 4. Cấu hình DHCP pool trên Router Cisco
+### Vì sao phải tới bốn bước?
 
-Trong bài giảng, giảng viên nhấn mạnh router có thể đóng vai trò DHCP server. Khi đó, ta tạo pool cho từng mạng/VLAN, khai báo dải network, default gateway, DNS server và domain name.
+Hai bước nghe có vẻ đủ: xin, rồi cho. Nhưng trong LAN có thể có **hai** DHCP server, và cả hai cùng giơ tay mời. Request được phát broadcast để một câu nói làm hai việc: server được chọn biết mà chốt, server còn lại biết mà thu lời mời về. ACK ở cuối là lúc địa chỉ thật sự thuộc về client.
+
+### Địa chỉ là đồ mượn
+
+Client không sở hữu địa chỉ, nó **thuê**. Với lease 24 giờ:
+
+| Thời điểm | Client làm gì |
+| --- | --- |
+| Giờ thứ 12 (50%) | Gửi Request **thẳng** tới server cũ xin gia hạn |
+| Giờ thứ 21 (87,5%) | Server cũ im lặng thì **broadcast** Request, server nào gia hạn cũng được |
+| Giờ thứ 24 | Không ai trả lời: phải bỏ địa chỉ, làm lại từ Discover |
+
+Điều này giải thích một sự cố rất khó hiểu: DHCP server chết lúc sáng mà **không ai kêu ca**, rồi đến chiều các máy lần lượt rớt mạng. Địa chỉ đang thuê vẫn dùng được cho đến khi hết hạn.
+
+
+Không ai trả lời thì Windows tự đặt `169.254.x.x`.
+
+## DHCP pool trên router
+
+```text
+ip dhcp excluded-address 192.168.1.1 192.168.1.10
+ip dhcp pool LAN1
+ network 192.168.1.0 255.255.255.0
+ default-router 192.168.1.1
+ dns-server 8.8.8.8
+ domain-name lab.local
+ lease 1
+```
 
 | Lệnh | Vai trò |
 | --- | --- |
-| ip dhcp pool <TEN_POOL> | Tạo pool DHCP. |
-| network <network> <mask> | Khai báo dải IP mà pool sẽ cấp. |
-| default-router <ip> | Cấp default gateway cho client. |
-| dns-server <ip> | Cấp DNS server cho client. |
-| domain-name <domain> | Cấp domain name cho client. |
-| no ip dhcp pool <TEN_POOL> | Xóa pool DHCP khi muốn bỏ cấu hình cũ. |
+| `ip dhcp excluded-address` | Dải **không** cấp (gateway, server, máy in). Gõ ở global, không nằm trong pool |
+| `ip dhcp pool <tên>` | Tạo pool |
+| `network` | Dải được cấp |
+| `default-router` | Gateway cho client |
+| `dns-server` | DNS cho client |
+| `domain-name` | Domain cho client |
+| `no ip dhcp pool <tên>` | Xóa pool cũ |
 
-## 5. DHCP trong mô hình Router-on-a-Stick
+Router chọn pool dựa theo địa chỉ cổng nhận Discover (hoặc địa chỉ relay gửi kèm). (Lệnh `lease` có trên router thật; Packet Tracer không hỗ trợ đầy đủ.)
 
-Với nhiều VLAN, router thường dùng subinterface để làm gateway cho từng VLAN. Trên switch, cổng nối lên router phải là trunk để mang nhiều VLAN. Trên router, mỗi subinterface cần encapsulation dot1q và IP gateway tươn...
+## DHCP theo VLAN với router-on-a-stick
 
-## 6. DHCP theo VLAN trong bài lab mở rộng
+Thay vì đặt mỗi VLAN một server, một router cấp cho tất cả:
 
-Giảng viên mở rộng từ bài VLAN/Inter-VLAN trước đó: thay vì đặt nhiều DHCP server riêng cho từng VLAN, có thể xóa các server DHCP rời và cấu hình DHCP pool tập trung trên router. Cách này giúp bài lab gọn hơn và sát t...
-
-| VLAN | Dải IP minh họa | Gateway/Default Router | DHCP Pool |
+| VLAN | Mạng | Gateway | Pool |
 | --- | --- | --- | --- |
-| VLAN 2 | 192.168.1.0/24 | 192.168.1.1 | VLAN2 |
-| VLAN 3 | 10.0.0.0/24 | 10.0.0.1 | VLAN3 |
-| VLAN 4 | 172.16.1.0/24 | 172.16.1.1 | VLAN4 |
+| 2 | 192.168.1.0/24 | 192.168.1.1 | VLAN2 |
+| 3 | 10.0.0.0/24 | 10.0.0.1 | VLAN3 |
+| 4 | 172.16.1.0/24 | 172.16.1.1 | VLAN4 |
 
-## 7. DHCP Server tập trung và ip helper-address
+```text
+interface g0/0
+ no shutdown
+interface g0/0.2
+ encapsulation dot1q 2
+ ip address 192.168.1.1 255.255.255.0
+interface g0/0.3
+ encapsulation dot1q 3
+ ip address 10.0.0.1 255.255.255.0
+interface g0/0.4
+ encapsulation dot1q 4
+ ip address 172.16.1.1 255.255.255.0
+!
+ip dhcp excluded-address 192.168.1.1
+ip dhcp excluded-address 10.0.0.1
+ip dhcp excluded-address 172.16.1.1
+ip dhcp pool VLAN2
+ network 192.168.1.0 255.255.255.0
+ default-router 192.168.1.1
+ip dhcp pool VLAN3
+ network 10.0.0.0 255.255.255.0
+ default-router 10.0.0.1
+ip dhcp pool VLAN4
+ network 172.16.1.0 255.255.255.0
+ default-router 172.16.1.1
+```
 
-Kịch bản cuối buổi là đưa DHCP server ra một mạng riêng, ví dụ 10.0.0.254. Khi client ở VLAN 1 hoặc VLAN 2 gửi DHCP Discover, bản tin này là broadcast. Router mặc định không chuyển broadcast sang mạng khác, nên client...
+Cổng switch nối router phải là **trunk**.
 
-## 8. Checklist thực hành
+## Server tập trung và relay
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
+Đưa DHCP server sang mạng riêng, ví dụ `10.0.0.254`. Broadcast không qua router, nên trên **mỗi cổng gateway phía client**:
 
-## 9. Bảng tham chiếu nhanh
+```text
+interface g0/0.2
+ ip helper-address 10.0.0.254
+```
 
-| Thông tin bài học | Thông tin bài học |
+Router chuyển Discover thành unicast tới server và ghi địa chỉ cổng nhận vào trường **giaddr**, để server chọn đúng pool. Server cần có route về các mạng client.
+
+## Router làm DHCP client
+
+Cổng nối nhà mạng thường nhận IP động:
+
+```text
+interface g0/1
+ ip address dhcp
+ no shutdown
+```
+
+## Kiểm tra
+
+```text
+show ip dhcp binding      địa chỉ đã cấp cho ai
+show ip dhcp pool         còn bao nhiêu địa chỉ
+show ip dhcp conflict     địa chỉ bị trùng
+debug ip dhcp server events
+```
+
+Trên PC: **IP Configuration → DHCP**, hoặc `ipconfig /release` rồi `ipconfig /renew`.
+
+## Máy không nhận IP thì xem gì?
+
+Câu hỏi đầu tiên: Discover có tới được server không?
+
+| Kiểm tra | Lỗi hay gặp |
 | --- | --- |
-| Nguồn | https://www.youtube.com/watch?v=Vk3UrtopJv0 |
-| Chủ đề chính | DHCPv4, cơ chế cấp phát IP tự động, DHCP pool trên router, DHCP theo VLAN, DHCP Relay và ip helper-address. |
-| Mục tiêu | Hiểu DORA, biết cấu hình DHCP trên router, biết vì sao DHCP request không tự đi qua router và biết dùng helper để trỏ về DHCP server tập trung. |
-| Ghi chú Glasp | Đã tìm kiếm Glasp theo các từ khóa liên quan DHCPv4, Cisco Packet Tracer, DHCP Relay, ip helper-address nhưng không tìm thấy insight trực tiếp phù hợp để bổ sung. |
+| VLAN của cổng PC | Sai VLAN |
+| Trunk lên router | Chưa trunk hoặc VLAN không được phép |
+| Cổng gateway | Chưa `no shutdown` |
+| `ip helper-address` | Đặt nhầm cổng, sai IP server |
+| `network` trong pool | Không khớp subnet của cổng gateway |
+| Route | Server không có đường về |
+| `show ip dhcp pool` | Hết địa chỉ |
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | DHCPv4 |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+## Kinh nghiệm thực tế
 
-## 10. Câu hỏi ôn tập
+- Đặt `excluded-address` **trước** khi tạo pool, không thì router có thể cấp mất địa chỉ của chính server.
+- Mạng khách đông người ra vào nên đặt lease ngắn, mạng văn phòng thì dài hơn.
+- Ai đó cắm router Wi-Fi nhà vào mạng công ty (rogue DHCP) làm máy nhận gateway lạ. Chống bằng [DHCP snooping](/writeups/ccna-theory/buoi-27-layer2-attacks-port-security/).
 
-### Lý thuyết
+## Tự kiểm tra
 
-1. DHCPv4 giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+1. Viết đủ bốn bước DORA.
+2. `ip helper-address` trỏ tới đâu, đặt ở đâu?
+3. Máy nhận `169.254.10.5` nghĩa là gì?
 
-### Bài tập
+<details markdown="1">
+<summary>Đáp án</summary>
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+1. Discover, Offer, Request, ACK.
+2. Trỏ tới DHCP server, đặt trên cổng gateway phía client.
+3. Không nhận được trả lời từ DHCP server.
 
-## 11. Thuật ngữ quan trọng
+</details>
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| DHCP | Cấp phát IP tự động | Cấp IP, subnet mask, gateway và DNS cho host. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
-
-## 12. Ghi nhớ nhanh
-
-🔑 DHCPv4 nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
-
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
-
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
-
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
-
-## Tham khảo
-
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+[← Buổi 22](/writeups/ccna-theory/buoi-22-stp-tuning-etherchannel/) · [Buổi 24: HSRP →](/writeups/ccna-theory/buoi-24-fhrp-hsrp-default-gateway-redundancy/)

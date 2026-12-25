@@ -1,139 +1,163 @@
 ---
 layout: page-toc
-title: "Buổi 27: Layer 2 Attacks và Port Security"
+title: "Buổi 27: Tấn công Layer 2 và port security"
 permalink: /writeups/ccna-theory/buoi-27-layer2-attacks-port-security/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Layer 2 Attacks và Port Security
+Firewall đặt ở biên mạng không thấy gì khi ai đó cắm một chiếc laptop vào ổ mạng trong phòng họp. Từ đó họ đã ở **trong** mạng, ở tầng 2, nơi các giao thức tin nhau gần như vô điều kiện.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của Layer 2 Attacks và Port Security trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Mô tả được MAC flooding, VLAN hopping, tấn công DHCP và ARP.
+- Cấu hình port security và chọn chế độ vi phạm.
+- Đưa cổng `err-disabled` hoạt động lại.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 27 trên YouTube](https://www.youtube.com/watch?v=WhEmG4b9BIc). Các kỹ thuật dưới đây chỉ để hiểu cách phòng, chỉ thử trong lab của bạn.
 
-LAN Security: Layer 2 Attacks và Port Security
+## Vì sao phải lo tầng 2?
 
-Nguồn: Transcript YouTube - https://www.youtube.com/watch?v=WhEmG4b9BIc
+Switch làm việc chủ yếu ở tầng 2. Cắm vào chạy được mới là "kết nối được", chưa phải an toàn. Tầng dưới bị chiếm thì mã hóa và tường lửa ở trên mất nhiều ý nghĩa.
 
-## 2. Vì sao phải bảo mật Layer 2?
+## MAC address table flooding (CAM overflow)
 
-Trong LAN, switch hoạt động chủ yếu ở Layer 2. Nếu chỉ cắm switch, router và PC rồi cho chạy, mạng mới đạt mức “kết nối được”, nhưng chưa chắc an toàn. Nhiều tấn công khai thác chính cơ chế học MAC, trunk VLAN, DHCP b...
+Bảng MAC có số dòng giới hạn, và switch tin mọi MAC nguồn nó thấy. Đó là hai điểm yếu ghép lại thành một đòn:
 
-## 3. MAC Address Table Attack / CAM Table Overflow
+1. Kẻ tấn công gửi hàng nghìn frame, mỗi frame một MAC nguồn bịa ra.
+2. Switch ngoan ngoãn ghi từng cái một cho đến khi bảng đầy.
+3. Dòng của máy thật hết hạn và không còn chỗ để học lại.
+4. Frame gửi cho máy thật giờ là unknown unicast, nên switch **flood** ra mọi cổng cùng VLAN, trong đó có cổng của kẻ tấn công.
 
-| Mục | Ghi chú |
+Không có mật khẩu nào bị phá. Switch chỉ làm đúng thiết kế của nó, và thế là trở thành hub.
+
+| | |
 | --- | --- |
-| Dấu hiệu | Switch flood bất thường, lưu lượng broadcast/unknown unicast tăng, nhiều MAC lạ xuất hiện nhanh trên cùng một cổng. |
-| Rủi ro | Gây nghẽn mạng, làm lộ traffic cho máy đang sniffing, giảm hiệu năng switch. |
-| Giảm thiểu | Bật Port Security, giới hạn số MAC trên access port, tắt port không dùng, giám sát bảng MAC. |
+| Dấu hiệu | Flood bất thường, rất nhiều MAC lạ xuất hiện nhanh trên một cổng |
+| Rủi ro | Nghẽn, lộ dữ liệu, switch chậm |
+| Giảm thiểu | Port security, tắt cổng không dùng, theo dõi bảng MAC |
 
-## 4. VLAN Hopping và Double Tagging
+## VLAN hopping
 
-VLAN hopping là kỹ thuật làm traffic từ một VLAN có thể “nhảy” sang VLAN khác mà không đi qua thiết bị định tuyến hợp lệ. Có hai ý chính được nhắc trong buổi học: lợi dụng DTP/auto trunking và double tagging.
+Đưa traffic sang VLAN khác mà không qua router.
 
-| Dạng | Giải thích |
+| Dạng | Cách làm |
 | --- | --- |
-| DTP spoofing | Attacker giả như một switch, lợi dụng dynamic auto/dynamic desirable để tạo trunk với switch. |
-| Double tagging | Frame có hai thẻ VLAN. Thẻ ngoài trùng native VLAN bị switch đầu tiên gỡ ra, thẻ trong còn lại có thể đưa frame sang VLAN mục tiêu. |
-| Phòng thủ | Tắt auto trunking trên access port, cấu hình trunk thủ công khi cần, không dùng VLAN người dùng làm native VLAN, tránh dùng VLAN 1 cho user. |
+| DTP spoofing | Máy giả làm switch, lợi dụng cổng `dynamic` để lập trunk, từ đó thấy mọi VLAN |
+| Double tagging | Frame có hai tag. Tag ngoài trùng native VLAN bị switch đầu gỡ, tag trong đưa frame sang VLAN đích. Chỉ đi một chiều |
 
-## 5. DHCP Starvation và DHCP Spoofing
+Phòng: cổng người dùng đặt `mode access`, trunk cấu hình tay kèm `nonegotiate`, native VLAN là VLAN không dùng, không cho người dùng ở VLAN 1.
 
-DHCP dùng quy trình DORA: Discover, Offer, Request, Acknowledge. Vì client ban đầu chưa có IP nên quá trình này phụ thuộc nhiều vào broadcast, vì vậy dễ bị lợi dụng trong LAN nếu access layer không được bảo vệ.
+## Tấn công DHCP
 
-| Tấn công | Ý nghĩa |
+| Tấn công | Cách làm |
 | --- | --- |
-| DHCP Starvation | Attacker giả nhiều MAC/client để xin hết địa chỉ trong DHCP pool. Client hợp lệ sau đó không còn IP để dùng. |
-| DHCP Spoofing | Attacker dựng DHCP server giả, cấp sai default gateway/DNS/IP để làm gián đoạn hoặc chuyển hướng traffic. |
-| Giảm thiểu | Port Security giúp giới hạn số MAC trên cổng; trong thực tế nên kết hợp DHCP Snooping, trusted/untrusted port. |
+| Starvation | Giả nhiều MAC để xin cạn pool, máy thật không còn địa chỉ |
+| Spoofing | Dựng DHCP server giả, phát gateway và DNS sai để dẫn traffic qua máy mình |
 
-## 6. ARP Poisoning / ARP Spoofing
+Hai cái thường đi đôi: làm cạn server thật rồi tự đứng ra cấp. Port security chặn được kiểu giả nhiều MAC nguồn. Nhưng công cụ tinh hơn giữ nguyên MAC nguồn của frame và chỉ đổi địa chỉ MAC **bên trong** bản tin DHCP, nên cần thêm **DHCP snooping** ([Buổi 28](/writeups/ccna-theory/buoi-28-l2-mitigation-wireless-lan/)).
 
-ARP được dùng khi một máy biết IP đích nhưng chưa biết MAC tương ứng. Máy gửi ARP Request toàn mạng, thiết bị có IP đó trả ARP Reply. Attacker có thể gửi ARP Reply giả để nạn nhân học sai bảng ARP.
+## ARP poisoning
 
-ARP poisoning không nhất thiết đánh trực tiếp vào switch; nó thường đánh lừa endpoint để endpoint gửi dữ liệu nhầm MAC. Muốn phòng thủ tốt cần kết hợp nhiều lớp: Port Security, DHCP Snooping, Dynamic ARP Inspection, k...
+[ARP](/writeups/ccna-theory/buoi-10-phan-giai-dia-chi-arp-ndp/) không xác thực. Kẻ tấn công gửi ARP Reply giả: "gateway là MAC của tôi". Nạn nhân gửi dữ liệu nhầm chỗ, kẻ tấn công đọc rồi chuyển tiếp nên không ai thấy đứt mạng. Đòn này đánh vào máy đầu cuối hơn là switch, cần nhiều lớp: Dynamic ARP Inspection, DHCP snooping, mã hóa đầu cuối.
 
-## 7. Port Security là gì?
+Ngoài ra còn tấn công STP (gửi BPDU để giành làm root) và giả mạo MAC, giả mạo CDP để do thám.
 
-Port Security là cơ chế trên switch giúp kiểm soát thiết bị nào được phép xuất hiện trên một access port. Ta có thể giới hạn số lượng MAC, chỉ định MAC được phép, hoặc để switch tự học rồi khóa lại.
+## Nhìn lại: vì sao tầng 2 dễ bị lừa?
 
-| Khái niệm | Giải thích |
+| Giao thức | Nó tin điều gì mà không kiểm tra |
 | --- | --- |
-| Access port | Cổng nối xuống PC/printer/AP/user device. Port Security nên áp dụng ở đây. |
-| Secure MAC | MAC được phép hoạt động trên cổng. |
-| Maximum | Số MAC tối đa được phép học trên cổng. Mặc định thường là 1. |
-| Violation | Hành động khi MAC lạ hoặc vượt quá maximum xuất hiện. |
-| Sticky MAC | Switch tự học MAC rồi ghi vào running-config để quản trị viên có thể lưu lại. |
+| Học MAC | MAC nguồn trong frame là thật |
+| ARP | Ai trả lời cũng là chủ của IP đó |
+| DHCP | Ai mời địa chỉ cũng là server thật |
+| DTP | Đầu bên kia đúng là switch |
+| STP | Ai gửi BPDU tốt hơn cũng xứng đáng làm root |
 
-## 8. Checklist thực hành
+Các giao thức này ra đời khi mọi người trong LAN đều quen nhau. Mỗi biện pháp phòng thủ bạn học ở đây và ở Buổi 28 chính là thêm một câu "chứng minh đi" vào một dòng trong bảng.
 
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
+## Port security
 
-## 9. Bảng tham chiếu nhanh
-
-| Mục | Ghi chú |
+| Khái niệm | Nghĩa |
 | --- | --- |
-| Dấu hiệu | Switch flood bất thường, lưu lượng broadcast/unknown unicast tăng, nhiều MAC lạ xuất hiện nhanh trên cùng một cổng. |
-| Rủi ro | Gây nghẽn mạng, làm lộ traffic cho máy đang sniffing, giảm hiệu năng switch. |
-| Giảm thiểu | Bật Port Security, giới hạn số MAC trên access port, tắt port không dùng, giám sát bảng MAC. |
+| Access port | Nơi nên bật port security |
+| Secure MAC | MAC được phép |
+| Maximum | Số MAC tối đa, mặc định **1** |
+| Violation | Làm gì khi vượt hoặc gặp MAC lạ |
+| Sticky | Switch tự học MAC rồi ghi vào running-config |
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | Layer 2 Attacks và Port Security |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| Chế độ | Bỏ frame vi phạm | Báo log, đếm | Tắt cổng |
+| --- | --- | --- | --- |
+| `protect` | Có | Không | Không |
+| `restrict` | Có | Có | Không |
+| `shutdown` (mặc định) | Có | Có | Có (`err-disabled`) |
 
-## 10. Câu hỏi ôn tập
+### Cấu hình
 
-### Lý thuyết
+```text
+interface fa0/1
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+```
 
-1. Layer 2 Attacks và Port Security giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+Port security **không** bật được trên cổng còn để `dynamic`. Dòng `switchport port-security` không tham số mới là lệnh bật; thiếu nó thì các dòng còn lại không có tác dụng. Đăng ký tay một MAC: `switchport port-security mac-address 0011.2233.4455`. Sticky muốn giữ sau khi khởi động lại thì `copy running-config startup-config`.
 
-### Bài tập
+### Kiểm tra
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+```text
+show port-security
+show port-security interface fa0/1
+show port-security address
+show interfaces status err-disabled
+```
 
-## 11. Thuật ngữ quan trọng
+### Mở lại cổng err-disabled
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| Port Security | Bảo mật cổng switch | Giới hạn MAC được phép dùng trên switchport. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+Rút thiết bị lạ, rồi:
 
-## 12. Ghi nhớ nhanh
+```text
+interface fa0/1
+ shutdown
+ no shutdown
+```
 
-🔑 Layer 2 Attacks và Port Security nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+Hoặc cho tự phục hồi:
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+```text
+errdisable recovery cause psecure-violation
+errdisable recovery interval 300
+```
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+## Thực hành
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+1. Nối PC1 vào `fa0/1`, bật port security `maximum 1`, sticky, violation `shutdown`.
+2. Ping để switch học MAC, xem `show port-security address`.
+3. Rút PC1, cắm PC2 vào cùng cổng rồi ping. Cổng phải tắt.
+4. Cắm lại PC1 và khôi phục cổng.
+5. Làm lại với `restrict`, xem bộ đếm vi phạm tăng.
 
-## Tham khảo
+## Kinh nghiệm thực tế
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+- Cổng có IP phone thì `maximum 1` sẽ tắt ngay. Cần tính cả điện thoại lẫn PC, thường là 2 hoặc 3.
+- Người dùng đổi laptop là sticky thành rắc rối. Có quy trình xóa: `clear port-security sticky`.
+- Port security đếm MAC, không xác thực người. MAC giả được, cần chắc hơn thì dùng [802.1X](/writeups/ccna-theory/buoi-26-lan-security-aaa-radius-8021x/).
+
+## Tự kiểm tra
+
+1. Chế độ nào bỏ frame nhưng không ghi log?
+2. Double tagging dựa vào VLAN nào?
+3. Maximum mặc định?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. `protect`.
+2. Native VLAN.
+3. 1.
+
+</details>
+
+[← Buổi 26](/writeups/ccna-theory/buoi-26-lan-security-aaa-radius-8021x/) · [Buổi 28: Phòng chống tấn công L2 và wireless →](/writeups/ccna-theory/buoi-28-l2-mitigation-wireless-lan/)

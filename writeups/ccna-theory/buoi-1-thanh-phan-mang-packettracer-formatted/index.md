@@ -7,158 +7,176 @@ toc: true
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Thành phần mạng và Packet Tracer
+Bạn gửi một tin nhắn từ laptop, vài giây sau máy bên kia nhận được. Ở giữa có những gì? Buổi này trả lời câu đó, rồi cho bạn tự dựng một mạng nhỏ trong Cisco Packet Tracer để nhìn gói tin chạy từ máy này sang máy kia.
 
-## Mục tiêu học tập
+Bạn không cần biết gì về mạng từ trước, chỉ cần một máy đã cài Packet Tracer. Học xong, bạn sẽ:
 
-- Nắm vai trò của Thành phần mạng và Packet Tracer trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Kể được bốn thành phần của một mạng.
+- Phân biệt được switch, hub và router.
+- Hiểu khi nào thiết bị cần Default Gateway.
+- Tự dựng được hai mạng nối qua một router và ping thông.
 
-## 1. Tổng quan
+## Một mạng gồm những gì?
 
-Hiểu mạng máy tính là gì và vì sao mạng quan trọng trong học tập, làm việc, liên lạc.
+Hãy nghĩ đến chuyện gửi thư. Cần có người gửi và người nhận, có bưu cục phân loại thư, có đường để xe chạy, và hai bên phải viết theo cách bên kia đọc được. Mạng máy tính cũng có đủ bốn thứ đó.
 
-Nhận biết 4 thành phần chính của mạng: thiết bị đầu cuối, thiết bị trung gian, môi trường truyền dẫn và giao thức.
-
-Biết dùng Cisco Packet Tracer ở mức cơ bản: kéo thả thiết bị, nối dây, ghi chú, đặt IP và quan sát gói tin.
-
-Phân biệt vai trò của Switch, Hub, Router và Default Gateway.
-
-Biết kiểm tra truyền tin cùng mạng/khác mạng bằng Simulation Mode và sửa các lỗi cơ bản.
-
-## 2. Bốn thành phần của mạng máy tính
-
-Một mạng máy tính không chỉ gồm máy tính và dây cáp. Để thiết bị có thể trao đổi dữ liệu, mạng cần có thiết bị gửi/nhận, thiết bị chuyển tiếp, môi trường truyền dẫn và bộ quy tắc giao tiếp chung.
-
-| Thành phần | Nghĩa dễ hiểu | Ví dụ | Cần nhớ |
+| Thành phần | Trong chuyện gửi thư | Trong mạng | Ví dụ |
 | --- | --- | --- | --- |
-| End Device / Host | Nơi dữ liệu bắt đầu hoặc kết thúc. | PC, laptop, server, smartphone, printer. | Thường có địa chỉ IP. |
-| Intermediary Device | Thiết bị điều phối/chuyển tiếp dữ liệu. | Switch, router, hub, firewall. | Giúp dữ liệu đi đúng hướng. |
-| Network Media | Con đường để tín hiệu đi qua. | Cáp đồng, cáp quang, Wi-Fi, 4G/5G. | Chọn sai media có thể làm link không hoạt động. |
-| Protocol | Luật/ngôn ngữ chung để thiết bị hiểu nhau. | TCP/IP, HTTP, DNS, ICMP. | Không có protocol thì thiết bị không giao tiếp được. |
+| Thiết bị đầu cuối (end device, host) | Người gửi, người nhận | Nơi dữ liệu bắt đầu hoặc kết thúc | PC, laptop, server, điện thoại, máy in |
+| Thiết bị trung gian (intermediary device) | Bưu cục | Chuyển dữ liệu đi đúng hướng | Switch, router, hub, firewall |
+| Môi trường truyền (network media) | Đường đi | Nơi tín hiệu chạy qua | Cáp đồng, cáp quang, Wi-Fi, 4G/5G |
+| Giao thức (protocol) | Ngôn ngữ và quy cách ghi phong bì | Bộ luật để hai thiết bị hiểu nhau | TCP/IP, HTTP, DNS, ICMP |
 
-## 3. Làm quen Cisco Packet Tracer
+Thiếu một trong bốn thì dữ liệu không tới nơi. Hai máy cắm chung một sợi cáp nhưng không dùng chung giao thức vẫn không nói chuyện được với nhau.
 
-Cisco Packet Tracer là phòng lab ảo cho người học mạng. Thay vì mua router, switch và dây mạng thật, sinh viên có thể mô phỏng thiết bị, cấu hình IP và kiểm tra truyền dữ liệu ngay trên máy tính.
+## Switch, hub và router khác nhau ở đâu?
 
-| Việc cần làm | Thao tác trong Packet Tracer | Lưu ý |
+Ba thiết bị này trông khá giống nhau, đều là hộp có nhiều cổng.
+
+**Hub** làm việc đơn giản nhất: nhận tín hiệu ở một cổng rồi phát ra mọi cổng còn lại. Giống như gọi tên một người bằng loa phường, cả xóm đều nghe.
+
+**Switch** nhớ địa chỉ MAC (địa chỉ phần cứng của card mạng) của máy nằm sau từng cổng. Khi đã biết máy đích ở cổng nào, nó chỉ gửi dữ liệu ra cổng đó. Nếu chưa biết, nó tạm gửi ra mọi cổng cho đến khi học được.
+
+**Router** nối các mạng khác nhau lại. Nó nhìn địa chỉ IP đích, tra bảng định tuyến rồi quyết định đẩy gói tin sang mạng nào.
+
+Nói ngắn gọn: switch chuyển dữ liệu bên trong một mạng, router chuyển giữa các mạng. Hub ngày nay gần như không còn dùng, nhưng đặt nó cạnh switch trong lab sẽ giúp bạn thấy rõ switch "khôn" hơn ở chỗ nào.
+
+## Địa chỉ IP và Default Gateway
+
+Địa chỉ IP là địa chỉ để thiết bị tìm nhau trong mạng, ví dụ `192.168.1.2`. Đi kèm nó là subnet mask, thứ cho biết phần nào của địa chỉ là "tên mạng". Với mask `255.255.255.0` (viết tắt là `/24`), ba số đầu là tên mạng:
+
+- `192.168.1.2` và `192.168.1.3` cùng mạng `192.168.1.0/24`.
+- `192.168.1.2` và `172.16.1.2` khác mạng.
+
+Cùng mạng thì hai máy gửi thẳng cho nhau qua switch. Khác mạng thì máy gửi phải nhờ router, và địa chỉ router mà nó nhờ gọi là **Default Gateway**. Gateway luôn là một địa chỉ nằm cùng mạng với máy, thường chính là cổng router cắm vào mạng đó.
+
+Người mới hay quên một chuyện: máy bên kia cũng cần gateway. Gói tin đi được nhưng câu trả lời không biết đường về thì bạn vẫn thấy ping thất bại.
+
+## Thực hành: dựng hai mạng và cho chúng nói chuyện
+
+Sơ đồ bạn sẽ dựng:
+
+```text
+PC0 ─────┐
+         ├── Switch ──── Router 2911 ──── Hub ──── PC1
+Laptop0 ─┘
+      192.168.1.0/24                     172.16.1.0/24
+```
+
+### Bước 1: Bật tên cổng
+
+Vào **Options → Preferences**, chọn hiện tên thiết bị (Show Device Name) và luôn hiện nhãn cổng (Always Show Port Labels). Việc này giúp bạn khỏi gõ cấu hình nhầm cổng.
+
+### Bước 2: Kéo thiết bị và nối dây
+
+Kéo vào vùng làm việc một PC0, một Laptop0, một switch 2960, một router 2911, một hub và một PC1. Trong mục **Connections**, chọn **Automatically Choose Connection Type** rồi nối theo sơ đồ.
+
+Rê chuột vào hai sợi dây cắm vào router và ghi lại tên cổng. Phần dưới giả sử phía switch là `GigabitEthernet0/0`, phía hub là `GigabitEthernet0/1`. Nếu của bạn khác, hãy đổi theo.
+
+### Bước 3: Đặt IP cho các máy
+
+Bấm vào từng máy, mở **Desktop → IP Configuration** và điền:
+
+| Máy | IP Address | Subnet Mask | Default Gateway |
+| --- | --- | --- | --- |
+| PC0 | 192.168.1.2 | 255.255.255.0 | 192.168.1.1 |
+| Laptop0 | 192.168.1.3 | 255.255.255.0 | 192.168.1.1 |
+| PC1 | 172.16.1.2 | 255.255.255.0 | 172.16.1.1 |
+
+Thử ngay: mở **Desktop → Command Prompt** trên PC0 và gõ `ping 192.168.1.3`. Bạn sẽ thấy các dòng `Reply from 192.168.1.3`. Hai máy cùng mạng nên chưa cần router làm gì.
+
+Giờ thử `ping 172.16.1.2`. Lần này ping thất bại, vì router chưa được cấu hình.
+
+### Bước 4: Cấu hình router
+
+Bấm vào router, mở tab **CLI**. Nếu router hỏi có muốn vào hộp thoại cấu hình ban đầu không, gõ `no` rồi Enter. Sau đó nhập:
+
+```text
+enable
+configure terminal
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 172.16.1.1 255.255.255.0
+ no shutdown
+end
+```
+
+`no shutdown` nghĩa là bật cổng lên. Cổng router mặc định đang tắt, nên quên lệnh này thì cấu hình IP đúng đến đâu cũng không chạy.
+
+Kiểm tra bằng lệnh:
+
+```text
+show ip interface brief
+```
+
+Hai cổng bạn vừa cấu hình phải có đúng IP, cột Status và Protocol đều là `up`.
+
+### Bước 5: Ping sang mạng bên kia
+
+Quay lại PC0, gõ lại `ping 172.16.1.2`. Lần đầu có thể mất một gói (`Request timed out`) vì các thiết bị còn đang hỏi địa chỉ MAC của nhau. Ping thêm lần nữa, bạn sẽ thấy `Reply from 172.16.1.2`.
+
+### Bước 6: Xem gói tin đi
+
+Chuyển sang **Simulation Mode** ở góc dưới bên phải, ping lại và bấm nút chạy từng bước. Để ý hai chỗ:
+
+- Ở hub, gói tin bị phát ra mọi cổng đang cắm.
+- Ở switch, sau khi đã học địa chỉ MAC, gói tin chỉ đi ra đúng cổng cần đến.
+
+Trong sơ đồ này hub chỉ nối router với PC1 nên khác biệt chưa rõ. Cắm thêm một PC2 vào hub rồi chạy lại, bạn sẽ thấy PC2 cũng nhận gói không phải của mình.
+
+## Ping không thông thì xem gì?
+
+Kiểm tra từ dưới lên, dây trước rồi mới đến IP.
+
+| Triệu chứng | Nguyên nhân hay gặp | Cách kiểm tra |
 | --- | --- | --- |
-| Bật hiển thị tên/cổng | Options -> Preferences -> Show Device Name, Always Show Port Labels | Giúp tránh nhầm cổng khi nối dây. |
-| Kéo thả thiết bị | End Devices, Network Devices, Connections | Buổi này dùng PC, Laptop, Server, Switch 2960, Router 2911, Hub, WRT300N. |
-| Kết nối thiết bị | Connections -> Automatically Choose Connection Type | Người mới nên để phần mềm tự chọn dây. |
-| Ghi chú mô hình | Dùng công cụ Note | Nên ghi network, IP router, gateway. |
-| Quan sát gói tin | Simulation Mode | Dễ hiểu đường đi của packet/frame. |
+| Đèn ở đầu dây màu đỏ | Cổng router đang tắt hoặc dùng sai loại cáp | `show ip interface brief`, rồi thêm `no shutdown` |
+| Cùng mạng mà không ping được | Gõ sai IP hoặc subnet mask | Gõ `ipconfig` trên máy |
+| Cùng mạng được, khác mạng không được | Thiếu hoặc sai Default Gateway | Xem gateway ở cả hai máy |
+| Vẫn không được sang mạng kia | Cổng router đặt nhầm IP | So IP từng cổng với sơ đồ |
 
-## 4. Cấu hình IP và Default Gateway
+Làm xong bạn có thể dùng công cụ **Note** ghi địa chỉ mạng và gateway lên sơ đồ, rồi lưu file lại.
 
-Địa chỉ IP là địa chỉ logic dùng để định danh thiết bị trong mạng. Nếu thiết bị muốn giao tiếp với mạng khác, nó cần Default Gateway - thường là IP của router trong cùng mạng.
+## Kinh nghiệm thực tế
 
-| Thiết bị/Mạng | Địa chỉ ví dụ | Gateway ví dụ | Ý nghĩa |
-| --- | --- | --- | --- |
-| PC/Laptop/Server LAN trái | 192.168.1.2/24 - 192.168.1.x/24 | 192.168.1.1 | Các host cùng mạng gửi trực tiếp qua switch. |
-| Router cổng LAN trái | 192.168.1.1/24 | Không cần | Làm gateway cho LAN trái. |
-| PC LAN dưới | 172.16.1.2/24 | 172.16.1.1 | Muốn trả lời sang LAN khác phải có gateway. |
-| Router cổng LAN dưới | 172.16.1.1/24 | Không cần | Làm gateway cho LAN dưới. |
+- Đặt tên thiết bị và ghi Note ngay khi dựng sơ đồ. Lúc có mười thiết bị, `Router0`, `Router1` rất dễ nhầm.
+- Đèn cổng switch màu cam khoảng 30 giây sau khi cắm là bình thường, chờ xanh rồi hãy ping ([Buổi 8](/writeups/ccna-theory/buoi-8-switch-mac-arp-ssh/) giải thích vì sao).
+- Lưu file `.pkt` và chạy `copy running-config startup-config` là hai việc khác nhau. Làm cả hai.
 
-Cùng mạng có thể truyền qua switch. Khác mạng phải đi qua router, vì vậy cả hai phía đều cần gateway đúng nếu muốn truyền thông hai chiều.
+## Tự kiểm tra
 
-## 5. Truyền tin cùng mạng và khác mạng
+Thử trả lời trước khi mở đáp án.
 
-| Tiêu chí | Cùng mạng | Khác mạng |
-| --- | --- | --- |
-| Ví dụ | PC0 -> Laptop0 cùng 192.168.1.0/24 | PC0 192.168.1.0/24 -> PC1 172.16.1.0/24 |
-| Có cần router? | Không | Có |
-| Có cần Default Gateway? | Không bắt buộc | Có |
-| Đường đi | PC0 -> Switch -> Laptop0 | PC0 -> Switch -> Router -> Hub/Switch -> PC1 |
-| Lỗi hay gặp | Sai IP/subnet trong cùng LAN | Thiếu gateway hoặc router interface chưa bật |
+1. PC0 (`192.168.1.2/24`) gửi dữ liệu cho Laptop0 (`192.168.1.3/24`). Có cần router không?
+2. Bạn xóa gateway của PC1 rồi ping từ PC0 sang PC1. Chuyện gì xảy ra?
+3. Vì sao switch đỡ tốn băng thông hơn hub?
 
-## 6. Switch, Hub và Router khác nhau như thế nào?
+<details markdown="1">
+<summary>Đáp án</summary>
 
-| Thiết bị | Vai trò chính | Cách hoạt động | Mẹo nhớ |
-| --- | --- | --- | --- |
-| Switch | Kết nối thiết bị trong cùng LAN. | Học MAC address và gửi frame đúng cổng đích. | Gửi đúng người, đúng cổng. |
-| Hub | Kết nối thiết bị ở mức rất cơ bản. | Nhận tín hiệu rồi phát ra nhiều cổng. | Phát loa cho tất cả. |
-| Router | Kết nối các mạng khác nhau. | Dựa vào IP/bảng định tuyến để chuyển packet sang mạng khác. | Dẫn đường giữa các khu vực. |
+1. Không. Hai máy cùng mạng nên gửi thẳng qua switch.
+2. Ping thất bại. Gói tin tới được PC1 nhưng PC1 không biết gửi câu trả lời về mạng `192.168.1.0/24` qua đâu.
+3. Switch chỉ gửi ra cổng của máy đích khi đã biết địa chỉ MAC, còn hub phát ra mọi cổng.
 
-## 7. Quy trình thực hành Packet Tracer chuẩn
+</details>
 
-Bước 1: Mở Packet Tracer và bật hiển thị tên thiết bị/tên cổng.
+Muốn luyện thêm, hãy tự thêm một mạng thứ ba `10.0.0.0/24` vào cổng còn lại của router (`GigabitEthernet0/2`) mà không nhìn lại hướng dẫn.
 
-Bước 2: Kéo thiết bị: PC, laptop, server, switch 2960, router 2911, hub, wireless router WRT300N.
+## Thuật ngữ trong bài
 
-Bước 3: Kết nối bằng Connections, người mới dùng Automatically Choose Connection Type.
-
-Bước 4: Dùng Note ghi network, IP router, gateway lên sơ đồ.
-
-Bước 5: Đặt IP/subnet mask cho PC, laptop, server.
-
-Bước 6: Đặt IP cho từng interface router và bật On/no shutdown.
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Thành phần | Nghĩa dễ hiểu | Ví dụ | Cần nhớ |
-| --- | --- | --- | --- |
-| End Device / Host | Nơi dữ liệu bắt đầu hoặc kết thúc. | PC, laptop, server, smartphone, printer. | Thường có địa chỉ IP. |
-| Intermediary Device | Thiết bị điều phối/chuyển tiếp dữ liệu. | Switch, router, hub, firewall. | Giúp dữ liệu đi đúng hướng. |
-| Network Media | Con đường để tín hiệu đi qua. | Cáp đồng, cáp quang, Wi-Fi, 4G/5G. | Chọn sai media có thể làm link không hoạt động. |
-| Protocol | Luật/ngôn ngữ chung để thiết bị hiểu nhau. | TCP/IP, HTTP, DNS, ICMP. | Không có protocol thì thiết bị không giao tiếp được. |
-
-| Mục | Cách kiểm tra / ghi nhớ |
+| Thuật ngữ | Nghĩa |
 | --- | --- |
-| Chủ đề | Thành phần mạng và Packet Tracer |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
-
-## 10. Câu hỏi ôn tập
-
-### Lý thuyết
-
-1. Thành phần mạng và Packet Tracer giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
-| --- | --- | --- |
-| Packet Tracer | Trình mô phỏng mạng | Dùng để dựng topology, cấu hình và kiểm tra lab CCNA. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
-
-## 12. Ghi nhớ nhanh
-
-🔑 Thành phần mạng và Packet Tracer nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
-
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
-
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
-
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+| Topology | Sơ đồ các thiết bị và cách chúng nối với nhau |
+| CLI | Giao diện gõ lệnh để cấu hình thiết bị |
+| Interface | Cổng kết nối trên thiết bị, có thể là cổng thật hoặc cổng ảo |
+| Frame, packet | Tên gọi khối dữ liệu ở lớp 2 (theo MAC) và lớp 3 (theo IP) |
+| Default Gateway | Địa chỉ router mà máy gửi gói tin tới khi đích nằm ở mạng khác |
 
 ## Tham khảo
 
 - CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+- Cisco Networking Academy, tài liệu khóa CCNA
+
+[Buổi 2: Cisco IOS →](/writeups/ccna-theory/buoi-2-cisco-ios/)

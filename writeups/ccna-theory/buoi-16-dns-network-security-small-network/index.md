@@ -1,159 +1,185 @@
 ---
 layout: page-toc
-title: "Buổi 16: DNS và Network Security"
+title: "Buổi 16: DNS, bảo mật cơ bản và mạng nhỏ"
 permalink: /writeups/ccna-theory/buoi-16-dns-network-security-small-network/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# DNS và Network Security
+Bạn nhớ tên website, không nhớ địa chỉ IP của nó. DNS nhớ giúp. Buổi này bắt đầu từ đó, rồi sang hai câu hỏi mà người quản trị một mạng nhỏ nào cũng phải trả lời: mạng này bị phá kiểu gì, và thiết kế nó ra sao.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của DNS và Network Security trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Tra được các bản ghi DNS bằng `nslookup`.
+- Phân biệt lỗ hổng công nghệ, cấu hình và chính sách, cùng các kiểu tấn công.
+- Gia cố cơ bản một thiết bị Cisco.
+- Lên được kế hoạch cho một mạng nhỏ và lấy baseline.
 
-## 1. DNS, NSLOOKUP, NETWORK SECURITY CĂN BẢN VÀ THIẾT KẾ MẠNG NHỎ
+Nguồn bài giảng: [video Buổi 16 trên YouTube](https://www.youtube.com/watch?v=H7ZSF5yDi3c).
 
-Tài liệu học tập biên soạn từ transcript YouTube
+## DNS
 
-https://www.youtube.com/watch?v=H7ZSF5yDi3c
+**DNS** (Domain Name System) ánh xạ tên miền sang địa chỉ IP, như danh bạ điện thoại. Gõ tên miền vào trình duyệt thì gần như luôn có bước phân giải DNS trước; gõ thẳng IP thì không cần.
 
-Mục tiêu tài liệu: Biến transcript Buổi 16 thành tài liệu ôn tập dễ học, có giải thích khái niệm, bảng so sánh, ví dụ lệnh, flow thực hành và phần cần nhớ.
+Đường đi của một câu hỏi: máy bạn xem cache → hỏi DNS server được cấu hình (resolver) → resolver hỏi tiếp **root** → **TLD** (`.vn`, `.com`) → server **authoritative** của tên miền → trả IP về, kèm thời gian được lưu cache (**TTL**).
 
-Trọng tâm: DNS/nslookup, bản ghi DNS, DHCP/FTP nhắc lại, network security, lỗ hổng, kiểu tấn công, phòng thủ theo chiều sâu, bảo vệ thiết bị Cisco, small network, network baseline và monitoring.
-
-## 2. Cần nhớ, thuật ngữ, câu hỏi ôn tập, bài tập
-
-Hiểu DNS và nslookup: biết DNS ánh xạ tên miền với IP, biết kiểm tra các bản ghi A, AAAA, NS, MX, CNAME, TXT, PTR.
-
-Nắm lại tầng ứng dụng: liên hệ DNS, DHCP, FTP, Web, Mail với các dịch vụ thực tế trong mạng.
-
-Nhận diện rủi ro bảo mật: phân biệt lỗ hổng công nghệ, cấu hình và chính sách.
-
-Biết tư duy phòng thủ: phòng thủ theo chiều sâu, backup, cập nhật bản vá, phân quyền tối thiểu, ghi log.
-
-Bảo vệ thiết bị Cisco cơ bản: mật khẩu mạnh, mã hóa mật khẩu, giới hạn đăng nhập sai, SSH, tắt dịch vụ/cổng không dùng.
-
-Tư duy thiết kế mạng nhỏ: xác định thiết bị, chi phí/ngân sách, dự phòng, tài liệu hóa, baseline và giám sát.
-
-## 3. DNS là gì?
-
-Định nghĩa học thuật: DNS (Domain Name System) là hệ thống phân giải tên miền, dùng để ánh xạ tên miền dễ nhớ sang địa chỉ IP mà máy tính có thể sử dụng.
-
-Ví dụ thực tế: Khi gõ một tên miền vào trình duyệt, máy sẽ hỏi DNS server xem tên miền đó tương ứng với địa chỉ IP nào, rồi mới kết nối tới máy chủ thật.
-
-Cần nhớ: Nếu vào website bằng địa chỉ IP trực tiếp thì có thể không cần hỏi DNS. Nếu vào bằng tên miền thì gần như luôn cần quá trình phân giải DNS trước.
-
-## 4. nslookup dùng để làm gì?
-
-Định nghĩa học thuật: nslookup là công cụ dòng lệnh dùng để truy vấn DNS, kiểm tra tên miền, địa chỉ IP và các bản ghi DNS.
-
-Ví dụ thực tế: Trong Windows CMD, gõ nslookup để vào chế độ tương tác, sau đó dùng set type=A hoặc set type=MX để kiểm tra bản ghi mong muốn.
-
-nslookup
-
-set type=A
-
-example.com
-
-set type=MX
-
-## 5. Các bản ghi DNS quan trọng
-
-| Bản ghi | Ý nghĩa | Khi dùng |
+| Bản ghi | Ánh xạ | Dùng để |
 | --- | --- | --- |
-| A | Tên miền -> IPv4 | Dùng khi muốn biết website/domain có địa chỉ IPv4 nào. |
-| AAAA | Tên miền -> IPv6 | Dùng khi kiểm tra domain có hỗ trợ IPv6 hay không. |
-| NS | Domain -> Name Server | Cho biết máy chủ DNS nào quản lý domain. |
-| MX | Domain -> Mail Server | Cho biết máy chủ thư nhận email cho domain. |
-| CNAME | Alias -> tên chuẩn | Tạo bí danh cho domain/subdomain. |
-| TXT | Thông tin văn bản | Thường dùng cho xác minh domain, SPF/DKIM/DMARC, ghi chú bảo mật. |
-| PTR | IP -> tên miền | Tra ngược địa chỉ IP ra tên miền tương ứng nếu có reverse DNS. |
+| A | Tên → IPv4 | Địa chỉ website |
+| AAAA | Tên → IPv6 | Kiểm tra hỗ trợ IPv6 |
+| NS | Domain → name server | Ai quản lý domain |
+| MX | Domain → mail server | Ai nhận email |
+| CNAME | Bí danh → tên chuẩn | Đặt alias cho subdomain |
+| TXT | Văn bản | Xác minh domain, SPF, DKIM, DMARC |
+| PTR | IP → tên | Tra ngược |
 
-## 6. Kiểm tra IPv4 của tên miền
+### nslookup
 
+```text
 nslookup
+> set type=A
+> actvn.vn
+> set type=NS
+> actvn.vn
+> set type=MX
+> actvn.vn
+> exit
+```
 
-set type=A
+Gọn hơn: `nslookup -type=MX actvn.vn`. Thêm tên server ở cuối để hỏi một DNS cụ thể: `nslookup actvn.vn 8.8.8.8`. Chữ `Non-authoritative answer` nghĩa là câu trả lời lấy từ cache, không trực tiếp từ server quản lý domain. Xóa cache trên Windows: `ipconfig /flushdns`.
 
-actvn.vn
+Hai dịch vụ quen nhắc lại: **DHCP** cấp IP, mask, gateway, DNS tự động ([Buổi 23](/writeups/ccna-theory/buoi-23-dhcpv4-router-pool-relay/)); **FTP** truyền file trên TCP 20/21 và gửi mật khẩu dạng chữ, nên thay bằng SFTP khi được.
 
-## 7. Kiểm tra name server quản lý domain
+## Bảo mật: lỗ hổng từ đâu?
 
-set type=NS
-
-actvn.vn
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Bản ghi | Ý nghĩa | Khi dùng |
-| --- | --- | --- |
-| A | Tên miền -> IPv4 | Dùng khi muốn biết website/domain có địa chỉ IPv4 nào. |
-| AAAA | Tên miền -> IPv6 | Dùng khi kiểm tra domain có hỗ trợ IPv6 hay không. |
-| NS | Domain -> Name Server | Cho biết máy chủ DNS nào quản lý domain. |
-| MX | Domain -> Mail Server | Cho biết máy chủ thư nhận email cho domain. |
-| CNAME | Alias -> tên chuẩn | Tạo bí danh cho domain/subdomain. |
-| TXT | Thông tin văn bản | Thường dùng cho xác minh domain, SPF/DKIM/DMARC, ghi chú bảo mật. |
-| PTR | IP -> tên miền | Tra ngược địa chỉ IP ra tên miền tương ứng nếu có reverse DNS. |
-
-| Mục | Cách kiểm tra / ghi nhớ |
+| Nhóm lỗ hổng | Ví dụ |
 | --- | --- |
-| Chủ đề | DNS và Network Security |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+| Công nghệ | Giao thức không mã hóa (Telnet, FTP), lỗi phần mềm trong hệ điều hành thiết bị |
+| Cấu hình | Mật khẩu mặc định, mở dịch vụ thừa, quên tắt cổng không dùng |
+| Chính sách | Không có quy định mật khẩu, không backup, ai cũng vào được tủ mạng |
 
-## 10. Câu hỏi ôn tập
+## Các kiểu tấn công
 
-### Lý thuyết
-
-1. DNS và Network Security giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| Kiểu | Mục tiêu | Ví dụ |
 | --- | --- | --- |
-| Port Security | Bảo mật cổng switch | Giới hạn MAC được phép dùng trên switchport. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Malware | Cài mã độc | Virus (cần người chạy), worm (tự lan), trojan (đội lốt phần mềm lành) |
+| Reconnaissance | Thu thập thông tin | Quét IP, quét port, tra DNS |
+| Access | Chiếm quyền | Đoán mật khẩu, man-in-the-middle, phishing và lừa đảo con người |
+| DoS / DDoS | Làm dịch vụ ngừng | Ngập yêu cầu từ một hay rất nhiều máy |
 
-## 12. Ghi nhớ nhanh
+### Một vụ xâm nhập nhỏ
 
-🔑 DNS và Network Security nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+Tình huống giả định, ghép từ những lỗi rất thường gặp:
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+1. Kẻ tấn công quét dải IP của công ty và thấy một camera mở trang quản trị. (**Reconnaissance**)
+2. Mật khẩu vẫn là mặc định của hãng, tra trên mạng là có. (**Access**, lỗ hổng cấu hình)
+3. Camera nằm chung mạng với máy kế toán, nên từ đó đi đâu cũng được. (thiết kế không chia vùng)
+4. Mã độc lan sang file server và mã hóa dữ liệu. (**Malware**)
+5. Bản backup duy nhất nằm ngay trên server đó. (lỗ hổng chính sách)
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+Không bước nào cần kỹ thuật cao siêu. Và chỉ cần chặn được **một** bước là câu chuyện kết thúc khác hẳn: đổi mật khẩu, tách VLAN, hoặc có bản backup ngoài mạng. Phòng thủ nhiều lớp chính là ý này.
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+## Phòng thủ theo chiều sâu
 
-## Tham khảo
+Không lớp nào đủ một mình, nên xếp nhiều lớp:
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+- Firewall và ACL lọc lưu lượng; IDS/IPS phát hiện và chặn.
+- Cập nhật bản vá, phần mềm chống mã độc trên máy.
+- **Backup** định kỳ, có bản để ngoài mạng và thử khôi phục.
+- **AAA**: xác thực (bạn là ai), phân quyền (được làm gì), ghi nhận (đã làm gì). Cấp quyền ít nhất đủ dùng.
+- Ghi log, đồng bộ giờ bằng NTP để log so được với nhau.
+- Khóa phòng máy và đào tạo người dùng.
+
+## Gia cố thiết bị Cisco
+
+Mật khẩu dưới đây chỉ để luyện lab.
+
+```text
+configure terminal
+hostname SW1
+service password-encryption
+security passwords min-length 10
+enable secret Lab-Enable-2026
+username admin secret Lab-Admin-2026
+login block-for 120 attempts 3 within 60
+ip domain-name lab.local
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+line console 0
+ login local
+ exec-timeout 5 0
+line vty 0 15
+ login local
+ transport input ssh
+ exec-timeout 5 0
+end
+```
+
+Phải đổi hostname và đặt domain trước khi tạo khóa RSA. Khóa cả 16 đường VTY (0 đến 15); chỉ khóa `0 4` trên switch là bỏ ngỏ 11 đường còn lại.
+
+`login block-for` khóa đăng nhập 120 giây sau 3 lần sai trong 60 giây. `exec-timeout 5 0` tự thoát phiên để quên sau 5 phút.
+
+Tắt cổng không dùng:
+
+```text
+interface range fa0/5 - 24
+ shutdown
+```
+
+Và tắt dịch vụ không cần, ví dụ `no ip http server`.
+
+## Thiết kế một mạng nhỏ
+
+Trước khi mua gì, trả lời:
+
+| Câu hỏi | Ý nghĩa |
+| --- | --- |
+| Bao nhiêu người dùng, thiết bị, vài năm tới thêm bao nhiêu? | Số cổng, dải IP |
+| Ứng dụng nào chạy: web, thoại, video? | Băng thông, QoS |
+| Ngân sách? | Chọn thiết bị |
+| Hỏng chỗ nào thì cả mạng dừng? | Dự phòng link, thiết bị, nguồn điện |
+| Ai quản lý, tài liệu ở đâu? | Sơ đồ, bảng IP, mật khẩu cất an toàn |
+
+Quy hoạch IP theo nhóm: thiết bị mạng, server, máy in, người dùng (DHCP). Nhờ vậy nhìn địa chỉ là đoán được loại thiết bị.
+
+## Baseline và giám sát
+
+**Baseline** là số đo lúc mạng đang khỏe: độ trễ, đường đi, mức dùng CPU, lưu lượng. Không có nó, bạn không biết "chậm" là chậm so với cái gì.
+
+```text
+ping, tracert
+show running-config
+show ip interface brief
+show processes cpu
+show memory
+show cdp neighbors
+show logging
+```
+
+`show cdp neighbors detail` cho biết thiết bị Cisco hàng xóm và IP của nó, rất tiện để vẽ lại sơ đồ. CDP cũng lộ thông tin, nên tắt trên cổng hướng ra ngoài (`no cdp enable`). Theo dõi liên tục thì dùng syslog và SNMP.
+
+## Kinh nghiệm thực tế
+
+- "Mạng hỏng" mà `ping 8.8.8.8` được, `ping google.com` không được: lỗi DNS.
+- Lưu cấu hình mọi thiết bị ra file, ghi ngày. Lúc thay thiết bị hỏng, đó là thứ quý nhất.
+- Đổi mật khẩu mặc định trước khi cắm thiết bị vào mạng, không phải "để sau".
+
+## Tự kiểm tra
+
+1. Bản ghi nào cho biết server nhận email?
+2. Đặt mật khẩu `admin` cho router thuộc nhóm lỗ hổng nào?
+3. Worm khác virus thế nào?
+4. Baseline dùng để làm gì?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. MX.
+2. Cấu hình (và cho thấy chính sách mật khẩu yếu).
+3. Worm tự lan qua mạng, virus cần người dùng kích hoạt tệp chứa nó.
+4. Làm mốc so sánh để nhận ra bất thường.
+
+</details>
+
+[← Buổi 15](/writeups/ccna-theory/buoi-15-transport-application-layer/) · [Buổi 17: Cấu hình cơ bản cho switch →](/writeups/ccna-theory/buoi-17-switching-basic-device-config/)

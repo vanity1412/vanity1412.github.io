@@ -1,154 +1,168 @@
 ---
 layout: page-toc
-title: "Buổi 8: Switch, MAC, ARP và SSH"
+title: "Buổi 8: Switch, bảng MAC, ARP và SSH"
 permalink: /writeups/ccna-theory/buoi-8-switch-mac-arp-ssh/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# Switch, MAC, ARP và SSH
+Cắm PC vào hub, đèn xanh gần như ngay. Cắm cùng PC đó vào switch, đèn cứ màu cam một lúc lâu mới chịu xanh. Switch chậm hơn hub à? Không, nó đang làm một việc hub không làm: kiểm tra xem cổng này có tạo ra vòng lặp trong mạng không.
 
-## Mục tiêu học tập
+Đây là buổi review và giải đáp bài thực hành, gom lại những thứ bạn sẽ dùng liên tục: console, PortFast, bảng MAC, ARP, IP quản trị và SSH.
 
-- Nắm vai trò của Switch, MAC, ARP và SSH trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+Học xong, bạn sẽ:
 
-## 1. Tổng quan
+- Giải thích được vì sao đèn cổng switch chuyển xanh chậm và dùng PortFast đúng chỗ.
+- Hiểu ARP nối địa chỉ IP với địa chỉ MAC.
+- Đặt IP quản trị cho switch và bật SSH.
 
-TÀI LIỆU HỌC TẬP BUỔI 8 Switch, MAC Address Table, ARP, Interface VLAN và SSH
+Nguồn bài giảng: [video Buổi 8 trên YouTube](https://www.youtube.com/watch?v=pcdoiG-n0Co).
 
-| --- | --- |
-| Buổi số | Buổi 8 |
-| Ngày | Chưa xác định trong transcript |
-| Nguồn | Transcript video: https://www.youtube.com/watch?v=pcdoiG-n0Co |
+## Hai công cụ để học
 
-## 2. MỤC LỤC
-
-| Nội dung | Mục |
-| --- | --- |
-| 1. Mục tiêu buổi học | 1 |
-| 2. Tổng quan nội dung | 2 |
-| 3. Nội dung chi tiết | 3 |
-| 4. Bảng so sánh các khái niệm dễ nhầm | 4 |
-| 5. Quy trình / Flow cần nắm | 5 |
-| 6. Ví dụ minh họa mở rộng | 6 |
-| 7. Kiến thức trọng tâm cần nhớ | 7 |
-| 8. Bảng thuật ngữ | 8 |
-
-## 3. Bối cảnh buổi học và môi trường thực hành
-
-Do lịch học cuối tuần bị trùng với lịch công tác và kỳ thi của sinh viên, buổi học được tổ chức trong tuần với mục tiêu review kiến thức và giải đáp thắc mắc từ các bài tập thực hành trước đó. Các bài tập được nhắc lạ...
-
-Trước khi cấu hình thiết bị thật trong doanh nghiệp, sinh viên cần luyện trên phần mềm để quen thao tác, hiểu lệnh và quan sát được gói tin.
-
-Ví dụ thực tế: Cisco Packet Tracer cho phép kéo thả PC, switch, router và cấu hình bằng CLI. Wireshark dùng để bắt và phân tích gói tin như ARP, ICMP, TCP, DNS trong mạng thật hoặc lab.
-
-| Công cụ | Vai trò trong học mạng | Khi nào nên dùng |
+| Công cụ | Làm được gì | Khi nào dùng |
 | --- | --- | --- |
-| Cisco Packet Tracer | Mô phỏng thiết bị Cisco, cấu hình switch/router, quan sát trạng thái port và packet flow. | Khi học CCNA, làm lab VLAN, routing, switching, SSH, DHCP, ACL. |
-| Wireshark | Bắt và phân tích gói tin thật, đọc header, xem ARP/ICMP/TCP/DNS. | Khi cần hiểu packet đi qua mạng như thế nào hoặc điều tra sự cố. |
+| Cisco Packet Tracer | Giả lập thiết bị Cisco, cấu hình, xem trạng thái cổng và đường đi gói tin | Lab VLAN, routing, SSH, DHCP, ACL |
+| Wireshark | Bắt và phân tích gói tin thật | Muốn xem header ARP, ICMP, TCP, DNS hoặc điều tra sự cố |
 
-## 4. Cấu hình switch/router bằng Console
+## Console trước, SSH sau
 
-Trong Packet Tracer, để cấu hình switch hoặc router từ đầu, sinh viên thường dùng kết nối Console. Máy tính PC có cổng RS232, switch/router có cổng Console. Sau khi nối cáp Console, mở Terminal trên PC để truy cập gia...
+Switch vừa lấy từ kho chưa có IP, nên bạn cắm cáp console từ laptop, mở Terminal để đặt hostname, IP quản trị, mật khẩu và bật SSH.
 
-Ví dụ thực tế: Kỹ thuật viên mạng mới nhận một switch Cisco từ kho. Switch chưa có địa chỉ IP quản trị. Kỹ thuật viên cần cắm cáp Console từ laptop vào switch để đặt hostname, IP quản trị, mật khẩu và bật SSH.
-
-## 5. Vào CLI để cấu hình thiết bị.
-
-Console không yêu cầu thiết bị phải có IP. SSH/Telnet thì yêu cầu thiết bị phải có IP quản trị và cấu hình truy cập từ xa.
-
-Muốn cấu hình thiết bị mới hoặc thiết bị chưa có IP, dùng Console. Sau khi cấu hình IP và SSH, có thể quản trị từ xa.
-
-## 6. Vì sao cổng switch chuyển từ màu cam sang xanh chậm?
-
-Giảng viên đặt câu hỏi: khi nối PC vào switch, đèn cổng thường màu cam một lúc lâu rồi mới chuyển sang xanh. Trong khi đó nếu nối PC vào hub thì đèn xanh gần như ngay lập tức. Nguyên nhân nằm ở bản chất hoạt động của...
-
-Switch không “đẩy tín hiệu ngay lập tức” như hub. Nó phải kiểm tra, lắng nghe và học xem thiết bị đang nối vào là gì, có nguy cơ loop không, rồi mới cho cổng chuyển sang trạng thái hoạt động ổn định.
-
-Ví dụ thực tế: Trong doanh nghiệp, nếu hai switch được nối vòng sai cách, mạng có thể bị broadcast storm. Vì vậy switch cần cơ chế như Spanning Tree Protocol (STP) để tránh loop. Quá trình này khiến cổng mất một khoản...
-
-| Thiết bị | Mức độ thông minh | Khi cắm cáp | Khả năng học MAC |
-| --- | --- | --- | --- |
-| Hub | Thiết bị đơn giản, chủ yếu lặp tín hiệu. | Thường sáng nhanh vì không kiểm tra phức tạp. | Không học MAC, không biết máy nào ở cổng nào. |
-| Switch | Thiết bị thông minh, có hệ điều hành và bảng MAC. | Có thể qua các trạng thái listening/learning trước khi forwarding. | Học MAC nguồn và ánh xạ với cổng tương ứng. |
-
-## 7. Spanning Tree PortFast cho cổng nối máy tính
-
-Giảng viên giới thiệu một lệnh giúp cổng switch nối PC chuyển sang xanh nhanh hơn: cấu hình PortFast trên các cổng access dành cho máy tính. Trong transcript, lệnh được nhắc là “spanning ... fast”; khi chuẩn hóa theo...
-
-Khi đã chắc cổng này chỉ cắm máy tính, không cắm switch khác, ta cho switch “bỏ qua thời gian chờ dài” để cổng dùng được nhanh hơn.
-
-Ví dụ thực tế: Văn phòng có 20 máy tính nhân viên cắm vào switch access. Nếu không bật PortFast, mỗi lần máy khởi động hoặc cắm dây mạng, máy có thể phải chờ lâu hơn mới lấy IP hoặc vào mạng. Bật PortFast trên cổng ac...
-
-Chỉ nên bật PortFast trên cổng nối thiết bị đầu cuối như PC, laptop, printer. Không bật tùy tiện trên cổng nối giữa switch với switch nếu chưa hiểu rõ, vì có thể gây rủi ro loop.
-
-PortFast giúp cổng access lên nhanh. Đây là lệnh hữu ích trong lab và thực tế, nhưng phải dùng đúng vị trí.
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| --- | --- |
-| Buổi số | Buổi 8 |
-| Ngày | Chưa xác định trong transcript |
-| Nguồn | Transcript video: https://www.youtube.com/watch?v=pcdoiG-n0Co |
-
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | Switch, MAC, ARP và SSH |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
-
-## 10. Câu hỏi ôn tập
-
-### Lý thuyết
-
-1. Switch, MAC, ARP và SSH giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| | Console | SSH / Telnet |
 | --- | --- | --- |
-| Switch | Bộ chuyển mạch | Thiết bị Layer 2 chuyển frame dựa vào MAC address. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Cần thiết bị có IP | Không | Có |
+| Cần ở gần thiết bị | Có | Không |
 
-## 12. Ghi nhớ nhanh
+## Vì sao đèn cam lâu vậy?
 
-🔑 Switch, MAC, ARP và SSH nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+Hub chỉ lặp tín hiệu nên chạy ngay, và không biết máy nào ở cổng nào. Switch thì có hệ điều hành, có bảng MAC, và chạy **Spanning Tree Protocol (STP)** để chống vòng lặp. Nếu hai switch bị nối vòng, một broadcast sẽ chạy mãi và nhân lên (**broadcast storm**), mạng tê liệt.
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+Vì vậy cổng mới cắm phải đi qua các bước:
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+| Trạng thái | Thời gian mặc định | Đèn |
+| --- | --- | --- |
+| Listening | 15 giây | Cam |
+| Learning (bắt đầu học MAC) | 15 giây | Cam |
+| Forwarding (chuyển dữ liệu) | | Xanh |
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+Khoảng 30 giây. Đủ lâu để một PC xin DHCP không kịp và tự gán địa chỉ `169.254.x.x`.
 
-## Tham khảo
+## PortFast
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+Cổng chắc chắn chỉ cắm máy tính, máy in thì không thể tạo vòng lặp, nên cho nó bỏ qua hai bước chờ:
+
+```text
+configure terminal
+interface fa0/1
+ switchport mode access
+ spanning-tree portfast
+```
+
+Hoặc bật cho mọi cổng access, kèm **BPDU Guard** để khóa cổng nếu có ai cắm switch vào:
+
+```text
+spanning-tree portfast default
+spanning-tree portfast bpduguard default
+```
+
+Trên IOS mới, lệnh có thể viết là `spanning-tree portfast edge`. **Đừng** bật PortFast trên cổng nối switch với switch: bạn đang tắt chính lớp bảo vệ chống loop ở đó.
+
+## ARP: biết IP, hỏi MAC
+
+Máy muốn gửi cho `192.168.1.3` thì phải điền MAC đích vào frame, mà nó chỉ biết IP. **ARP** (Address Resolution Protocol) lo việc này:
+
+1. PC tra **ARP cache**. Có sẵn thì dùng luôn.
+2. Chưa có: gửi **ARP Request** dạng broadcast: "Ai là `192.168.1.3`?"
+3. Mọi máy trong LAN nhận, chỉ máy đúng IP trả **ARP Reply** dạng unicast kèm MAC.
+4. PC lưu vào cache rồi gửi frame.
+
+Đích ở mạng khác thì PC hỏi MAC của **default gateway**, không hỏi MAC máy đích.
+
+| | ARP table | MAC address table |
+| --- | --- | --- |
+| Nằm ở | PC, router, thiết bị có IP | Switch |
+| Ánh xạ | IP → MAC | MAC → cổng |
+| Lệnh xem | `arp -a`, `show ip arp` | `show mac address-table` |
+
+Chi tiết hơn ở [Buổi 10](/writeups/ccna-theory/buoi-10-phan-giai-dia-chi-arp-ndp/).
+
+## IP quản trị và SSH
+
+Telnet gửi mọi thứ, cả mật khẩu, dưới dạng văn bản rõ (plaintext). SSH mã hóa. Cấu hình đầy đủ cho switch (mật khẩu chỉ để luyện lab):
+
+```text
+configure terminal
+hostname SW1
+ip domain-name lab.local
+username admin secret Admin123!
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+
+interface vlan 1
+ ip address 192.168.1.2 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 192.168.1.1
+
+line vty 0 15
+ login local
+ transport input ssh
+end
+copy running-config startup-config
+```
+
+Cách viết `general-keys modulus 2048` dùng được trong Packet Tracer; nhiều bản IOS thật nhận cả dạng ngắn `crypto key generate rsa modulus 2048`.
+
+Cần đủ cả: hostname khác `Switch`, domain name (hai thứ này để đặt tên cho khóa RSA), tài khoản local, `login local` và `transport input ssh`. Không phải IOS image nào cũng hỗ trợ SSH; image có mã hóa thường có `k9` trong tên.
+
+Kiểm tra và đăng nhập thử:
+
+```text
+show ip ssh
+show ssh
+```
+
+Từ PC: `ssh -l admin 192.168.1.2`.
+
+## Thực hành
+
+1. PC1 nối console và thêm dây mạng vào switch, PC2 nối dây mạng.
+2. Cấu hình như trên, đặt IP PC1, PC2 cùng mạng.
+3. Ping, rồi xem `arp -a` trên PC và `show mac address-table` trên switch.
+4. SSH từ PC2 vào switch. Thử Telnet, nó phải bị từ chối.
+5. Bật PortFast cho cổng PC, rút cắm lại và đếm thời gian.
+
+## Gặp lỗi thì xem gì?
+
+| Triệu chứng | Kiểm tra |
+| --- | --- |
+| `crypto key` không chạy | Chưa đổi hostname hoặc chưa đặt domain name, hoặc image không hỗ trợ |
+| SSH bị từ chối | `show ip ssh`, `transport input`, `login local` |
+| SSH đúng mật khẩu vẫn không vào | Đã tạo đúng `username` chưa, lệnh trên PC có `-l <user>` chưa |
+| Ping IP switch không được | `show ip interface brief`: `vlan 1` phải `up/up` |
+| Máy nhận IP `169.254.x.x` | Không xin được DHCP, thử bật PortFast |
+
+## Kinh nghiệm thực tế
+
+- Cấu hình SSH xong hãy mở **phiên thứ hai** để thử trước khi đóng phiên đang dùng. Lỡ sai, bạn vẫn còn đường sửa.
+- Thiết bị thật nên dùng VLAN quản trị riêng, không dùng VLAN 1.
+- Ping lần đầu mất một gói thường là do đang chờ ARP, không phải lỗi.
+
+## Tự kiểm tra
+
+1. ARP Request gửi kiểu gì, ARP Reply gửi kiểu gì?
+2. PC gửi gói ra Internet thì ARP hỏi MAC của ai?
+3. Vì sao không bật PortFast trên cổng nối hai switch?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. Request broadcast, reply unicast.
+2. Default gateway.
+3. Có thể tạo vòng lặp trước khi STP kịp chặn.
+
+</details>
+
+[← Buổi 7](/writeups/ccna-theory/buoi-7-data-link-ethernet-switching-tai-lieu-hoc-tap/) · [Buổi 9: Network layer và routing →](/writeups/ccna-theory/buoi-9-network-layer-routing/)

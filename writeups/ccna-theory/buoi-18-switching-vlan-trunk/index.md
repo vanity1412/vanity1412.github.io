@@ -1,168 +1,158 @@
 ---
 layout: page-toc
-title: "Buổi 18: VLAN và Trunk"
+title: "Buổi 18: Switching, VLAN và trunk"
 permalink: /writeups/ccna-theory/buoi-18-switching-vlan-trunk/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# VLAN và Trunk
+Một công ty có phòng kế toán, phòng kỹ thuật và khách ghé thăm, tất cả cắm vào cùng một switch. Máy của khách nhìn thấy máy kế toán, và mỗi broadcast làm phiền cả ba nhóm. Mua ba switch thì tốn. **VLAN** chia một switch thành nhiều mạng riêng.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của VLAN và Trunk trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Mô tả được switch nhận và chuyển frame.
+- Phân biệt collision domain và broadcast domain.
+- Tạo VLAN, gán access port, cấu hình trunk.
 
-## 1. Tổng quan
+Nguồn bài giảng: [video Buổi 18 trên YouTube](https://www.youtube.com/watch?v=cJ03XmYIMQo).
 
-Ghi chú học tập CCNA – Kỳ 2: Switching, Routing & Wireless
+## Ôn lại: switch chuyển frame
 
-| Thông tin | Nội dung |
+| Khái niệm | Nghĩa |
 | --- | --- |
-| Title | Buổi 18 |
-| URL | https://www.youtube.com/watch?v=cJ03XmYIMQo |
-| Chủ đề | Switching, MAC/CAM table, collision/broadcast domain, VLAN, access port, trunk port |
+| Ingress | Hướng frame đi vào một cổng |
+| Egress | Hướng frame đi ra |
+| MAC/CAM table | Bảng MAC → cổng (CAM là loại bộ nhớ chứa bảng) |
 
-## 2. Tổng quan buổi học
+Switch làm việc ở tầng 2, quyết định theo MAC, không theo IP. Nó **học MAC nguồn** cùng cổng vào, rồi **tra MAC đích**:
 
-Buổi học mở đầu nội dung kỳ 2 của chương trình CCNA, tập trung vào ba nhóm kiến thức chính: switching, routing và wireless. Trong buổi này, trọng tâm đặt vào switching trong mạng LAN và cách switch xử lý frame.
-
-Switching là quá trình thiết bị switch nhận frame từ một cổng vào, xác định nơi cần gửi tiếp và forward frame ra cổng phù hợp.
-
-Routing sẽ được học ở phần sau, chủ yếu là định tuyến tĩnh trong giai đoạn đầu.
-
-Wireless sẽ đi vào các mô hình mạng không dây và nguyên lý vận hành cơ bản.
-
-Buổi 18 đặt nền móng cho VLAN, trunk và cách tổ chức mạng LAN trong môi trường doanh nghiệp.
-
-Kỳ 1 giúp nắm TCP/IP, địa chỉ IP và giao thức nền. Sang kỳ 2, người học bắt đầu đi vào cách thiết bị thật trong LAN hoạt động: switch học địa chỉ, chia VLAN và nối các VLAN qua nhiều switch.
-
-## 3. Switching và frame forwarding
-
-Switching không đơn giản là “nhận frame rồi gửi đại đi”. Switch phải dựa trên cổng nhận frame, địa chỉ MAC đích và bảng MAC/CAM table để quyết định forward frame ra đâu.
-
-| Khái niệm | Ý nghĩa | Ví dụ |
-| --- | --- | --- |
-| Ingress | Hướng frame đi vào một interface của switch. | Frame từ PC1 đi vào F0/1. |
-| Egress | Hướng frame đi ra khỏi một interface. | Switch gửi frame ra F0/2 đến PC2. |
-| MAC đích | Thông tin switch dùng để quyết định frame đi đâu. | MAC của PC2 nằm sau port F0/2. |
-| Không forward ngược | Switch không gửi frame quay lại đúng port vừa nhận. | Frame vào F0/1 thì không gửi lại F0/1. |
-
-Switch hoạt động chủ yếu ở Layer 2, nên quyết định chuyển tiếp frame dựa trên địa chỉ MAC, không dựa vào IP như router.
-
-## 4. MAC/CAM table: học địa chỉ và chuyển tiếp frame
-
-Mỗi khi switch nhận frame, nó đọc MAC nguồn của frame đó và ghi nhận MAC này đang nằm phía sau port nào. Quá trình này gọi là learning. Sau đó, switch tra MAC đích để quyết định chuyển tiếp frame.
-
-| Tình huống | Hành động của switch | Kết quả |
-| --- | --- | --- |
-| MAC nguồn chưa có trong bảng | Thêm MAC nguồn + ingress port vào MAC table. | Switch học được vị trí của thiết bị gửi. |
-| MAC đích đã có trong bảng | Forward frame đúng port tương ứng. | Known unicast forwarding. |
-| MAC đích chưa có trong bảng | Flood frame ra tất cả port còn lại, trừ port nhận vào. | Unknown unicast flooding. |
-| Frame broadcast | Flood trong cùng broadcast domain/VLAN. | Tất cả host trong VLAN nhận được. |
-
-## 5. Store-and-forward và cut-through switching
-
-Switch có thể xử lý frame theo hai hướng chính: lưu toàn bộ frame rồi kiểm tra trước khi chuyển tiếp, hoặc đọc đủ phần cần thiết rồi chuyển tiếp ngay để giảm độ trễ.
-
-| Tiêu chí | Store-and-forward | Cut-through |
-| --- | --- | --- |
-| Cách xử lý | Nhận toàn bộ frame, kiểm tra rồi mới gửi. | Đọc MAC đích xong là chuyển tiếp nhanh. |
-| Ưu điểm | Có thể kiểm tra lỗi frame tốt hơn. | Độ trễ thấp, tốc độ chuyển tiếp nhanh. |
-| Nhược điểm | Chậm hơn, dùng bộ nhớ nhiều hơn. | Có thể chuyển tiếp cả frame lỗi. |
-| Cách nhớ | Kiểm hàng xong mới giao. | Thấy địa chỉ là chuyển liền. |
-
-## 6. Collision domain và broadcast domain
-
-| Khái niệm | Bản chất | Thiết bị liên quan |
-| --- | --- | --- |
-| Collision domain | Miền có khả năng xảy ra va chạm khi nhiều thiết bị cùng truyền. | Hub tạo collision domain lớn; switch chia nhỏ theo port. |
-| Broadcast domain | Miền mà gói broadcast có thể lan tới tất cả host. | Router/Layer 3 device chia tách broadcast domain. |
-| Switch port | Mỗi port switch thường giảm va chạm so với hub. | Mỗi port là một vùng collision riêng. |
-| Router port | Mỗi interface router thường là ranh giới broadcast domain. | Broadcast không đi xuyên router mặc định. |
-
-Switch giảm collision domain, nhưng nếu chưa chia VLAN thì toàn bộ các port trong cùng VLAN vẫn thuộc cùng một broadcast domain.
-
-## 7. VLAN là gì và vì sao phải chia VLAN?
-
-Mỗi VLAN có thể xem như một broadcast domain riêng.
-
-Thiết bị trong cùng VLAN có thể giao tiếp Layer 2 với nhau nếu cùng hệ thống kết nối phù hợp.
-
-Thiết bị khác VLAN mặc định bị cách ly, dù có thể đang cắm chung một switch vật lý.
-
-VLAN giúp giảm broadcast, tăng tính tổ chức và tăng an toàn giữa các phòng ban.
-
-| Ví dụ VLAN | Ý nghĩa tổ chức | Lý do nên tách |
-| --- | --- | --- |
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| Thông tin | Nội dung |
+| Tình huống | Hành động |
 | --- | --- |
-| Title | Buổi 18 |
-| URL | https://www.youtube.com/watch?v=cJ03XmYIMQo |
-| Chủ đề | Switching, MAC/CAM table, collision/broadcast domain, VLAN, access port, trunk port |
+| MAC nguồn chưa có | Thêm vào bảng |
+| MAC đích đã có | Chuyển đúng một cổng (known unicast) |
+| MAC đích chưa có | Flood ra mọi cổng cùng VLAN trừ cổng vào (unknown unicast) |
+| Broadcast | Flood trong VLAN |
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | VLAN và Trunk |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+Frame không bao giờ được gửi ngược ra cổng nó vừa vào.
 
-## 10. Câu hỏi ôn tập
-
-### Lý thuyết
-
-1. VLAN và Trunk giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
-
-### Bài tập
-
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
-
-## 11. Thuật ngữ quan trọng
-
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| | Store-and-forward | Cut-through |
 | --- | --- | --- |
-| Switch | Bộ chuyển mạch | Thiết bị Layer 2 chuyển frame dựa vào MAC address. |
-| VLAN | Mạng LAN ảo | Chia switch thành nhiều broadcast domain logic. |
-| Trunk | Liên kết mang nhiều VLAN | Dùng 802.1Q tag để vận chuyển nhiều VLAN qua một link. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Cách làm | Nhận hết, kiểm FCS rồi gửi | Đọc xong MAC đích là gửi |
+| Ưu | Lọc frame lỗi | Trễ thấp |
+| Nhược | Chậm hơn, cần bộ đệm | Chuyển cả frame lỗi |
 
-## 12. Ghi nhớ nhanh
+## Collision domain và broadcast domain
 
-🔑 VLAN và Trunk nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+| Miền | Nghĩa | Ai chia tách |
+| --- | --- | --- |
+| Collision | Vùng mà hai bên phát cùng lúc sẽ va chạm | Mỗi cổng switch là một miền. Hub gộp tất cả làm một |
+| Broadcast | Vùng mà broadcast lan tới | Router (thiết bị tầng 3) và VLAN |
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+Switch thu nhỏ collision domain, nhưng chưa chia VLAN thì mọi cổng vẫn chung một broadcast domain.
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+## VLAN
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+Mỗi **VLAN** là một broadcast domain riêng. Máy cùng VLAN liên lạc ở tầng 2, kể cả khi ở hai switch khác nhau. Máy khác VLAN thì bị tách dù cắm chung một switch; muốn liên lạc phải qua [thiết bị tầng 3](/writeups/ccna-theory/buoi-20-intervlan-routing/).
 
-## Tham khảo
+Lợi ích: ít broadcast, tổ chức theo phòng ban hay chức năng thay vì theo vị trí cắm dây, và kiểm soát truy cập dễ hơn.
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+| Ví dụ | Dành cho | Vì sao tách |
+| --- | --- | --- |
+| VLAN 10 | Kế toán | Dữ liệu nhạy cảm |
+| VLAN 20 | Kỹ thuật | Lưu lượng thử nghiệm |
+| VLAN 30 | Khách | Chỉ được ra Internet |
+| VLAN 99 | Quản trị | Chỉ admin vào thiết bị |
+
+Dải VLAN: **1–1005** là normal range (1002–1005 giữ cho công nghệ cũ), **1006–4094** là extended range. Cấu hình VLAN normal range lưu trong file `vlan.dat` ở flash, không nằm trong startup-config.
+
+## Access port và trunk port
+
+| | Access port | Trunk port |
+| --- | --- | --- |
+| Số VLAN | Một (cộng thêm voice VLAN nếu có) | Nhiều |
+| Thường nối | PC, máy in, server | Switch, router, access point |
+| Frame | Không tag | Có tag 802.1Q |
+
+**Tag 802.1Q** dài 4 byte chèn vào frame, trong đó có **VLAN ID 12 bit**. Frame vào trunk được gắn tag, switch bên kia đọc tag để trả về đúng VLAN, và gỡ tag trước khi đưa ra access port. PC không hề biết đến tag.
+
+### Đi theo một frame qua hai switch
+
+PC-A ở VLAN 10 trên SW1 gửi cho PC-B cũng VLAN 10 trên SW2:
+
+1. PC-A gửi frame bình thường vào `fa0/1`. Nó không biết VLAN là gì.
+2. SW1 thấy `fa0/1` thuộc VLAN 10, nên chỉ tra MAC **trong VLAN 10**. PC-B nằm phía trunk.
+3. SW1 dán tag `10` rồi đẩy ra trunk.
+4. SW2 đọc tag, biết frame thuộc VLAN 10, tra bảng MAC của VLAN 10.
+5. SW2 **gỡ tag** và đưa ra cổng của PC-B.
+
+Nếu không có tag, ở bước 4 SW2 chỉ thấy một frame từ SW1 và không thể biết nó của kế toán hay của khách. Tag giống vòng tay màu ở khu vui chơi: người soát vé ở cổng khác nhìn vào là biết bạn được vào khu nào.
+
+## Cấu hình
+
+```text
+configure terminal
+vlan 10
+ name KETOAN
+vlan 20
+ name KYTHUAT
+interface fa0/1
+ switchport mode access
+ switchport access vlan 10
+interface fa0/11
+ switchport mode access
+ switchport access vlan 20
+interface g0/1
+ switchport mode trunk
+end
+```
+
+Nhiều cổng một lúc: `interface range fa0/1 - 10`. Trên switch 3560 và một số dòng khác, phải thêm `switchport trunk encapsulation dot1q` trước `switchport mode trunk`.
+
+```text
+show vlan brief
+show interfaces trunk
+show interfaces fa0/1 switchport
+show mac address-table
+```
+
+Lưu ý: cổng trunk **không** xuất hiện trong `show vlan brief`.
+
+## Thực hành
+
+1. Hai switch 2960, mỗi switch hai PC: một PC VLAN 10, một PC VLAN 20.
+2. Đặt IP: VLAN 10 dùng `192.168.10.0/24`, VLAN 20 dùng `192.168.20.0/24`.
+3. Tạo VLAN trên **cả hai** switch, cấu hình trunk giữa chúng.
+4. PC cùng VLAN ping được qua hai switch; khác VLAN thì không.
+5. Trong Simulation Mode, mở frame trên đường trunk để thấy tag.
+
+## Gặp lỗi thì xem gì?
+
+| Triệu chứng | Kiểm tra |
+| --- | --- |
+| Cùng VLAN khác switch không ping được | VLAN đã tạo ở cả hai chưa, link đã là trunk chưa, VLAN có được allowed không |
+| Đèn cổng cam hoặc cổng không chuyển | STP chưa chạy xong (chờ 30 giây), hoặc VLAN của cổng đã bị xóa: xem `show vlan brief` |
+| Xóa VLAN xong máy mất mạng | Cổng còn trỏ tới VLAN đã xóa, gán lại |
+
+## Kinh nghiệm thực tế
+
+- Đem switch cũ từ lab khác sang, nhớ `delete flash:vlan.dat` rồi `reload`. Chỉ `erase startup-config` thì VLAN cũ vẫn còn.
+- Xóa VLAN trước, hãy chuyển các cổng của nó đi nơi khác.
+- Đánh số VLAN theo quy ước gắn với subnet (VLAN 10 ↔ `192.168.10.0/24`) để nhìn là hiểu.
+
+## Tự kiểm tra
+
+1. Switch 24 cổng chia 3 VLAN có mấy broadcast domain?
+2. Tag 802.1Q cho phép tối đa bao nhiêu VLAN ID?
+3. Hai máy khác VLAN, cùng subnet, cùng switch. Có ping được không?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. 3.
+2. 12 bit, 4096 giá trị, dùng được 1–4094.
+3. Không. VLAN tách ở tầng 2, ARP không sang được.
+
+</details>
+
+[← Buổi 17](/writeups/ccna-theory/buoi-17-switching-basic-device-config/) · [Buổi 19: Native VLAN và DTP →](/writeups/ccna-theory/buoi-19-vlan-trunk-native-dtp/)

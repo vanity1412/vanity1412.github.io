@@ -1,178 +1,138 @@
 ---
 layout: page-toc
-title: "Buổi 11: IPv4 Subnetting"
+title: "Buổi 11: IPv4 subnetting"
 permalink: /writeups/ccna-theory/buoi-11-ipv4-subnetting/
 toc: true
 ---
 
 [← Quay lại CCNA Theory](/writeups/ccna-theory/)
 
-# IPv4 Subnetting
+`192.168.1.128` có đặt cho máy tính được không? Câu trả lời đúng là: còn tùy. Với `/24` thì được, với `/25` thì không. Con số sau dấu gạch chéo quyết định tất cả, và buổi này dạy bạn đọc nó.
 
-## Mục tiêu học tập
+Học xong, bạn sẽ:
 
-- Nắm vai trò của IPv4 Subnetting trong chương trình CCNA.
-- Hiểu các khái niệm chính và khi nào cần dùng.
-- Đọc được bảng, thông số hoặc trạng thái liên quan.
-- Áp dụng được vào lab Packet Tracer cơ bản.
-- Biết lệnh kiểm tra hoặc dấu hiệu lỗi thường gặp.
+- Tách được phần mạng và phần host của một địa chỉ IPv4.
+- Tính được địa chỉ mạng, broadcast, địa chỉ đầu và cuối dùng được.
+- Biết địa chỉ nào gán được cho máy.
+- Phân biệt unicast, broadcast, multicast và các dải địa chỉ đặc biệt.
 
-## 1. Mẹo ghi nhớ nhanh
+Bạn cần đổi được nhị phân sang thập phân. Nếu còn chậm, xem lại [Buổi 6](/writeups/ccna-theory/buoi-6-he-co-so-packet-tracer-va-wireshark-icmp/).
 
-Sau buổi học này, sinh viên sẽ:
+## Phần mạng và phần host
 
-Hiểu được cấu trúc của địa chỉ IPv4 gồm phần Network và phần Host.
+IPv4 dài 32 bit, viết thành bốn octet. Một địa chỉ gồm **network portion** (thuộc mạng nào) và **host portion** (máy nào trong mạng đó). Giống số nhà: tên đường chung cho cả phố, số nhà riêng từng hộ.
 
-Giải thích được vai trò của subnet mask và ký hiệu CIDR như /24, /25, /26.
+Chỉ nhìn IP thì không biết ranh giới ở đâu. **Subnet mask** chỉ ra điều đó: các bit 1 liên tục từ trái sang đánh dấu phần mạng, phần còn lại là bit 0. Không có mask kiểu `11111111.00001111`. Ký hiệu **CIDR** `/x` nói rằng x bit đầu là phần mạng.
 
-Tính được địa chỉ mạng, địa chỉ broadcast, địa chỉ đầu tiên và địa chỉ cuối cùng của một subnet.
-
-Phân biệt được địa chỉ hợp lệ để gán cho máy tính và địa chỉ không được gán như network/broadcast address.
-
-Phân biệt được Unicast, Broadcast, Multicast trong IPv4.
-
-## 2. Chuẩn bị kiến thức: đổi cơ số và vai trò của IPv4
-
-Khái niệm chính: IPv4 là địa chỉ logic ở tầng Network dùng để định danh thiết bị trong môi trường mạng. Việc tính toán IPv4 phụ thuộc nhiều vào biểu diễn nhị phân của địa chỉ và subnet mask.
-
-Ví dụ thực tế: Khi máy tính có địa chỉ 192.168.1.10/24, ta hiểu thiết bị này thuộc mạng 192.168.1.0 và bản thân thiết bị là một host trong mạng đó.
-
-- IPv4 có 32 bit, thường được viết thành 4 octet thập phân.
-- Subnetting yêu cầu chuyển đổi giữa thập phân và nhị phân.
-- Không nắm nhị phân thì rất dễ sai khi tính /18, /22, /25, /26.
-
-- Buổi học IPv4 không chỉ là nhớ địa chỉ, mà là hiểu cách bit network và bit host tạo ra mạng con.
-
-## 3. Cấu trúc IPv4: Network portion và Host portion
-
-Khái niệm chính: Một địa chỉ IPv4 gồm hai thành phần: Network portion dùng để xác định mạng, và Host portion dùng để xác định thiết bị cụ thể trong mạng đó. Subnet mask là giá trị dùng để phân biệt hai phần này.
-
-Ví dụ thực tế: Với 192.168.10.10/24, ba octet đầu thường là phần mạng 192.168.10, còn octet cuối là phần host.
-
-- IPv4 không thể hiểu đúng nếu thiếu subnet mask.
-- Cùng một IP nhưng subnet mask khác nhau thì mạng chứa IP đó có thể khác nhau.
-- Prefix /24 nghĩa là 24 bit đầu tiên thuộc phần network.
-
-- IP trả lời câu hỏi “thiết bị là ai?”, còn subnet mask trả lời câu hỏi “thiết bị thuộc mạng nào?”.
-
-## 4. Subnet Mask và ký hiệu CIDR
-
-Khái niệm chính: Subnet mask là chuỗi 32 bit gồm các bit 1 liên tiếp từ trái sang phải để đánh dấu phần network, sau đó là các bit 0 để đánh dấu phần host. CIDR notation viết ngắn số bit network bằng dạng /x.
-
-Ví dụ thực tế: /8 tương ứng 255.0.0.0, /16 tương ứng 255.255.0.0, /24 tương ứng 255.255.255.0, /25 tương ứng 255.255.255.128.
-
-- Subnet mask luôn có các bit 1 liên tục từ trái sang phải
-- không có dạng 11111111.00001111...
-- CIDR /x cho biết có x bit network.
-- Phép AND giữa IP và subnet mask cho ra network address.
-
-- Nhìn /24, /25, /26 không phải để đọc cho vui
-
-## 5. Network Address, Broadcast Address, First và Last Usable
-
-Khái niệm chính: Trong một subnet, network address là địa chỉ có toàn bộ bit host bằng 0; broadcast address là địa chỉ có toàn bộ bit host bằng 1; first usable và last usable là hai địa chỉ host dùng được đầu và cuối...
-
-Ví dụ thực tế: Với 192.168.10.10/24: network là 192.168.10.0, broadcast là 192.168.10.255, first usable là 192.168.10.1, last usable là 192.168.10.254.
-
-- Network address không gán cho máy tính.
-- Broadcast address không gán cho máy tính.
-- Các địa chỉ host usable nằm từ network + 1 đến broadcast − 1.
-
-- Khi đề bài hỏi “địa chỉ đầu/cuối”, phải hiểu là địa chỉ host dùng được, không phải network hoặc broadcast.
-
-| Loại địa chỉ | Quy tắc bit host | Có gán cho máy tính không? | Ví dụ với 192.168.10.10/24 |
-
-## 6. Ví dụ tính subnet: 172.16.1.5/22 và 192.168.1.100/18
-
-Khái niệm chính: Khi tính subnet, cần xác định subnet mask, số bit host, block size/bước nhảy, sau đó suy ra network, broadcast, first usable và last usable.
-
-Ví dụ thực tế: 172.16.1.5/22 có subnet mask 255.255.252.0. Bước nhảy ở octet thứ 3 là 4, nên octet 1 nằm trong khoảng 0–3. Vì vậy network là 172.16.0.0 và broadcast là 172.16.3.255.
-
-- Bước nhảy thường tính ở octet “đang chia” bằng 256 − giá trị subnet mask của octet đó.
-- Với /22, mạng nhảy theo 4 ở octet thứ 3.
-- Với /18, mạng nhảy theo 64 ở octet thứ 3.
-
-- Tính subnet là tìm khoảng. IP thuộc khoảng nào thì network là đầu khoảng, broadcast là cuối khoảng.
-
-| Bài toán | Subnet mask | Network | First usable | Last usable | Broadcast |
-
-## 7. Địa chỉ nào có thể gán cho máy tính?
-
-Khái niệm chính: Một địa chỉ IPv4 chỉ có thể gán cho host nếu nó không phải network address và không phải broadcast address trong subnet đang xét.
-
-- Một số địa chỉ nhìn “đẹp” như .128 hoặc .64 không chắc đã dùng được. Phải xem prefix bên cạnh mới biết nó có phải địa chỉ mạng hay không.
-
-Ví dụ thực tế: 192.168.1.128/25 không gán được cho máy tính vì /25 chia 192.168.1.0/24 thành hai mạng: 192.168.1.0/25 và 192.168.1.128/25. Vì vậy 192.168.1.128 là network address của subnet thứ hai.
-
-- Luôn kiểm tra phần host bit.
-- Nếu toàn bộ host bit = 0 → địa chỉ mạng.
-- Nếu toàn bộ host bit = 1 → địa chỉ broadcast.
-- Hai loại này đều không gán cho PC.
-
-## 8. Checklist thực hành
-
-- Đọc yêu cầu lab và xác định phần kiến thức liên quan.
-- Vẽ hoặc quan sát topology trước khi cấu hình.
-- Ghi lại IP/subnet/VLAN/interface cần dùng.
-- Cấu hình theo từng cụm nhỏ, tránh nhập toàn bộ một lần.
-- Kiểm tra trạng thái interface và bảng liên quan sau mỗi bước.
-- Dùng `ping`, `traceroute` hoặc lệnh `show` phù hợp để xác minh.
-- Nếu lỗi, quay lại kiểm tra từ Layer 1/2 trước rồi mới lên Layer 3.
-- Lưu cấu hình và ghi chú nguyên nhân lỗi nếu có.
-
-## 9. Bảng tham chiếu nhanh
-
-| CIDR | Subnet mask dạng nhị phân rút gọn | Subnet mask thập phân | Số bit host |
+| CIDR | Subnet mask | Bit host | Host dùng được |
 | --- | --- | --- | --- |
-| /8 | 11111111.00000000.00000000.00000000 | 255.0.0.0 | 24 |
-| /16 | 11111111.11111111.00000000.00000000 | 255.255.0.0 | 16 |
-| /24 | 11111111.11111111.11111111.00000000 | 255.255.255.0 | 8 |
-| /25 | 11111111.11111111.11111111.10000000 | 255.255.255.128 | 7 |
-| /26 | 11111111.11111111.11111111.11000000 | 255.255.255.192 | 6 |
-| /27 | 11111111.11111111.11111111.11100000 | 255.255.255.224 | 5 |
+| /8 | 255.0.0.0 | 24 | 16.777.214 |
+| /16 | 255.255.0.0 | 16 | 65.534 |
+| /24 | 255.255.255.0 | 8 | 254 |
+| /25 | 255.255.255.128 | 7 | 126 |
+| /26 | 255.255.255.192 | 6 | 62 |
+| /27 | 255.255.255.224 | 5 | 30 |
+| /28 | 255.255.255.240 | 4 | 14 |
+| /29 | 255.255.255.248 | 3 | 6 |
+| /30 | 255.255.255.252 | 2 | 2 |
 
-| Mục | Cách kiểm tra / ghi nhớ |
-| --- | --- |
-| Chủ đề | IPv4 Subnetting |
-| Khi làm lab | Đọc yêu cầu, cấu hình từng bước, kiểm tra bằng lệnh show/ping/traceroute |
-| Khi lỗi | Kiểm tra IP/subnet, interface, VLAN/routing/ACL liên quan và trạng thái thiết bị |
+Máy tính tìm địa chỉ mạng bằng phép **AND** từng bit giữa IP và mask.
 
-## 10. Câu hỏi ôn tập
+### Phép AND làm gì?
 
-### Lý thuyết
+Quy tắc chỉ có một: **hai bit đều là 1 thì ra 1**, còn lại ra 0. Thử với `192.168.1.130/26`, chỉ cần nhìn octet cuối:
 
-1. IPv4 Subnetting giải quyết vấn đề gì trong mạng?
-2. Các thành phần hoặc trạng thái quan trọng nhất của chủ đề này là gì?
-3. Khi nào cần dùng kiến thức này trong lab CCNA?
-4. Dấu hiệu nào cho thấy cấu hình hoặc thiết kế đang sai?
+```text
+IP    130  =  10 000010
+Mask  192  =  11 000000
+AND        =  10 000000  =  128
+```
 
-### Bài tập
+Chỗ mask là 1, bit của IP được giữ lại. Chỗ mask là 0, bit bị xóa. Mask giống tấm giấy đục lỗ đặt lên địa chỉ: chỉ phần mạng lộ ra. Kết quả là mạng `192.168.1.128`.
 
-1. Dựng một topology nhỏ trong Packet Tracer có liên quan đến bài học.
-2. Cấu hình theo yêu cầu, sau đó ghi lại lệnh kiểm tra chính.
-3. Tạo một lỗi thường gặp, quan sát triệu chứng và sửa lại.
-4. Viết checklist 5 bước để tự kiểm tra trước khi nộp lab.
+Máy tính làm phép này trước **mỗi** lần gửi: AND địa chỉ của mình, AND địa chỉ đích, so hai kết quả. Giống nhau thì gửi thẳng, khác nhau thì đưa cho gateway. Đặt sai mask là máy trả lời sai câu hỏi đó, và gửi nhầm chỗ dù IP hoàn toàn đúng.
 
-## 11. Thuật ngữ quan trọng
+## Bốn địa chỉ cần biết trong một subnet
 
-| Thuật ngữ | Tiếng Việt | Giải thích |
+| Địa chỉ | Bit host | Gán cho máy được không | Ví dụ với 192.168.10.10/24 |
+| --- | --- | --- | --- |
+| Network | Toàn 0 | Không | 192.168.10.0 |
+| First usable | Network + 1 | Được | 192.168.10.1 |
+| Last usable | Broadcast − 1 | Được | 192.168.10.254 |
+| Broadcast | Toàn 1 | Không | 192.168.10.255 |
+
+Số host dùng được là **2^h − 2**, với h là số bit host. (Ngoại lệ: link point-to-point có thể dùng `/31` với cả hai địa chỉ, và `/32` chỉ một máy.)
+
+## Cách tính nhanh: bước nhảy
+
+1. Tìm octet đang bị chia, tức octet có mask khác 255 và 0.
+2. **Bước nhảy = 256 − giá trị mask ở octet đó.**
+3. Các mạng bắt đầu ở bội số của bước nhảy. IP nằm trong khoảng nào thì đầu khoảng là network, cuối khoảng là broadcast.
+
+**Ví dụ 1: `172.16.1.5/22`**
+
+Mask `255.255.252.0`, bước nhảy ở octet thứ ba là 256 − 252 = 4. Các mạng: `172.16.0.0`, `172.16.4.0`, `172.16.8.0`… Số 1 nằm trong khoảng 0–3.
+
+**Ví dụ 2: `192.168.1.100/18`**
+
+Mask `255.255.192.0`, bước nhảy 64. Số 1 nằm trong khoảng 0–63.
+
+| Bài | Mask | Network | First | Last | Broadcast |
+| --- | --- | --- | --- | --- | --- |
+| 172.16.1.5/22 | 255.255.252.0 | 172.16.0.0 | 172.16.0.1 | 172.16.3.254 | 172.16.3.255 |
+| 192.168.1.100/18 | 255.255.192.0 | 192.168.0.0 | 192.168.0.1 | 192.168.63.254 | 192.168.63.255 |
+
+Để ý: ở bài 1, `172.16.1.0` và `172.16.2.255` là địa chỉ máy hợp lệ dù trông rất giống network và broadcast.
+
+## Quay lại câu hỏi đầu bài
+
+`192.168.1.128/25`: `/25` chia `192.168.1.0/24` làm hai nửa, `.0/25` và `.128/25`. Vậy `.128` là **địa chỉ mạng** của nửa sau, không gán cho máy. Đừng phán đoán theo việc con số trông "đẹp" hay không, hãy nhìn prefix.
+
+## Chia một mạng thành nhiều mạng bằng nhau
+
+Muốn thêm subnet thì **mượn bit** từ phần host. Mượn n bit được 2ⁿ subnet.
+
+Chia `192.168.1.0/24` thành 4: mượn 2 bit → `/26`, bước nhảy 64: `.0`, `.64`, `.128`, `.192`. Mỗi mạng 62 host.
+
+Khi các mạng cần số máy khác nhau, dùng [VLSM ở Buổi 12](/writeups/ccna-theory/buoi-12-vlsm-chia-mang-theo-nhu-cau/).
+
+## Unicast, broadcast, multicast và dải đặc biệt
+
+| Kiểu | Gửi cho | Ví dụ |
 | --- | --- | --- |
-| Subnetting | Chia mạng con | Chia một network lớn thành nhiều subnet nhỏ. |
-| CLI | Dòng lệnh | Giao diện nhập lệnh cấu hình và kiểm tra thiết bị. |
-| Interface | Cổng mạng | Điểm kết nối logic hoặc vật lý trên thiết bị. |
-| Gateway | Cổng ra mạng khác | Địa chỉ thiết bị chuyển tiếp traffic ra ngoài subnet. |
+| Unicast | Một máy | `192.168.1.10` |
+| Broadcast | Mọi máy trong subnet | `192.168.1.255`, `255.255.255.255` |
+| Multicast | Một nhóm | `224.0.0.0` – `239.255.255.255` |
 
-## 12. Ghi nhớ nhanh
+| Dải | Dùng làm gì |
+| --- | --- |
+| `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` | Địa chỉ private (RFC 1918), không định tuyến trên Internet |
+| `127.0.0.0/8` | Loopback, chính máy mình |
+| `169.254.0.0/16` | Link-local, máy tự gán khi không xin được DHCP |
 
-🔑 IPv4 Subnetting nên được học cùng lab Packet Tracer để thấy rõ tác dụng thực tế.
+Về lịch sử, IPv4 từng chia lớp: A (octet đầu 1–126), B (128–191), C (192–223), D multicast, E dự phòng. Ngày nay định tuyến dùng CIDR, nhưng tên lớp vẫn xuất hiện trong đề thi.
 
-🔑 Luôn kiểm tra bằng lệnh show, ping hoặc traceroute thay vì chỉ nhìn cấu hình.
+## Kinh nghiệm thực tế
 
-🔑 Khi troubleshooting, đi từ Layer 1/2 lên Layer 3/4 để tránh bỏ sót lỗi nền.
+- Thuộc dãy **128, 192, 224, 240, 248, 252** và bước nhảy tương ứng **128, 64, 32, 16, 8, 4**. Đi thi không còn phải đổi nhị phân.
+- Hai máy không ping được nhau dù "cùng dải": so lại mask. Một máy `/24`, một máy `/25` là lỗi rất khó thấy bằng mắt.
+- Đặt quy ước trong mỗi subnet, ví dụ gateway luôn là địa chỉ đầu, server ở dải đầu, DHCP ở dải sau.
 
-⚠️ Không copy cấu hình máy móc; cần hiểu địa chỉ, interface và chiều traffic.
+## Tự kiểm tra
 
-## Tham khảo
+1. `10.1.1.200/27` thuộc mạng nào, broadcast là gì?
+2. `/29` có bao nhiêu host dùng được?
+3. `172.20.5.5` là public hay private?
+4. `192.168.4.0/22` có broadcast là gì?
 
-- CCNA 200-301 Official Cert Guide
-- Cisco Networking Academy - CCNA course materials
+<details markdown="1">
+<summary>Đáp án</summary>
+
+1. Bước nhảy 32, khoảng 192–223: mạng `10.1.1.192`, broadcast `10.1.1.223`.
+2. 6.
+3. Private (nằm trong `172.16.0.0/12`).
+4. `192.168.7.255`.
+
+</details>
+
+[← Buổi 10](/writeups/ccna-theory/buoi-10-phan-giai-dia-chi-arp-ndp/) · [Buổi 12: VLSM →](/writeups/ccna-theory/buoi-12-vlsm-chia-mang-theo-nhu-cau/)

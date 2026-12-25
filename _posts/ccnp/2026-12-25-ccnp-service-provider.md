@@ -37,6 +37,11 @@ Phần tiếp theo sau [CCNA](/writeups/ccna-theory/). Mỗi chủ đề có lý
 ## Phần Enterprise (ENCOR, ENARSI)
 
 - [Kiến trúc: SD-WAN, SD-Access, LISP, VXLAN](/writeups/ccnp/ent-kien-truc/)
+- [EIGRP đầy đủ](/writeups/ccnp/eigrp/) và [lab EIGRP](/writeups/ccnp/eigrp-lab/)
+- [Lab OSPF](/writeups/ccnp/ospf-lab/)
+- [Redistribution, AD, PBR, IP SLA](/writeups/ccnp/redistribution-path-control/) và [lab](/writeups/ccnp/redistribution-lab/)
+- [Lab BGP](/writeups/ccnp/bgp-lab/)
+- [Lab chi nhánh và IPv6](/writeups/ccnp/branch-ipv6-lab/)
 - [Redistribution, PBR, DMVPN](/writeups/ccnp/ent-routing-vpn/)
 - [Switching, giám sát, bảo mật hạ tầng](/writeups/ccnp/ent-van-hanh-bao-mat/)
 

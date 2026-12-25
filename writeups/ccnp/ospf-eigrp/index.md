@@ -7,6 +7,8 @@ toc: true
 
 Config và lệnh trong trang này **chưa được chạy trên thiết bị**; hãy thử trong lab trước. Ý nghĩa các ghi chú trong bảng tài nguyên nằm ở [trang lộ trình](/writeups/ccnp/lo-trinh/#quy-ước-đánh-dấu).
 
+Phần EIGRP đầy đủ nằm ở [trang EIGRP](/writeups/ccnp/eigrp/) và [lab EIGRP](/writeups/ccnp/eigrp-lab/).
+
 ## Hiểu Nhanh Trước Khi Đọc
 
 Hai giao thức này cùng trả lời câu hỏi "đi đường nào trong mạng của mình". OSPF cho mỗi router cả tấm bản đồ rồi tự tính. EIGRP thì hỏi hàng xóm "từ chỗ bạn tới đó bao xa" và giữ sẵn một đường dự phòng nếu chứng minh được nó không bị loop.
@@ -291,6 +293,64 @@ Kiểm tra: `show ip eigrp neighbors`, `show ip eigrp topology all-links`, `show
 | MPLS TE, Segment Routing | Có | Không | Có |
 
 Dòng cuối là lý do EIGRP không có mặt trong core nhà mạng. Nó vẫn được dùng làm giao thức giữa PE và CE.
+
+## OSPF: Phần Cấu Hình Theo Đề ENARSI
+
+Cấu hình trong mục này **chưa được chạy trên thiết bị**. Thực hành ở [lab OSPF](/writeups/ccnp/ospf-lab/).
+
+### Network type
+
+| Type | DR/BDR | Neighbor | Hello / Dead |
+| --- | --- | --- | --- |
+| Broadcast | Có | Tự tìm | 10 / 40 |
+| Point-to-point | Không | Tự tìm | 10 / 40 |
+| Non-broadcast | Có | Khai `neighbor` | 30 / 120 |
+| Point-to-multipoint | Không | Tự tìm | 30 / 120 |
+| Point-to-multipoint non-broadcast | Không | Khai `neighbor` | 30 / 120 |
+
+Trên mạng hub-and-spoke dùng broadcast hoặc non-broadcast, **hub phải là DR**: đặt `ip ospf priority 0` ở các spoke.
+
+### Summarization
+
+```text
+router ospf 1
+ area 1 range 10.1.0.0 255.255.252.0
+ summary-address 172.16.0.0 255.255.252.0
+```
+
+`area range` dùng ở **ABR** cho route liên area; `summary-address` dùng ở **ASBR** cho route ngoài. Cả hai cài route về Null0.
+
+### Virtual link, default, xác thực
+
+```text
+router ospf 1
+ area 1 virtual-link 2.2.2.2
+ default-information originate always
+ area 0 authentication message-digest
+!
+interface GigabitEthernet0/0
+ ip ospf message-digest-key 1 md5 <chuoi-bi-mat>
+```
+
+- Virtual link khai ở **hai ABR**, dùng **router ID** của đầu kia, đi xuyên một area không phải stub.
+- Không có `always` thì router chỉ phát default khi nó đang có default trong bảng.
+- Virtual link thuộc area 0, nên bật xác thực area 0 thì virtual link cũng phải có.
+
+### OSPFv3 với address family
+
+```text
+router ospfv3 1
+ address-family ipv4 unicast
+  router-id 1.1.1.1
+ address-family ipv6 unicast
+  router-id 1.1.1.1
+!
+interface GigabitEthernet0/0
+ ospfv3 1 ipv4 area 0
+ ospfv3 1 ipv6 area 0
+```
+
+OSPFv3 chạy trên địa chỉ **link-local**, nên cổng phải bật IPv6 kể cả khi chở IPv4. Router ID vẫn là số 32 bit.
 
 ## 10. Câu Hỏi Tự Kiểm Tra
 

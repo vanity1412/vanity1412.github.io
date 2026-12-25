@@ -7,77 +7,92 @@ toc: true
 
 [← Quay lại danh sách Bài Tổng Hợp](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Bài Tổng Hợp |
-| File lab | `17.8.2 Packet Tracer - Skills Integration Challenge.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-02/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-02/`. Ví dụ:
-
-![Topology lab 02](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-02/topology.png)
-![Instructions lab 02](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-02/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 17.8.2 Skills Integration Challenge | Cisco Packet Tracer 9.0 | 115/128, chưa đặt mật khẩu |
 
-## 4. Cấu Hình Từng Bước
+> Tự chia `192.168.0.0/24` cho ba phòng ban, cấu hình router, ba switch và ba PC chạy cả IPv4 lẫn IPv6.
 
-### Thiết bị 1
+## 1. Sơ Đồ
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-02/topology.png)
 
-### Thiết bị 2
+## 2. Chia Subnet
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+Chia từ mạng lớn nhất xuống:
 
-## 5. Kiểm Tra Và Bằng Chứng
+| Mạng | Cần | Subnet | Gateway | Switch | PC |
+| --- | --- | --- | --- | --- | --- |
+| Staff | 100 host | `192.168.0.0/25` | `.1` | `.2` | `.10` |
+| Sales | 50 host | `192.168.0.128/26` | `.129` | `.130` | `.140` |
+| IT | 25 host | `192.168.0.192/27` | `.193` | `.194` | `.200` |
+| Guest (sau này) | 25 host | `192.168.0.224/27` | | | |
 
-Các lệnh nên dùng cho dạng này:
+Staff ở `g0/0`, Sales ở `g0/1`, IT ở `g0/2`. PC dùng DNS `64.100.0.2`.
 
-- `show running-config`
-- `show ip route`
-- `ping`
-- `Check Results`
+## 3. Cấu Hình R1
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
+```text
+hostname R1
+no ip domain-lookup
+security passwords min-length 10
+service password-encryption
+banner motd #Chi nguoi duoc phep moi truy cap#
+ipv6 unicast-routing
+interface g0/0
+ ip address 192.168.0.1 255.255.255.128
+ ipv6 address 2001:db8:acad::1/64
+ ipv6 address fe80::1 link-local
+ no shutdown
+! g0/1 và g0/2 tương tự
+interface s0/0/1
+ ipv6 address 2001:db8:2::1/64
+ ipv6 address fe80::1 link-local
+ip domain-name CCNA-lab.com
+crypto key generate rsa
+! trả lời 1024
+line console 0
+ exec-timeout 5 0
+line vty 0 4
+ exec-timeout 5 0
+ transport input ssh
+ login local
+login block-for 180 attempts 4 within 120
+```
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+Switch cần `hostname`, `interface vlan 1`, `ip default-gateway`, `no ip domain-lookup`, `exec-timeout` và `service password-encryption`.
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
+## 4. Kiểm Tra
 
-## 7. Kết Quả Cuối
+![IPv4 trên R1](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-02/r1-brief.png)
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![IPv6 trên R1](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-02/r1-v6-brief.png)
+
+![Staff ping Web server](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-02/staff-ping.png)
+
+![IT ping Sales](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-02/it-ping.png)
+
+![Web IPv4](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-02/staff-web.png)
+
+![Web IPv6](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-02/staff-web6.png)
+
+## 5. Phần Cần Làm Tay
+
+Thay `<mật-khẩu>` bằng giá trị trong đề:
+
+```text
+enable secret <mật-khẩu>
+line console 0
+ password <mật-khẩu>
+ login
+username Admin1 privilege 15 secret <mật-khẩu>
+```
+
+Hai lệnh đầu làm trên cả R1 và ba switch, lệnh `username` chỉ trên R1. Trên ba PC, mở Desktop > IP Configuration và nhập IPv6 link-local `FE80::2`, gateway `FE80::1`. Công cụ mình dùng không đặt được link-local, còn gateway đặt rồi vẫn bị chấm sai ở ít nhất một PC.
+
+## 6. Kết Quả
+
+![Check Results](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-02/check-results.png)
 
 ---
 

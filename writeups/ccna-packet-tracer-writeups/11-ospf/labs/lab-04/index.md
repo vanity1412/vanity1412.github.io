@@ -7,76 +7,80 @@ toc: true
 
 [← Quay lại danh sách OSPF](/writeups/ccna-packet-tracer-writeups/11-ospf/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | OSPF |
-| File lab | `2.5.3 Packet Tracer - Propagate a Default Route in OSPFv2.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-04/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 2.5.3 Propagate a Default Route in OSPFv2 (`.pka`) | Packet Tracer 9.0, router 2911 | Check Results 100/100 |
+
+> Mạng nội bộ đã chạy OSPF và thông với nhau, nhưng chưa ai ra được Internet. Chỉ cần **một default route trên R2** rồi để OSPF phát nó cho R1 và R3.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+- Tạo default route trên router biên R2.
+- Phát route đó vào OSPF bằng `default-information originate`.
+- Kiểm tra ba PC ra được web server `64.100.1.2`.
 
-## 2. Topology Và Quan Sát Ban Đầu
+![Topology lab default route](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-04/topology.png)
 
-Đặt ảnh chụp cho bài này vào `labs/lab-04/`. Ví dụ:
+## 2. Trước Khi Cấu Hình
 
-![Topology lab 04](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-04/topology.png)
-![Instructions lab 04](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-04/instructions.png)
+![ping trước khi cấu hình](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-04/ping-before.png)
 
-| Thành phần | Ghi chú |
+Câu trả lời đến từ `172.16.1.1`, tức chính R1: nó không biết đường tới `64.100.1.2`. Bảng định tuyến nói rõ điều đó ở dòng `Gateway of last resort is not set`:
+
+![R1 show ip route trước khi cấu hình](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-04/r1-route-before.png)
+
+## 3. Part 1 - Default Route Trên R2
+
+```text
+R2(config)# ip route 0.0.0.0 0.0.0.0 Serial0/1/0
+%Default route without gateway, if not a point-to-point interface, may impact performance
+```
+
+Cảnh báo này bỏ qua được vì S0/1/0 là link serial point-to-point. Trên Ethernet thì nên chỉ rõ IP next-hop.
+
+## 4. Part 2 - Phát Vào OSPF
+
+```text
+R2(config)# router ospf 1
+R2(config-router)# default-information originate
+```
+
+Chỉ gõ trên R2, router đang giữ default route. R1 và R3 không cần cấu hình gì thêm.
+
+![R1 sau khi cấu hình](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-04/r1-route-after.png)
+
+![R3 sau khi cấu hình](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-04/r3-route-after.png)
+
+Đọc dòng `O*E2 0.0.0.0/0 [110/1]`:
+
+| Ký hiệu | Ý nghĩa |
 | --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+| `O` | Học từ OSPF |
+| `*` | Ứng viên default route |
+| `E2` | Route từ ngoài OSPF đưa vào, metric không cộng dồn theo đường đi |
+| `[110/1]` | Administrative distance 110, metric 1 |
 
-## 3. Kế Hoạch Làm Bài
+Vì là `E2`, R1 và R3 đều thấy metric 1 dù khoảng cách tới R2 có thể khác nhau.
 
-| Bước | Việc cần làm | Ghi chú |
+## 5. Kiểm Tra
+
+![ping sau khi cấu hình](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-04/ping-after.png)
+
+PC2 và PC3 cũng ping được 4/4. TTL của PC2 là 126, còn PC1 và PC3 là 125 vì xa web server hơn một router.
+
+> Lần ping đầu tiên từ PC1 sau khi cấu hình mất 1 gói, lần sau đủ 4/4.
+
+## 6. Lỗi Thường Gặp Và Cách Sửa
+
+| Dấu hiệu | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| R1, R3 không thấy `O*E2` | R2 chưa có default route trong bảng định tuyến | Kiểm tra `show ip route static` trên R2 và trạng thái S0/1/0 |
+| R2 ra được Internet, R1 và R3 thì không | Thiếu `default-information originate` | Thêm lệnh trong `router ospf 1` |
+| Gõ lệnh nhầm trên R1 | R1 không có default route để phát | Gỡ đi, cấu hình trên R2 |
 
-## 4. Cấu Hình Từng Bước
+## 7. Kết Quả
 
-### Thiết bị 1
-
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show ip ospf neighbor`
-- `show ip ospf interface brief`
-- `show ip route ospf`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results 100/100](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-04/check-results.png)
 
 ---
 

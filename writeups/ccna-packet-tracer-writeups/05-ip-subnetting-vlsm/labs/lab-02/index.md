@@ -151,8 +151,6 @@ toc: true
 
 ### Step 3 - Hoàn Thiện Addressing Table
 
-![Addressing table lab 02](/writeups/ccna-packet-tracer-writeups/05-ip-subnetting-vlsm/labs/lab-02/addressing-table.png)
-
 ## 6. Part 2 - Assign IP Addresses to Network Devices
 
 ### Step 1 - Configure R1 LAN Interfaces
@@ -303,7 +301,6 @@ S3# ping 192.168.100.1
 S3# ping 192.168.100.30
 S3# ping 192.168.100.126
 ```
-
 
 ### Kiểm Tra Từ PC4
 

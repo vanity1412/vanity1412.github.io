@@ -7,77 +7,51 @@ toc: true
 
 [← Quay lại danh sách Quản Trị Mạng](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Quản Trị Mạng |
-| File lab | `10.3.4 Packet Tracer - Configure and Verify NTP.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-03/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-03/`. Ví dụ:
-
-![Topology lab 03](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-03/topology.png)
-![Instructions lab 03](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-03/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 10.3.4 Configure and Verify NTP | Cisco Packet Tracer 9.0 | 20/20 |
 
-## 4. Cấu Hình Từng Bước
+> Hai router đang chạy đồng hồ mặc định năm 1993. Trỏ chúng về NTP server N1 để giờ khớp nhau, đọc log mới có ý nghĩa.
 
-### Thiết bị 1
+## 1. Sơ Đồ
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-03/topology.png)
 
-### Thiết bị 2
+N1 là `209.165.200.225`, R1 là `.226`, R2 là `.227`, cùng một LAN.
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+## 2. Trước Khi Cấu Hình
 
-## 5. Kiểm Tra Và Bằng Chứng
+![Đồng hồ R1 trước khi cấu hình](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-03/r1-before.png)
 
-Các lệnh nên dùng cho dạng này:
+Nguồn giờ là `hardware calendar`.
 
-- `show cdp neighbors detail`
-- `show lldp neighbors detail`
-- `show ntp status`
-- `copy running-config tftp`
+## 3. Cấu Hình
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+```text
+! R1 và R2
+ntp server 209.165.200.225
+```
+
+## 4. Kiểm Tra
+
+Bấm Fast Forward vài lần rồi xem lại.
+
+![R1 sau khi đồng bộ](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-03/r1-after.png)
+
+![R2 sau khi đồng bộ](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-03/r2-after.png)
+
+Cả hai báo `Time source is NTP` và cùng ngày. Lệnh `show ntp status` và `show ntp associations` cho biết stratum và server đang được chọn.
+
+## 5. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-|  |  |  |
+| Vẫn là `hardware calendar` | Chưa đủ thời gian đồng bộ | Chờ thêm hoặc Fast Forward |
+| Không đồng bộ được | Không ping tới server, hoặc NTP trên server đang tắt | Kiểm tra IP và Services > NTP |
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+## 6. Kết Quả
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-03/check-results.png)
 
 ---
 

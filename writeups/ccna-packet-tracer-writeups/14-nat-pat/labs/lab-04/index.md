@@ -7,76 +7,71 @@ toc: true
 
 [← Quay lại danh sách NAT Và PAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | NAT Và PAT |
-| File lab | `6.6.7 Packet Tracer - Configure PAT.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-04/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 6.6.7 Configure PAT | Cisco Packet Tracer 9.0 | 100/100 |
+
+> Hai cách làm PAT: R1 dùng pool kèm `overload`, R2 dùng luôn địa chỉ của cổng ra Internet.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-04/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
+## 2. PAT Với Pool Trên R1
 
-Đặt ảnh chụp cho bài này vào `labs/lab-04/`. Ví dụ:
+```text
+access-list 1 permit 172.16.0.0 0.0.255.255
+ip nat pool ANY_POOL_NAME 209.165.200.233 209.165.200.234 netmask 255.255.255.252
+ip nat inside source list 1 pool ANY_POOL_NAME overload
+interface s0/1/0
+ ip nat outside
+interface g0/0/0
+ ip nat inside
+interface g0/0/1
+ ip nat inside
+```
 
-![Topology lab 04](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-04/topology.png)
-![Instructions lab 04](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-04/instructions.png)
+Bốn máy PC1, L1, PC2, L2 đều mở được web của Server1:
 
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+![PC1 mở web](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-04/pc1-web.png)
 
-## 3. Kế Hoạch Làm Bài
+![NAT trên R1](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-04/r1-nat.png)
 
-| Bước | Việc cần làm | Ghi chú |
+Cả bốn phiên dùng chung `209.165.200.233`, mỗi phiên một port. Pool còn địa chỉ thứ hai chưa dùng đến:
+
+![Thống kê trên R1](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-04/r1-stats.png)
+
+## 3. PAT Theo Cổng Trên R2
+
+```text
+access-list 2 permit 172.17.0.0 0.0.255.255
+ip nat inside source list 2 interface s0/1/1 overload
+interface s0/1/1
+ ip nat outside
+interface g0/0/0
+ ip nat inside
+interface g0/0/1
+ ip nat inside
+```
+
+![NAT trên R2](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-04/r2-nat.png)
+
+Địa chỉ inside global là `209.165.202.130`, chính là IP của `s0/1/1`.
+
+![Thống kê trên R2](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-04/r2-stats.png)
+
+Mục `Dynamic mappings` của R2 để trống vì không có pool nào để liệt kê.
+
+## 4. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| Chỉ vài máy ra được | Quên `overload` | Thêm `overload` vào lệnh `ip nat inside source` |
+| Một LAN không được dịch | Thiếu `ip nat inside` trên một cổng | Đặt trên cả `g0/0/0` và `g0/0/1` |
 
-## 4. Cấu Hình Từng Bước
+## 5. Kết Quả
 
-### Thiết bị 1
-
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show ip nat translations`
-- `show ip nat statistics`
-- `ping`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-04/check-results.png)
 
 ---
 

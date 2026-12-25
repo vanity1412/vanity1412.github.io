@@ -7,76 +7,79 @@ toc: true
 
 [← Quay lại danh sách FHRP Và HSRP](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | FHRP Và HSRP |
-| File lab | `9.3.3 Packet Tracer - HSRP Configuration Guide.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-01/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-01/`. Ví dụ:
-
-![Topology lab 01](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/topology.png)
-![Instructions lab 01](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 9.3.3 HSRP Configuration Guide | Cisco Packet Tracer 9.0 | 10/10 |
 
-## 4. Cấu Hình Từng Bước
+> Hai router R1 và R3 cùng nối ra LAN. HSRP cho PC một gateway ảo, router này chết thì router kia nhận thay.
 
-### Thiết bị 1
+## 1. Sơ Đồ
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/topology.png)
 
-### Thiết bị 2
+Web Server là `209.165.200.226`. Ban đầu PC-A dùng gateway `192.168.1.1` (R1), PC-B dùng `192.168.1.3` (R3):
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+![PC-A trước khi cấu hình](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/pca-trace-before.png)
 
-## 5. Kiểm Tra Và Bằng Chứng
+![PC-B trước khi cấu hình](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/pcb-trace-before.png)
 
-Các lệnh nên dùng cho dạng này:
+## 2. Cấu Hình HSRP
 
-- `show standby brief`
-- `ping`
-- `traceroute`
+```text
+! R1
+interface g0/1
+ standby version 2
+ standby 1 ip 192.168.1.254
+ standby 1 priority 150
+ standby 1 preempt
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+! R3
+interface g0/0
+ standby version 2
+ standby 1 ip 192.168.1.254
+```
+
+Đổi default gateway của PC-A, PC-B, S1 và S3 thành `192.168.1.254`.
+
+## 3. Kiểm Tra Vai Trò
+
+![show standby trên R1](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/r1-standby.png)
+
+![show standby trên R3](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/r3-standby.png)
+
+R1 là `Active` nhờ priority 150, R3 là `Standby` với priority mặc định 100. Cả hai dùng chung virtual MAC `0000.0C9F.F001`.
+
+PC-B giờ đi qua R1:
+
+![PC-B qua gateway ảo](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/pcb-trace-hsrp.png)
+
+## 4. Thử Failover
+
+Ngắt đường từ R1 xuống S1. R3 chuyển sang `Active`:
+
+![R3 nhận vai trò Active](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/r3-brief-failover.png)
+
+PC-B vẫn tới được Web Server, hop đầu là `192.168.1.3`, gateway trên PC không phải đổi:
+
+![Trace khi failover](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/pcb-trace-failover.png)
+
+Nối lại dây thì R1 lấy lại vai trò `Active` vì có `preempt`:
+
+![R1 lấy lại Active](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/r1-brief-restored.png)
+
+![Trace sau khi khôi phục](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/pcb-trace-restored.png)
+
+## 5. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-|  |  |  |
+| R1 sống lại nhưng vẫn là Standby | Thiếu `preempt` | Thêm `standby 1 preempt` |
+| Hai router cùng Active | Khác group hoặc version, hoặc đứt đường LAN giữa chúng | So lại cấu hình, kiểm tra trunk |
+| PC vẫn mất mạng khi R1 chết | Gateway còn là IP thật | Trỏ về `192.168.1.254` |
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+## 6. Kết Quả
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/labs/lab-01/check-results.png)
 
 ---
 

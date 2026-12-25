@@ -30,8 +30,6 @@ toc: true
 - Kiểm tra kết nối IPv4 và IPv6 giữa toàn bộ thiết bị.
 - Lưu cấu hình vào NVRAM.
 
-![Topology lab 07](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-07/topology.png)
-
 ## 2. Bảng Địa Chỉ IP
 
 ### IPv4 Addressing Table
@@ -88,8 +86,6 @@ toc: true
 | IPv6 LAN B | `2001:DB8:CAFE:2::/64` |
 | Console/VTY password | `cisco` |
 | Enable secret | `class` |
-
-![Addressing table lab 07](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-07/addressing-table.png)
 
 ## 5. Part 2 - Cấu Hình Router Floor14
 
@@ -163,8 +159,6 @@ Floor14# ping 2001:DB8:CAFE:1::10
 ! Kiểm tra IPv6 host LAN B
 Floor14# ping 2001:DB8:CAFE:2::10
 ```
-
-![Router verification lab 07](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-07/router-verification.png)
 
 ## 6. Part 3 - Cấu Hình Switch Room-146
 
@@ -247,8 +241,6 @@ Room-146# show ip interface brief
 Room-146# ping 172.14.10.1
 ```
 
-![Switch verification lab 07](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-07/switch-verification.png)
-
 ## 7. Part 4 - Cấu Hình Các PC Host
 
 ### IPv4 Configuration
@@ -260,8 +252,6 @@ Room-146# ping 172.14.10.1
 | Manager-B | `172.14.10.10` | `255.255.255.0` | `172.14.10.1` |
 | Reception-B | `172.14.10.11` | `255.255.255.0` | `172.14.10.1` |
 
-![PC IPv4 configuration lab 07](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-07/pc-ipv4-config.png)
-
 ### IPv6 Configuration
 
 | PC | IPv6 Address | Prefix Length | IPv6 Default Gateway |
@@ -272,8 +262,6 @@ Room-146# ping 172.14.10.1
 | Reception-B | `2001:DB8:CAFE:2::11` | `64` | `FE80::1` |
 
 > **Lưu ý:** IPv6 default gateway trên PC nên dùng link-local của router (`FE80::1`), không dùng địa chỉ IPv6 của PC khác.
-
-![PC IPv6 configuration lab 07](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-07/pc-ipv6-config.png)
 
 ## 8. Part 5 - Verify Connectivity Và Troubleshooting
 
@@ -306,8 +294,6 @@ PC> ping 172.14.5.11
 PC> ping 2001:DB8:CAFE:1::10
 PC> ping 2001:DB8:CAFE:1::11
 ```
-
-![Ping result lab 07](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-07/ping-result.png)
 
 ### Kiểm tra nhanh bằng router
 

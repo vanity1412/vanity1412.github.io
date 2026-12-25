@@ -72,8 +72,6 @@ ping 192.168.1.8
 | --- | --- | --- |
 | PC0 ping 192.168.1.8 | Succeed | PC0 và PC7 cùng VLAN 30 |
 
-![Ping PC0 to PC7](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-01/ping-pc0-pc7.png)
-
 > **Lưu ý:** Ping trong cùng VLAN thành công vì frame chỉ cần được switch chuyển tiếp trong cùng broadcast domain, không cần router.
 
 ---
@@ -88,8 +86,6 @@ ping 192.168.1.8
 | Edit Filters | Bỏ chọn `Show All/None` |
 | Protocol cần quan sát | ICMP |
 
-![Simulation ICMP Filter](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-01/simulation-icmp-filter.png)
-
 ---
 
 ### Step 2: Tạo Complex PDU từ PC0
@@ -101,8 +97,6 @@ ping 192.168.1.8
 | Sequence Number | 1 |
 | One Shot Time | 0 |
 | Select Application | PING |
-
-![Create Complex PDU PC0](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-01/create-pdu-pc0.png)
 
 **Câu hỏi:** What are at least 3 other applications available for use?
 
@@ -127,8 +121,6 @@ ping 192.168.1.8
 | Capture/Forward lần 1 | Packet đi từ PC0 vào switch |
 | Capture/Forward lần 2 | Switch flood packet ra các port cùng VLAN 30, không gửi sang VLAN 10 hoặc VLAN 20 |
 
-![Broadcast From PC0 VLAN 30](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-01/broadcast-pc0-vlan30.png)
-
 **Câu hỏi:** What happened to the packet?
 
 | Source | VLAN nguồn | Thiết bị nhận broadcast | Kết luận |
@@ -145,10 +137,6 @@ ping 192.168.1.8
 | --- | --- | --- | --- |
 | PC8 | VLAN 10 | PC9 - PC15 | Broadcast chỉ nằm trong VLAN 10 |
 | PC16 | VLAN 20 | PC17 - PC23 | Broadcast chỉ nằm trong VLAN 20 |
-
-![Broadcast From PC8 VLAN 10](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-01/broadcast-pc8-vlan10.png)
-
-![Broadcast From PC16 VLAN 20](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-01/broadcast-pc16-vlan20.png)
 
 ---
 
@@ -257,8 +245,6 @@ VLAN    Name       Status    Ports
                               Fa0/5, Fa0/6, Fa0/7, Fa0/8
 ```
 
-![Show VLAN Brief](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-01/show-vlan-brief.png)
-
 ### Kiểm tra ping trong cùng VLAN
 
 ```text
@@ -266,8 +252,6 @@ ping 192.168.1.8      ! PC0 → PC7, cùng VLAN 30
 ping 192.168.1.40     ! PC8 → PC15, cùng VLAN 10
 ping 192.168.1.24     ! PC16 → PC23, cùng VLAN 20
 ```
-
-![Ping Same VLAN](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-01/ping-same-vlan.png)
 
 ### Kiểm tra traffic khác VLAN
 
@@ -280,8 +264,6 @@ ping 192.168.1.33     ! PC0 → PC8, khác VLAN
 | --- | --- | --- |
 | PC0 → PC16 | Fail | VLAN 30 không giao tiếp trực tiếp với VLAN 20 |
 | PC0 → PC8 | Fail | VLAN 30 không giao tiếp trực tiếp với VLAN 10 |
-
-![Ping Different VLAN Failed](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-01/ping-different-vlan-failed.png)
 
 ---
 
@@ -324,8 +306,6 @@ Checklist ảnh minh chứng cần chèn:
 - [ ] `broadcast-pc16-vlan20.png` — broadcast từ PC16 chỉ đi trong VLAN 20
 - [ ] `show-vlan-brief.png` — bảng VLAN trên switch
 - [ ] `final.png` — kết quả hoàn thành cuối bài
-
-![Final Result](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-01/final.png)
 
 ---
 

@@ -25,11 +25,11 @@ Quan sát cách host giao tiếp qua MAC/IP, ARP, ICMP, TCP và UDP.
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [3.5.5 Packet Tracer - Investigate the TCP-IP and OSI Models in Action](/writeups/ccna-packet-tracer-writeups/03-arp-icmp-tcp-udp/lab-01/) | PKA | Chưa viết chi tiết |
-| 2 | [9.1.3 Packet Tracer - Identify MAC and IP Addresses](/writeups/ccna-packet-tracer-writeups/03-arp-icmp-tcp-udp/lab-02/) | PKA | Chưa viết chi tiết |
-| 3 | [9.2.9 Packet Tracer - Examine the ARP Table](/writeups/ccna-packet-tracer-writeups/03-arp-icmp-tcp-udp/lab-03/) | PKA | Chưa viết chi tiết |
-| 4 | [9.3.4 Packet Tracer - IPv6 Neighbor Discovery](/writeups/ccna-packet-tracer-writeups/03-arp-icmp-tcp-udp/lab-04/) | PKA | Chưa viết chi tiết |
-| 5 | [14.8.1 Packet Tracer - TCP and UDP Communications](/writeups/ccna-packet-tracer-writeups/03-arp-icmp-tcp-udp/lab-05/) | PKA | Chưa viết chi tiết |
+| 1 | [3.5.5 Packet Tracer - Investigate the TCP-IP and OSI Models in Action](/writeups/ccna-packet-tracer-writeups/03-arp-icmp-tcp-udp/lab-01/) | PKA | Đã viết |
+| 2 | [9.1.3 Packet Tracer - Identify MAC and IP Addresses](/writeups/ccna-packet-tracer-writeups/03-arp-icmp-tcp-udp/lab-02/) | PKA | Đã viết |
+| 3 | [9.2.9 Packet Tracer - Examine the ARP Table](/writeups/ccna-packet-tracer-writeups/03-arp-icmp-tcp-udp/lab-03/) | PKA | Đã viết |
+| 4 | [9.3.4 Packet Tracer - IPv6 Neighbor Discovery](/writeups/ccna-packet-tracer-writeups/03-arp-icmp-tcp-udp/lab-04/) | PKA | Đã viết |
+| 5 | [14.8.1 Packet Tracer - TCP and UDP Communications](/writeups/ccna-packet-tracer-writeups/03-arp-icmp-tcp-udp/lab-05/) | PKA | Đã viết |
 
 ---
 

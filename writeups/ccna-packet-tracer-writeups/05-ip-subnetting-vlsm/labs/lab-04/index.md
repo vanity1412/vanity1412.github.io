@@ -286,8 +286,6 @@ ES-2# show ip interface brief
 | E1-22 | `192.168.203.142` | `255.255.255.240` | `192.168.203.129` |
 | E2-47 | `192.168.203.126` | `255.255.255.224` | `192.168.203.97` |
 
-![PC IP configuration lab 04](/writeups/ccna-packet-tracer-writeups/05-ip-subnetting-vlsm/labs/lab-04/pc-ip-config.png)
-
 ### Step 2: Kiểm Tra IP Trên PC
 
 ```text

@@ -7,76 +7,41 @@ toc: true
 
 [← Quay lại danh sách NAT Và PAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | NAT Và PAT |
-| File lab | `nat_port.pkt` |
-| Loại file | `PKT` |
-| Thư mục ảnh | `labs/lab-07/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| `nat_port.pkt` | Cisco Packet Tracer 9.0 | File tự luyện, không chấm điểm |
+
+> Bốn server dùng chung đúng một địa chỉ public, là IP của cổng ra Internet.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-07/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
+## 2. Cấu Hình Có Sẵn Trên Router0
 
-Đặt ảnh chụp cho bài này vào `labs/lab-07/`. Ví dụ:
+```text
+interface GigabitEthernet0/0
+ ip nat inside
+interface GigabitEthernet0/1
+ ip nat outside
+access-list 1 permit 192.168.10.0 0.0.0.255
+ip nat inside source list 1 interface GigabitEthernet0/1 overload
+```
 
-![Topology lab 07](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-07/topology.png)
-![Instructions lab 07](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-07/instructions.png)
+## 3. Kiểm Tra
 
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+Cả bốn server đều ping được PC0 `209.165.200.2`. Server0 mở thêm một phiên web:
 
-## 3. Kế Hoạch Làm Bài
+![show ip nat translations](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-07/nat.png)
 
-| Bước | Việc cần làm | Ghi chú |
-| --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+Mọi dòng có chung inside global `209.165.200.1`. Server ping trước giữ nguyên số ID từ 1 đến 4. Các server sau trùng số đó nên router đổi sang `1024` trở lên. Đây là phần "port" trong Port Address Translation, với ICMP thì là ICMP ID.
 
-## 4. Cấu Hình Từng Bước
+![show ip nat statistics](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-07/stats.png)
 
-### Thiết bị 1
+## 4. Ghi Nhớ
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show ip nat translations`
-- `show ip nat statistics`
-- `ping`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+- PAT theo cổng không cần pool.
+- Từ ngoài không chủ động gọi vào server được, vì chưa có dòng nào trong bảng cho đến khi bên trong mở phiên. Cần gọi vào thì dùng [static NAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-08/).
 
 ---
 

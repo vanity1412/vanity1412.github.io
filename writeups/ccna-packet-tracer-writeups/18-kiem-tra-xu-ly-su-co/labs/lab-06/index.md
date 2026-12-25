@@ -25,8 +25,6 @@ toc: true
 - Kiểm tra SSH từ các PC vào R1 bằng tài khoản quản trị đã cho.
 - Ghi lại lỗi, nguyên nhân, cách phát hiện và cấu hình sửa lỗi.
 
-![Topology lab 06](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/topology.png)
-
 ## 2. Topology Và Quan Sát Ban Đầu
 
 | Khu vực | Thiết bị | Mạng IPv4 | Mạng IPv6 | Nhận xét |
@@ -250,8 +248,6 @@ copy running-config startup-config
 | R&D | IPv4 `172.16.1.129`, mask `255.255.255.128`, gateway `172.16.1.254`; IPv6 `2001:db8:cafe:2::2/64`, gateway `fe80::1` |
 | Web | IPv4 `64.100.0.3/29`, gateway `64.100.0.1`; IPv6 `2001:db8:acad::3/64`, gateway `fe80::1` |
 
-![PC IP Configuration lab 06](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/pc-ip-configuration.png)
-
 ## 8. Kiểm Tra Sau Khi Sửa
 
 ### 8.1 Kiểm tra địa chỉ trên PC
@@ -282,8 +278,6 @@ R1# show ipv6 route
 | `show ipv6 interface brief` | Mỗi interface có global IPv6 và link-local đúng |
 | `show ip route` | Có các route connected và default route `S* 0.0.0.0/0` |
 | `show ipv6 route` | Có các route connected và default route `S ::/0` |
-
-![R1 show commands lab 06](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/r1-show-commands.png)
 
 ### 8.3 Kiểm tra ping IPv4/IPv6
 
@@ -318,8 +312,6 @@ PC> ping 2001:db8:cafe:1::2
 PC> ping 2001:db8:acad::3
 ```
 
-![Ping results lab 06](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/ping-results.png)
-
 ### 8.4 Kiểm tra SSH vào R1
 
 ```text
@@ -339,8 +331,6 @@ PC> ssh -l Admin1 172.16.1.254
 | IT | `172.16.1.62` |
 | Marketing | `172.16.1.126` |
 | R&D | `172.16.1.254` |
-
-![SSH verification lab 06](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/ssh-verification.png)
 
 ## 9. Lỗi Thường Gặp Và Cách Sửa
 
@@ -376,6 +366,44 @@ Checklist ảnh minh chứng:
 - [ ] `ping-results.png` - ping IPv4/IPv6 đến Web và các LAN.
 - [ ] `ssh-verification.png` - SSH vào R1 thành công.
 - [ ] `check-results.png` - kết quả hoàn thành 100%.
+
+## 11. Ảnh Chụp Thực Tế
+
+Phần làm được là cấu hình máy trạm. Router và switch trong file lab này có mật khẩu nên mình không cấu hình, vì vậy Check Results chỉ đạt 3/11. Ba mục đạt là địa chỉ và gateway của IT, địa chỉ IPv6 của R&D.
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/topology.png)
+
+*Sơ đồ của file lab*
+
+![IT trước khi sửa: địa chỉ 192.168.1.1 sai dải](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/it-truoc.png)
+
+*IT trước khi sửa: địa chỉ 192.168.1.1 sai dải*
+
+![IT sau khi sửa](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/it-sau.png)
+
+*IT sau khi sửa*
+
+![IT ping gateway](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/it-ping-gw.png)
+
+*IT ping gateway*
+
+![IT ping Web server](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/it-ping-web.png)
+
+*IT ping Web server*
+
+![R&D ping Web server](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/rd-ping-web.png)
+
+*R&D ping Web server*
+
+![Marketing ping Web server: vẫn mất gói](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/mk-ping-web.png)
+
+*Marketing ping Web server: vẫn mất gói*
+
+![Check Results: 3/11, các mục còn lại nằm trên R1 và switch](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-06/check-results.png)
+
+*Check Results: 3/11, các mục còn lại nằm trên R1 và switch*
+
+Việc còn lại theo Check Results: IP của R1 G0/1, tài khoản và `transport input` trên VTY của R1, subnet mask VLAN 1 của S2, cùng các mục khác trên thiết bị mạng.
 
 ---
 

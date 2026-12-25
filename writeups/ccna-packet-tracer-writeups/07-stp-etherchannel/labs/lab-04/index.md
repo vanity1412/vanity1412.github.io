@@ -7,76 +7,62 @@ toc: true
 
 [← Quay lại danh sách STP Và EtherChannel](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | STP Và EtherChannel |
-| File lab | `6.4.1 Packet Tracer - Implement Etherchannel.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-04/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-04/`. Ví dụ:
-
-![Topology lab 04](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-04/topology.png)
-![Instructions lab 04](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-04/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 6.4.1 Implement EtherChannel | Cisco Packet Tracer 9.0 | 96/96 |
 
-## 4. Cấu Hình Từng Bước
+> Bài bắt đầu từ vùng trống: tự đặt ba switch, nối dây và cấu hình ba EtherChannel.
 
-### Thiết bị 1
+## 1. Yêu Cầu
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show spanning-tree`
-- `show etherchannel summary`
-- `show interfaces trunk`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
+| Nhóm | Giữa | Cổng | Giao thức |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| 1 | SWA - SWB | `g0/1`, `g0/2` | PAgP, cả hai chủ động |
+| 2 | SWA - SWC | `f0/21`, `f0/22` | LACP, cả hai chủ động |
+| 3 | SWB - SWC | `f0/23`, `f0/24` | LACP, chỉ SWC chủ động |
 
-## 7. Kết Quả Cuối
+Ba switch là `2960`, tên hiển thị phải đúng `SWA`, `SWB`, `SWC`, dây là loại thẳng.
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Sơ đồ đã dựng](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-04/topology.png)
+
+## 2. Cấu Hình
+
+Mỗi nhóm đều theo một khuôn: đặt trunk, tắt cổng, gán nhóm, bật lại.
+
+| Switch | Nhóm và mode |
+| --- | --- |
+| SWA | 1 `desirable`, 2 `active` |
+| SWB | 1 `desirable`, 3 `passive` |
+| SWC | 2 `active`, 3 `active` |
+
+```text
+interface range g0/1 - 2
+ switchport mode trunk
+ shutdown
+ channel-group 1 mode desirable
+ no shutdown
+interface port-channel 1
+ switchport mode trunk
+```
+
+## 3. Kiểm Tra
+
+![SWA](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-04/swa-summary.png)
+
+![SWB](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-04/swb-summary.png)
+
+![SWC](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-04/swc-summary.png)
+
+## 4. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
+| --- | --- | --- |
+| Nhóm 3 không lên | Cả hai đầu `passive` | Một đầu phải `active` |
+| Trình chấm không nhận thiết bị | Sai tên hiển thị | Đổi nhãn đúng `SWA`, `SWB`, `SWC` |
+
+## 5. Kết Quả
+
+![Check Results](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-04/check-results.png)
 
 ---
 

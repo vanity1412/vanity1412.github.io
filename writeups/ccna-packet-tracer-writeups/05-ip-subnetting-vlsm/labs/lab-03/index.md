@@ -109,8 +109,6 @@ toc: true
 | Subnet 4 | Room-312 | `10.11.48.112/29` | `10.11.48.113` | `10.11.48.114` | `10.11.48.118` |
 | Subnet 5 | WAN | `10.11.48.120/30` | `10.11.48.121` | N/A | `10.11.48.122` |
 
-![VLSM design lab 03](/writeups/ccna-packet-tracer-writeups/05-ip-subnetting-vlsm/labs/lab-03/vlsm-design.png)
-
 ## Part 2: Assign IP Addresses to Network Devices
 
 ### Step 1: Cấu Hình LAN Interfaces Trên Branch1

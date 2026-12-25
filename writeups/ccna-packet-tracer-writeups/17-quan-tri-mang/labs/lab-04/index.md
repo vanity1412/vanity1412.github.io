@@ -7,77 +7,77 @@ toc: true
 
 [← Quay lại danh sách Quản Trị Mạng](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Quản Trị Mạng |
-| File lab | `10.6.10 Packet Tracer - Back Up Configuration Files.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-04/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-04/`. Ví dụ:
-
-![Topology lab 04](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/topology.png)
-![Instructions lab 04](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 10.6.10 Back Up Configuration Files | Cisco Packet Tracer 9.0 | 98/98 |
 
-## 4. Cấu Hình Từng Bước
+> Router mới thay còn trắng cấu hình. Bản backup nằm trên TFTP server, kéo về rồi backup lại cả cấu hình lẫn IOS.
 
-### Thiết bị 1
+## 1. Sơ Đồ
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/topology.png)
 
-### Thiết bị 2
+## 2. Cho Router Thấy TFTP Server
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+```text
+interface g0/0
+ ip address 172.16.1.1 255.255.255.0
+ no shutdown
+```
 
-## 5. Kiểm Tra Và Bằng Chứng
+![Ping TFTP server](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/ping-tftp.png)
 
-Các lệnh nên dùng cho dạng này:
+Gói đầu bị mất do ARP, bốn gói sau thông.
 
-- `show cdp neighbors detail`
-- `show lldp neighbors detail`
-- `show ntp status`
-- `copy running-config tftp`
+## 3. Khôi Phục Cấu Hình
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+```text
+Router# copy tftp running-config
+Address or name of remote host []? 172.16.1.2
+Source filename []? RTA-confg
+Destination filename [running-config]?
+[OK - 785 bytes]
+RTA#
+```
+
+Dấu nhắc đổi thành `RTA#` là cấu hình đã nạp. `copy` vào running-config chỉ gộp thêm, không bật lại cổng đang tắt:
+
+![Trước khi bật g0/1](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/brief-before.png)
+
+```text
+interface g0/1
+ no shutdown
+```
+
+![Sau khi bật g0/1](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/brief-after.png)
+
+![PCA ping TFTP server](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/pca-ping.png)
+
+## 4. Backup Cấu Hình Và IOS
+
+```text
+hostname RTA-1
+copy running-config startup-config
+```
+
+![Backup cấu hình](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/backup-config.png)
+
+![Nội dung flash](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/flash.png)
+
+![Backup IOS](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/backup-ios.png)
+
+Mỗi dấu `!` là một đợt dữ liệu đã chép xong.
+
+## 5. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-|  |  |  |
+| Khôi phục xong vẫn mất mạng | Cổng còn `administratively down` | `no shutdown` từng cổng |
+| `copy` báo không tìm thấy file | Sai tên, phân biệt hoa thường | Xem tên file trong Services > TFTP |
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+## 6. Kết Quả
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-04/check-results.png)
 
 ---
 

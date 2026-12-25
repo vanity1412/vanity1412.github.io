@@ -7,76 +7,71 @@ toc: true
 
 [← Quay lại danh sách ACL](/writeups/ccna-packet-tracer-writeups/13-acl/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | ACL |
-| File lab | `5.4.12 Packet Tracer - Configure Extended IPv4 ACLs - Scenario 1.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-04/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 5.4.12 Configure Extended IPv4 ACLs, Scenario 1 | Cisco Packet Tracer 9.0 | 100/100 |
+
+> Cùng một server, PC1 chỉ được dùng FTP, PC2 chỉ được dùng web, cả hai đều được ping.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-04/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-04/`. Ví dụ:
-
-![Topology lab 04](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-04/topology.png)
-![Instructions lab 04](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-04/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
-| --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
-
-## 4. Cấu Hình Từng Bước
-
-### Thiết bị 1
-
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show access-lists`
-- `show ip interface`
-- `ping`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
+| Nguồn | Được phép đến server `172.22.34.62` | ACL | Cổng |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| `172.22.34.64/27` (PC1) | FTP, ICMP | `100` | `g0/0` in |
+| `172.22.34.96/28` (PC2) | HTTP, ICMP | `HTTP_ONLY` | `g0/1` in |
 
-## 7. Kết Quả Cuối
+ACL extended biết rõ đích nên đặt sát nguồn.
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+## 2. Cấu Hình Trên R1
+
+```text
+access-list 100 permit tcp 172.22.34.64 0.0.0.31 host 172.22.34.62 eq ftp
+access-list 100 permit icmp 172.22.34.64 0.0.0.31 host 172.22.34.62
+interface g0/0
+ ip access-group 100 in
+
+ip access-list extended HTTP_ONLY
+ permit tcp 172.22.34.96 0.0.0.15 host 172.22.34.62 eq www
+ permit icmp 172.22.34.96 0.0.0.15 host 172.22.34.62
+interface g0/1
+ ip access-group HTTP_ONLY in
+```
+
+Hai wildcard khác nhau vì hai LAN khác kích thước: `/27` là `0.0.0.31`, `/28` là `0.0.0.15`.
+
+## 3. Kiểm Tra
+
+PC1 ping được server nhưng không ping được PC2, vì ACL `100` chỉ cho đến đúng một host:
+
+![PC1 không đến được PC2](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-04/pc1-pc2-blocked.png)
+
+FTP từ PC1 đến được lời nhắc đăng nhập, tức là kết nối đã qua ACL:
+
+![FTP từ PC1](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-04/pc1-ftp.png)
+
+PC2 mở được trang web:
+
+![Web từ PC2](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-04/pc2-web.png)
+
+PC2 dùng FTP thì hết thời gian chờ:
+
+![PC2 bị chặn FTP](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-04/pc2-ftp-blocked.png)
+
+![show access-lists](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-04/r1-acl.png)
+
+## 4. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
+| --- | --- | --- |
+| Web hoặc FTP được nhưng ping không | Thiếu dòng `permit icmp` | Thêm dòng ICMP |
+| Chặn nhầm một phần LAN | Sai wildcard | Tính lại từ subnet mask |
+| Không lọc được gì | Gắn `out` thay vì `in` | `ip access-group ... in` trên cổng LAN |
+
+## 5. Kết Quả
+
+![Check Results](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-04/check-results.png)
 
 ---
 

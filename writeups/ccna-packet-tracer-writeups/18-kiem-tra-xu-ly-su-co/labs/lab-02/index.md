@@ -27,8 +27,6 @@ toc: true
 - Dùng `tracert` và `show ipv6 interface brief` để xác định lỗi IPv6.
 - Sửa cấu hình sai và xác nhận kết nối end-to-end hoạt động.
 
-![Topology lab 02](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/topology.png)
-
 ## 2. Bảng Địa Chỉ
 
 ### 2.1. IPv4
@@ -95,8 +93,6 @@ PC3> ipconfig /all
 | PC1 | `10.10.1.96/27` | `10.10.1.97` | IP PC1 phải cùng subnet với R1 `G0/1`. |
 | PC3 | `10.10.1.16/28` | `10.10.1.17` | IP PC3 phải cùng subnet với R3 `G0/1`. |
 
-![PC IPv4 configuration](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/pc-ipv4-config.png)
-
 ### 4.2. Kiểm tra ping IPv4 ban đầu
 
 ```text
@@ -109,8 +105,6 @@ PC3> ping 10.10.1.126
 | --- | --- | --- |
 | PC1 ping PC3 | Fail | Có lỗi trên đường IPv4 end-to-end. |
 | PC3 ping PC1 | Fail | Lỗi ảnh hưởng hai chiều, cần kiểm tra router trung gian. |
-
-![IPv4 ping failed](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/ipv4-ping-failed.png)
 
 ### 4.3. Dùng traceroute để khoanh vùng lỗi IPv4
 
@@ -128,8 +122,6 @@ PC3> tracert 10.10.1.126
 | --- | --- | --- |
 | PC1 → PC3 | PC1 → R1 → R2 → R3 → PC3 | Nếu dừng trước/ở R2, kiểm tra serial IPv4 trên R2. |
 | PC3 → PC1 | PC3 → R3 → R2 → R1 → PC1 | Nếu dừng trước/ở R2, kiểm tra serial IPv4 trên R2. |
-
-![IPv4 tracert failed](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/ipv4-tracert-failed.png)
 
 ### 4.4. Kiểm tra R1, R2, R3
 
@@ -204,8 +196,6 @@ PC3> tracert 10.10.1.126
 | PC3 ping PC1 | Successful. |
 | `tracert` IPv4 | Đi qua R1, R2, R3 rồi tới PC đích. |
 
-![IPv4 connectivity restored](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/ipv4-connectivity-restored.png)
-
 ## 5. Part 2 - Test and Restore IPv6 Connectivity
 
 ### 5.1. Hoàn thiện địa chỉ IPv6 trên PC2 và PC4
@@ -225,8 +215,6 @@ PC4> ipv6config /all
 | PC2 | `2001:db8:1:1::/64` | R1 `G0/0` | PC2 phải đi gateway ở LAN trái. |
 | PC4 | `2001:db8:1:4::/64` | R3 `G0/0` | PC4 phải đi gateway ở LAN phải. |
 
-![PC IPv6 configuration](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/pc-ipv6-config.png)
-
 ### 5.2. Kiểm tra ping IPv6 ban đầu
 
 ```text
@@ -239,8 +227,6 @@ PC4> ping 2001:db8:1:1::a
 | --- | --- | --- |
 | PC2 ping PC4 | Fail | Có lỗi trên đường IPv6 end-to-end. |
 | PC4 ping PC2 | Fail | Cần kiểm tra gateway hoặc IPv6 trên router. |
-
-![IPv6 ping failed](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/ipv6-ping-failed.png)
 
 ### 5.3. Dùng traceroute để khoanh vùng lỗi IPv6
 
@@ -317,8 +303,6 @@ PC4> tracert 2001:db8:1:1::a
 | PC4 ping PC2 | Successful. |
 | `tracert` IPv6 | Đi qua R1, R2, R3 rồi tới PC đích. |
 
-![IPv6 connectivity restored](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/ipv6-connectivity-restored.png)
-
 ## 6. Lỗi Thường Gặp Và Cách Sửa
 
 | Lỗi | Nguyên nhân | Cách sửa |
@@ -349,6 +333,42 @@ PC4> tracert 2001:db8:1:1::a
 - [ ] Chụp `show ipv6 interface brief` trên R3 sau khi sửa.
 - [ ] Chụp ping thành công PC1 ↔ PC3.
 - [ ] Chụp ping thành công PC2 ↔ PC4.
+
+## 8. Ảnh Chụp Thực Tế
+
+Phần làm được là chẩn đoán từ máy trạm và sửa PC4. Router có mật khẩu nên mình không cấu hình. Sau khi đổi gateway IPv6 của PC4 sang `FE80::3`, PC2 ping PC4 đã thông, nhưng Check Results vẫn chấm mục đó là sai (0/20). Mình chưa xác định được vì sao, có thể do cách công cụ đặt gateway trong Packet Tracer.
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/topology.png)
+
+*Sơ đồ của file lab*
+
+![PC1 ping PC3: R1 báo Destination host unreachable](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/pc1-ping-pc3.png)
+
+*PC1 ping PC3: R1 báo Destination host unreachable*
+
+![Tracert dừng ở 10.10.1.97, tức R1](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/pc1-tracert.png)
+
+*Tracert dừng ở 10.10.1.97, tức R1*
+
+![PC4 trước khi sửa: gateway FE80::2](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/pc4-truoc.png)
+
+*PC4 trước khi sửa: gateway FE80::2*
+
+![PC2 ping PC4 trước khi sửa: mất gói](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/pc2-ping-truoc.png)
+
+*PC2 ping PC4 trước khi sửa: mất gói*
+
+![PC4 sau khi đổi gateway sang FE80::3](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/pc4-sau.png)
+
+*PC4 sau khi đổi gateway sang FE80::3*
+
+![PC2 ping PC4 thành công](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/pc2-ping-sau.png)
+
+*PC2 ping PC4 thành công*
+
+![Check Results: còn thiếu địa chỉ S0/0/0 của R2 và mục gateway IPv6 của PC4](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-02/check-results.png)
+
+*Check Results: còn thiếu địa chỉ S0/0/0 của R2 và mục gateway IPv6 của PC4*
 
 ---
 

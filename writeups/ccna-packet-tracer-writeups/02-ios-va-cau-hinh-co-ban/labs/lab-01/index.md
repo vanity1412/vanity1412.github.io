@@ -139,8 +139,6 @@ ping 172.16.20.138     ! PC1 → PC2
 ping 64.100.1.1        ! PC1/PC2 → Dual Stack Server
 ```
 
-![Ping PC1 to PC2 and server](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-01/ping-pc1-pc2-server.png)
-
 ---
 
 ## 4. Part 2: Configure IPv6 Addressing
@@ -230,9 +228,6 @@ Trên PC3 và PC4 (**Desktop → Command Prompt**):
 ping 2001:db8:c0de:13::a    ! PC3 → PC4
 ping 2001:db8:100:1::a      ! PC3/PC4 → Dual Stack Server
 ```
-
-![Ping PC3 to PC4 and server](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-01/ping-pc3-pc4-server.png)
-
 
 ---
 

@@ -5,139 +5,81 @@ permalink: /writeups/ccna-packet-tracer-writeups/14-nat-pat/theory/
 toc: true
 ---
 
-## Phần 1: Tổng quan về chủ đề
+Những điều cần nắm trước khi làm các lab NAT trong track.
 
-Chủ đề **NAT và PAT** trong CCNA giúp người học hiểu cách một mảng kiến thức mạng vận hành trong Packet Tracer và trong mạng doanh nghiệp nhỏ. Trọng tâm của track này là dịch địa chỉ IPv4 bằng static NAT, dynamic NAT, PAT overload, port forwarding, inside/outside và translation table. Nếu chỉ làm theo từng bước của lab, bạn có thể hoàn thành bài nhưng vẫn chưa nhìn ra logic chung. Vì vậy trang này gom lại kiến thức nền, quy trình kiểm tra và các lỗi lặp lại trong toàn bộ lab của track.
+## 1. NAT Làm Gì
 
-Về roadmap, hãy học theo thứ tự từ quan sát đến cấu hình, rồi từ cấu hình đến troubleshooting. Lab đầu thường giúp nhận diện hiện tượng hoặc công nghệ, các lab giữa đi vào cấu hình chi tiết, còn lab cuối thường yêu cầu triển khai tổng hợp hoặc sửa lỗi. Khi đọc một lab, luôn tự hỏi: traffic đi từ đâu đến đâu, thiết bị nào quyết định đường đi, lệnh nào chứng minh trạng thái đúng, và lỗi nào có thể làm kết quả sai.
+NAT đổi địa chỉ IP trong header khi gói đi qua router biên, thường là đổi địa chỉ private (`10/8`, `172.16/12`, `192.168/16`) thành địa chỉ public để ra Internet.
 
-Chủ đề này cũng liên hệ với các phần CCNA khác như IP addressing, switching, routing, security, wireless, quản trị mạng và troubleshooting. Một cấu hình nhỏ sai interface, sai gateway, sai VLAN, sai route, sai policy hoặc thiếu service phụ trợ đều có thể làm toàn bộ kết nối thất bại.
+## 2. Bốn Tên Địa Chỉ
 
-## Phần 2: Các khái niệm cốt lõi
-
-- **NAT dịch private IPv4 sang public IPv4**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **Inside local, inside global, outside local, outside global**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **Static NAT ánh xạ 1-1**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **Dynamic NAT dùng pool public**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **PAT overload nhiều host qua một IP bằng port**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **Port forwarding publish dịch vụ nội bộ ra ngoài**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-
-| Khái niệm | Ý nghĩa | Cách kiểm chứng |
+| Tên | Là địa chỉ của | Nhìn từ |
 | --- | --- | --- |
-| NAT dịch private IPv4 sang public IPv4 | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-| Inside local, inside global, outside local, outside global | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-| Static NAT ánh xạ 1-1 | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-| Dynamic NAT dùng pool public | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-| PAT overload nhiều host qua một IP bằng port | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-| Port forwarding publish dịch vụ nội bộ ra ngoài | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
+| Inside local | Máy bên trong | Mạng trong (thường là private) |
+| Inside global | Máy bên trong | Mạng ngoài (địa chỉ sau khi dịch) |
+| Outside global | Máy bên ngoài | Mạng ngoài |
+| Outside local | Máy bên ngoài | Mạng trong |
 
-> **💡 Lưu ý**: Đừng học thuộc lệnh một cách rời rạc. Với mỗi khái niệm, hãy biết nó giải quyết vấn đề gì, nằm ở lớp nào, và output đúng phải trông như thế nào.
+Mẹo: **inside/outside** là máy đó ở đâu, **local/global** là đang nhìn từ đâu.
 
-## Phần 3: Nguyên lý hoạt động & quy trình
+## 3. Ba Kiểu NAT
 
-Quy trình chung khi làm các lab trong track này:
-
-1. Đọc topology, xác định thiết bị, interface và vai trò từng đoạn mạng.
-2. Ghi lại bảng thông số cần cấu hình: địa chỉ, VLAN, route, policy, service hoặc tham số bảo mật.
-3. Cấu hình phần nền trước, ví dụ hostname, interface, IP, VLAN, gateway hoặc service bắt buộc.
-4. Cấu hình tính năng chính của chủ đề.
-5. Kiểm tra local bằng lệnh show hoặc GUI Packet Tracer.
-6. Kiểm tra end-to-end bằng ping, traceroute, web/client test hoặc bảng trạng thái.
-7. Nếu lỗi, khoanh vùng theo lớp: physical -> data link -> network -> service/policy.
-8. Lưu cấu hình và ghi lại bằng chứng hoàn thành.
-
-| Giai đoạn | Câu hỏi cần trả lời | Bằng chứng mong muốn |
+| Kiểu | Ánh xạ | Dùng khi |
 | --- | --- | --- |
-| Thiết kế | Thiết bị/interface nào tham gia? | Topology và bảng yêu cầu rõ ràng |
-| Cấu hình | Lệnh đã nhập đúng mode và đúng interface chưa? | show running-config hoặc GUI đúng |
-| Trạng thái | Link, protocol hoặc service đã hoạt động chưa? | Output show đúng kỳ vọng |
-| Kiểm tra | Traffic thật có đi được không? | Ping/traceroute/client test thành công |
-| Debug | Lỗi nằm ở lớp nào? | Sửa một điểm rồi kiểm tra lại |
+| Static | Một - một, cố định | Server cần được truy cập từ ngoài vào |
+| Dynamic | Một - một, lấy từ pool | Có nhiều IP public. Hết pool thì máy sau không ra được |
+| PAT (overload) | Nhiều - một, phân biệt bằng port | Mạng gia đình và văn phòng |
 
-## Phần 4: Công thức & cách tính toán
+## 4. Cấu Hình
 
-Các lab trong track này thường dùng các quy tắc kiểm tra hơn là công thức toán học thuần túy. Bảng dưới là bộ quy tắc nên áp dụng:
+Bước nào cũng cần đánh dấu cổng trong và ngoài:
 
-| Quy tắc | Cách áp dụng |
+```text
+interface g0/0
+ ip nat inside
+interface s0/0/0
+ ip nat outside
+```
+
+Static:
+
+```text
+ip nat inside source static 172.16.16.1 64.100.50.1
+```
+
+Dynamic (ACL chỉ dùng để **chọn** địa chỉ nào được dịch):
+
+```text
+access-list 1 permit 172.16.0.0 0.0.255.255
+ip nat pool MYPOOL 209.165.76.196 209.165.76.199 netmask 255.255.255.252
+ip nat inside source list 1 pool MYPOOL
+```
+
+PAT, dùng pool hoặc IP của cổng ra:
+
+```text
+ip nat inside source list 1 pool MYPOOL overload
+ip nat inside source list 1 interface s0/0/0 overload
+```
+
+## 5. Kiểm Tra
+
+| Lệnh | Cho biết |
 | --- | --- |
-| Kiểm tra từ gần đến xa | Host -> gateway -> next-hop -> remote host/service |
-| So khớp hai đầu | Trunk, EtherChannel, WAN, neighbor, WLAN hoặc NAT phải khớp logic |
-| Xác định chiều traffic | Ghi rõ source, destination, ingress interface và egress interface |
-| Ưu tiên trạng thái trước nội dung | Interface/service phải up trước khi debug rule chi tiết |
-| Đọc bảng trạng thái | Neighbor, route, binding, translation, session hoặc association là bằng chứng vận hành |
+| `show ip nat translations` | Bảng dịch hiện tại |
+| `show ip nat statistics` | Số lần dịch, cổng inside/outside, pool |
+| `clear ip nat translation *` | Xóa các mục dynamic |
 
-Các lệnh/công cụ thường gặp:
+Bảng dynamic chỉ có dòng khi đã có traffic. Muốn xem thì ping trước.
 
-~~~text
-ip nat inside
-ip nat outside
-ip nat inside source static
-ip nat pool
-ip nat inside source list pool
-ip nat inside source list interface overload
-show ip nat translations
-show ip nat statistics
-clear ip nat translation *
-~~~
-## Phần 5: Các trường hợp thường gặp
+## 6. Lỗi Hay Gặp
 
-- **Cấu hình đúng ý nhưng sai interface**: đối chiếu topology và tên port trước khi sửa.
-- **Local test thành công nhưng end-to-end fail**: kiểm tra gateway, route, policy, NAT, ACL, trunk, service hoặc controller ở giữa đường đi.
-- **Output không đúng kỳ vọng**: so sánh show running-config với yêu cầu lab thay vì xóa cấu hình hàng loạt.
-- **Lab có thiết bị cấu hình sẵn**: đọc phần đã có trước khi ghi đè.
-- **Ping fail lần đầu**: có thể do ARP/ND hoặc convergence; kiểm tra trạng thái rồi thử lại có kiểm soát.
-- **Packet Tracer chưa đạt điểm**: ngoài connectivity, hãy kiểm tra tên thiết bị, mô tả interface, password, lưu cấu hình và các yêu cầu nhỏ.
+1. Thiếu hoặc đặt ngược `ip nat inside` / `ip nat outside`.
+2. ACL chọn thiếu subnet.
+3. Pool cạn khi dùng dynamic NAT không overload.
+4. Mạng ngoài không có route về dải địa chỉ global.
 
-## Phần 6: Lỗi thường gặp & cách debug
+## 7. Tham Khảo
 
-| Lỗi thường gặp | Cách phát hiện | Cách sửa |
-| --- | --- | --- |
-| Đánh dấu nhầm inside/outside interface | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-| ACL NAT không match mạng inside | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-| Pool public sai hoặc hết địa chỉ | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-| Thiếu overload khi cần PAT | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-| Static NAT trùng dynamic pool | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-| Không tạo traffic nên bảng translation trống | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-
-Checklist troubleshooting:
-
-| Bước | Việc cần làm | Công cụ/lệnh |
-| ---: | --- | --- |
-| 1 | Xác định source, destination và triệu chứng | Ghi test case cụ thể |
-| 2 | Kiểm tra vật lý/interface | `show ip interface brief`, `show interfaces`, trạng thái port |
-| 3 | Kiểm tra cấu hình local | show running-config, bảng địa chỉ, GUI config |
-| 4 | Kiểm tra tính năng chính | Lệnh show chuyên biệt theo chủ đề |
-| 5 | Kiểm tra traffic | `ping`, `traceroute`, web/client test |
-| 6 | Sửa từng thay đổi nhỏ | Test lại sau mỗi lần sửa |
-
-> **⚠️ Cảnh báo**: Không sửa nhiều thứ cùng lúc. Nếu sửa hàng loạt, bạn sẽ khó biết thay đổi nào thật sự giải quyết lỗi.
-
-## Phần 7: Best practices & tips
-
-> **✅ Best Practice**: Trước khi nhập lệnh, hãy viết bảng nhỏ gồm thiết bị, interface, thông số cần cấu hình, lệnh kiểm tra và kết quả mong muốn.
-
-Luôn kiểm tra từ gần đến xa. Nếu host chưa ping được gateway, chưa cần xem router ở xa. Nếu trunk chưa mang VLAN, chưa cần debug default gateway. Nếu NAT chưa có translation, hãy tạo traffic đúng ACL NAT trước. Nếu OSPF chưa có neighbor, đừng vội chỉnh cost. Cách suy nghĩ này giúp bạn làm lab nhanh hơn và giống quy trình của network engineer thực tế.
-
-Khi hoàn tất, lưu cấu hình, chụp hoặc ghi lại output quan trọng. Những bằng chứng như show, bảng route, bảng VLAN, NAT translation, DHCP binding, OSPF neighbor hoặc ping/traceroute thành công sẽ giúp bạn ôn lại rất nhanh.
-
-## Phần 8: Liên kết với các lab
-
-| Lab | File |
-| --- | --- |
-| 6.2.7 Packet Tracer - Investigate NAT Operation | `labs/lab-01/index.md` |
-| 6.4.5 Packet Tracer - Configure Static NAT | `labs/lab-02/index.md` |
-| 6.5.6 Packet Tracer - Configure Dynamic NAT | `labs/lab-03/index.md` |
-| 6.6.7 Packet Tracer - Configure PAT | `labs/lab-04/index.md` |
-| 6.8.1 Packet Tracer - Configure NAT for IPv4 | `labs/lab-05/index.md` |
-| Dynamic_nat | `labs/lab-06/index.md` |
-| nat_port | `labs/lab-07/index.md` |
-| static_nat | `labs/lab-08/index.md` |
-
-Thứ tự học đề xuất là đi đúng thứ tự lab trong track. Lab đầu xây nền tảng, lab giữa luyện cấu hình, lab cuối thường là bài tổng hợp hoặc thử thách nâng cao.
-
-## Phần 9: Tài liệu tham khảo
-
-- Cisco Networking Academy Packet Tracer activities trong track này.
-- Cisco IOS Command Reference và Cisco configuration guides theo chủ đề.
-- Cisco Packet Tracer documentation.
-- Các chuẩn/RFC phổ biến khi liên quan: IEEE 802.1Q, IEEE 802.11, RFC 2131 DHCP, RFC 2328 OSPFv2, RFC 3022 NAT, RFC 5905 NTP.
+- Đề bài Packet Tracer 6.2 – 6.8 của Cisco Networking Academy.
+- [RFC 3022 - Traditional IP Network Address Translator](https://www.rfc-editor.org/rfc/rfc3022)

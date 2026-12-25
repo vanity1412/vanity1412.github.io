@@ -7,77 +7,48 @@ toc: true
 
 [← Quay lại danh sách Quản Trị Mạng](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Quản Trị Mạng |
-| File lab | `10.2.6  Packet Tracer - Use LLDP to Map a Network.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-02/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-02/`. Ví dụ:
-
-![Topology lab 02](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-02/topology.png)
-![Instructions lab 02](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-02/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 10.2.6 Use LLDP to Map a Network | Cisco Packet Tracer 9.0 | Chưa thực hành |
 
-## 4. Cấu Hình Từng Bước
+> Giống bài CDP nhưng dùng LLDP, chuẩn mở IEEE 802.1AB. Mình chưa làm, nên bên dưới chỉ là hướng làm, chưa có ảnh hay kết quả.
 
-### Thiết bị 1
+## 1. Mục Tiêu
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+- Trên Edge: tắt CDP, bật LLDP, cổng `g0/0` chỉ nhận không gửi.
+- SSH sang văn phòng chi nhánh `209.165.200.10`.
+- Bật LLDP trên RBO-Edge, tắt hẳn ở cổng ra Internet.
+- Lần theo từng hàng xóm để hoàn thành bảng địa chỉ.
 
-### Thiết bị 2
+Tài khoản và mật khẩu có trong phần đề của file lab.
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+## 2. Các Lệnh Chính
 
-## 5. Kiểm Tra Và Bằng Chứng
+```text
+! Edge
+no cdp run
+lldp run
+interface g0/0
+ no lldp transmit
 
-Các lệnh nên dùng cho dạng này:
+! RBO-Edge
+lldp run
+interface g0/0
+ no lldp transmit
+ no lldp receive
 
-- `show cdp neighbors detail`
-- `show lldp neighbors detail`
-- `show ntp status`
-- `copy running-config tftp`
+show lldp neighbors
+show lldp neighbors detail
+```
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+`transmit` và `receive` bật tắt độc lập theo từng cổng, khác CDP chỉ có một công tắc `cdp enable`.
+
+## 3. Lỗi Thường Gặp
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+| `% LLDP is not enabled` | Chưa bật toàn cục | `lldp run` |
+| S1 không thấy Edge | Đúng theo đề, vì Edge đã `no lldp transmit` | Không cần sửa |
 
 ---
 

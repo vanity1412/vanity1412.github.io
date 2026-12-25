@@ -7,76 +7,77 @@ toc: true
 
 [← Quay lại danh sách STP Và EtherChannel](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | STP Và EtherChannel |
-| File lab | `6.2.4 Packet Tracer - Configure EtherChannel.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-02/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-02/`. Ví dụ:
-
-![Topology lab 02](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-02/topology.png)
-![Instructions lab 02](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-02/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 6.2.4 Configure EtherChannel | Cisco Packet Tracer 9.0 | 100/100 |
 
-## 4. Cấu Hình Từng Bước
+> Ba switch, ba EtherChannel: một nhóm PAgP, hai nhóm LACP.
 
-### Thiết bị 1
+## 1. Yêu Cầu
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-02/topology.png)
 
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show spanning-tree`
-- `show etherchannel summary`
-- `show interfaces trunk`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
+| Nhóm | Giữa | Cổng | Mode |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| 1 | S1 - S3 | `f0/21`, `f0/22` | PAgP, `desirable` cả hai đầu |
+| 2 | S1 - S2 | `g0/1`, `g0/2` | LACP, `active` cả hai đầu |
+| 3 | S2 - S3 | `f0/23`, `f0/24` | LACP, S2 `passive`, S3 `active` |
 
-## 7. Kết Quả Cuối
+## 2. Cấu Hình
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+```text
+! S1 (S2, S3 làm tương tự theo bảng)
+hostname S1
+interface range f0/21 - 22 , g0/1 - 2
+ switchport mode trunk
+interface range f0/21 - 22
+ shutdown
+ channel-group 1 mode desirable
+ no shutdown
+interface port-channel 1
+ switchport mode trunk
+interface range g0/1 - 2
+ shutdown
+ channel-group 2 mode active
+ no shutdown
+interface port-channel 2
+ switchport mode trunk
+```
+
+Trình chấm tính cả `hostname`. Lần chạy đầu mình bỏ qua ba lệnh này và chỉ được 97/100.
+
+## 3. Kiểm Tra
+
+![S1](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-02/s1-summary.png)
+
+![S2](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-02/s2-summary.png)
+
+`SU` là nhóm Layer 2 đang chạy, `P` là cổng đã vào nhóm.
+
+## 4. STP Trên EtherChannel
+
+```text
+spanning-tree vlan 1 root primary
+```
+
+![STP trên S1](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-02/s1-stp-after.png)
+
+STP nhìn cả nhóm như một cổng, nên không khóa dây nào bên trong. Cost của Po2 (hai cổng Gigabit) là `3`, của Po1 (hai cổng FastEthernet) là `12`.
+
+![Cấu hình priority](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-02/s1-stp-config.png)
+
+Trong file mình mở, S1 đã có priority `24576` từ trước khi gõ lệnh trên.
+
+## 5. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
+| --- | --- | --- |
+| Nhóm ở trạng thái `SD`, cổng `I` | Hai đầu khác giao thức hoặc đều bị động | Ghép `desirable` hoặc `active` |
+| Cổng bị `s` | Cấu hình trunk giữa các cổng thành viên lệch nhau | Cấu hình bằng `interface range` |
+
+## 6. Kết Quả
+
+![Check Results](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-02/check-results.png)
 
 ---
 

@@ -26,8 +26,6 @@ toc: true
 - Sửa địa chỉ IPv6 sai nếu phát hiện trên interface của R2.
 - Kiểm tra kết nối từ các PC đến nhau và đến Dual Stack Server.
 
-![Topology lab 01](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-01/topology.png)
-
 ## 2. Bảng Địa Chỉ IP
 
 ### IPv4
@@ -87,8 +85,6 @@ R1# show ip interface brief | exclude unassigned
 | GigabitEthernet0/0/1 | `172.16.20.129`, trạng thái `up/up` |
 | Serial0/1/0 | `209.165.200.225`, trạng thái `up/up` |
 
-![R1 show ip interface brief](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-01/r1-show-ip-interface-brief.png)
-
 ### Step 2 - Sửa lỗi địa chỉ hoặc trạng thái cổng nếu có
 
 ```text
@@ -136,8 +132,6 @@ end
 copy running-config startup-config
 ```
 
-![R1 show ip route](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-01/r1-show-ip-route.png)
-
 ### Step 4 - Kiểm tra description và thông tin interface
 
 ```text
@@ -149,8 +143,6 @@ R1# show interface g0/0/0 | include duplex|media
 | --- | --- |
 | Circuit ID nằm ở đâu? | Nằm trong dòng `Description` của interface, ghi đúng theo output thực tế trong Packet Tracer |
 | Duplex / speed / media type của G0/0/0 | Thường hiển thị dạng `Full-duplex`, tốc độ link, `media type is RJ45` |
-
-![R1 interface detail](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-01/r1-interface-detail.png)
 
 ### Kiểm tra cuối Part 1
 
@@ -171,8 +163,6 @@ ping 64.100.1.10
 | PC1 ping Dual Stack Server IPv4 | Thành công |
 | PC2 ping Dual Stack Server IPv4 | Thành công |
 
-![PC IPv4 ping test](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-01/pc-ipv4-ping-test.png)
-
 ## 5. Part 2 - Verify IPv6 Directly Connected Networks
 
 ### Step 1 - Kiểm tra interface IPv6 trên R2
@@ -188,8 +178,6 @@ R2# show ipv6 interface brief
 | GigabitEthernet0/0/0 | `2001:DB8:C0DE:12::1/64`, trạng thái `up/up` |
 | GigabitEthernet0/0/1 | `2001:DB8:C0DE:13::1/64`, trạng thái `up/up` |
 | Serial0/1/1 | `2001:DB8:C0DE:11::1/64`, trạng thái `up/up` |
-
-![R2 show ipv6 interface brief](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-01/r2-show-ipv6-interface-brief.png)
 
 ### Step 2 - Sửa địa chỉ IPv6 sai nếu có
 
@@ -244,8 +232,6 @@ end
 copy running-config startup-config
 ```
 
-![R2 show ipv6 route](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-01/r2-show-ipv6-route.png)
-
 ### Step 4 - Lọc running-config để kiểm tra IPv6
 
 ```text
@@ -256,8 +242,6 @@ R2# show running-config | include ipv6|interface
 | --- | --- |
 | Mỗi Gigabit interface có bao nhiêu IPv6 address? | 2 địa chỉ: 1 global unicast `2001:.../64` và 1 link-local `fe80::2` |
 | Trạng thái interface đúng là gì? | `[up/up]` trong `show ipv6 interface brief` |
-
-![R2 IPv6 running config filter](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-01/r2-ipv6-running-config-filter.png)
 
 ### Kiểm tra cuối Part 2
 
@@ -277,8 +261,6 @@ ping 2001:db8:100:1::a
 | PC4 ping PC3 IPv6 | Thành công |
 | PC3 ping Dual Stack Server IPv6 | Thành công |
 | PC4 ping Dual Stack Server IPv6 | Thành công |
-
-![PC IPv6 ping test](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-01/pc-ipv6-ping-test.png)
 
 ## 6. Lỗi Gặp Phải Và Cách Sửa
 

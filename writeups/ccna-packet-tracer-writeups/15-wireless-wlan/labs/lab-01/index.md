@@ -7,77 +7,15 @@ toc: true
 
 [← Quay lại danh sách Wireless Và WLAN](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Wireless Và WLAN |
-| File lab | `13.1.10 Packet Tracer - Configure a Wireless Network.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-01/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-01/`. Ví dụ:
-
-![Topology lab 01](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/labs/lab-01/topology.png)
-![Instructions lab 01](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/labs/lab-01/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 13.1.10 Packet Tracer - Configure a Wireless Network | Cisco Packet Tracer 9.0 | Chưa thực hành |
 
-## 4. Cấu Hình Từng Bước
+> Bài này phải tự nhập mật khẩu (đăng nhập, SSH hoặc khóa Wi-Fi). Mình chưa làm, nên trang chưa có ảnh hay kết quả.
 
-### Thiết bị 1
+## Mục Tiêu
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `Client association`
-- `IP received`
-- `ping gateway`
-- `WLC status screen`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+Cấu hình router không dây: địa chỉ, DHCP, SSID, bảo mật, rồi cho máy trạm kết nối. Yêu cầu chi tiết nằm trong cửa sổ Instructions của file lab.
 
 ---
 

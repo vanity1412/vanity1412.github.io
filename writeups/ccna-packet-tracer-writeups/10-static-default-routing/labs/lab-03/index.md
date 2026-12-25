@@ -26,8 +26,6 @@ toc: true
 - Sửa static route IPv6 và default route IPv6.
 - Kiểm tra end-to-end connectivity giữa PC1, PC2 và Server.
 
-![Topology lab 03](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/topology.png)
-
 ## 2. Bảng Địa Chỉ IP
 
 ### IPv4 Addressing Table
@@ -114,8 +112,6 @@ R3# show running-config | include ipv6 route
 ```
 
 > **Lưu ý:** Khi troubleshoot static route, không chỉ nhìn `show ip route`. Cần đối chiếu cả `show running-config | include ip route` vì có route sai cú pháp hoặc sai next-hop nhưng không xuất hiện trong routing table.
-
-![Route check lab 03](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/route-check.png)
 
 ### Step 2: Documentation Table
 
@@ -213,8 +209,6 @@ R3# show ip route
 S* 0.0.0.0/0 [1/0] via 172.31.1.197
 ```
 
-![IPv4 route result lab 03](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/ipv4-route-result.png)
-
 ### Step 2: Kiểm tra routing table IPv6
 
 ```text
@@ -243,8 +237,6 @@ S   ::/0 [1/0]
      via 2001:DB8:4::197
 ```
 
-![IPv6 route result lab 03](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/ipv6-route-result.png)
-
 ### Step 3: Ping kiểm tra IPv4 từ PC1
 
 ```text
@@ -256,8 +248,6 @@ PC1> ping 172.31.1.190
 | --- | --- |
 | `ping 172.31.0.254` | PC1 ping được PC2 |
 | `ping 172.31.1.190` | PC1 ping được Server |
-
-![PC1 IPv4 ping lab 03](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/pc1-ipv4-ping.png)
 
 ### Step 4: Ping kiểm tra IPv6 từ PC1
 
@@ -271,8 +261,6 @@ PC1> ping 2001:DB8:5::190
 | `ping 2001:DB8:3::254` | PC1 ping được PC2 bằng IPv6 |
 | `ping 2001:DB8:5::190` | PC1 ping được Server bằng IPv6 |
 
-![PC1 IPv6 ping lab 03](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/pc1-ipv6-ping.png)
-
 ### Step 5: Ping kiểm tra ngược từ Server
 
 ```text
@@ -283,8 +271,6 @@ Server> ping 2001:DB8:3::254
 ```
 
 > **Lưu ý:** Ping một chiều thành công chưa đủ. Với static route, phải kiểm tra cả chiều đi và chiều về vì route hồi đáp sai cũng làm ping fail.
-
-![Server ping result lab 03](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/server-ping-result.png)
 
 ## 7. Lỗi Gặp Phải Và Cách Sửa
 
@@ -321,6 +307,50 @@ Checklist ảnh minh chứng:
 - [ ] `pc1-ipv6-ping.png`
 - [ ] `server-ping-result.png`
 - [ ] `check-results.png`
+
+## 9. Ảnh Chụp Thực Tế
+
+Chạy trong Packet Tracer 9.0. File lab này khóa nút Check Results (bấm vào hiện hộp "Interface Locked"), nên bài không có điểm số; bằng chứng là bảng route trước, sau và kết quả ping. Lỗi IPv4 nhìn thấy trong ảnh: R1 sai next hop của default route, R2 đảo next hop của hai route, R3 sai subnet mask. Ngoài ra R2 có một route IPv6 gõ nhầm `2001:DB6:1::/64`, R3 thiếu route IPv6 về LAN 1, và cổng S0/0/1 trên R2, R3 đang shutdown.
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/topology.png)
+
+*Sơ đồ của file lab*
+
+![R1 trước khi sửa: next hop 172.31.1.195](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/r1-truoc.png)
+
+*R1 trước khi sửa: next hop 172.31.1.195*
+
+![R2 trước khi sửa](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/r2-truoc.png)
+
+*R2 trước khi sửa*
+
+![R3 trước khi sửa: route /28](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/r3-truoc.png)
+
+*R3 trước khi sửa: route /28*
+
+![R1 sau khi sửa](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/r1-sau.png)
+
+*R1 sau khi sửa*
+
+![R2 sau khi sửa](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/r2-sau.png)
+
+*R2 sau khi sửa*
+
+![R3 sau khi sửa](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/r3-sau.png)
+
+*R3 sau khi sửa*
+
+![PC1 ping PC2](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/ping-pc2.png)
+
+*PC1 ping PC2*
+
+![PC1 ping Server qua IPv4](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/ping-server.png)
+
+*PC1 ping Server qua IPv4*
+
+![PC1 ping Server qua IPv6](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-03/ping-server6.png)
+
+*PC1 ping Server qua IPv6*
 
 ---
 

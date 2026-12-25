@@ -25,7 +25,7 @@ Ghi chú khái niệm WAN và cách đọc kết nối giữa các mạng ở ph
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [7.6.1 Packet Tracer - WAN Concepts](/writeups/ccna-packet-tracer-writeups/19-wan/lab-01/) | PKA | Chưa viết chi tiết |
+| 1 | [7.6.1 Packet Tracer - WAN Concepts](/writeups/ccna-packet-tracer-writeups/19-wan/lab-01/) | PKA | Hoàn thành |
 
 ---
 

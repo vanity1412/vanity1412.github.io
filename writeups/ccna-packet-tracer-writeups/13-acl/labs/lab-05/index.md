@@ -7,76 +7,83 @@ toc: true
 
 [← Quay lại danh sách ACL](/writeups/ccna-packet-tracer-writeups/13-acl/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | ACL |
-| File lab | `5.4.13 Packet Tracer - Configure Extended IPv4 ACLs - Scenario 2.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-05/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 5.4.13 Configure Extended IPv4 ACLs, Scenario 2 | Cisco Packet Tracer 9.0 | 100/100 (xem mục 4) |
+
+> Ba máy trong một LAN, mỗi máy bị cấm một dịch vụ đến hai server ngoài Internet. Bài này có một chỗ trình chấm không khớp với đề.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-05/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-05/`. Ví dụ:
-
-![Topology lab 05](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-05/topology.png)
-![Instructions lab 05](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-05/instructions.png)
-
-| Thành phần | Ghi chú |
+| Máy | Bị chặn đến `64.101.255.254` và `64.103.255.254` |
 | --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+| PC1 `172.31.1.101` | HTTP, HTTPS |
+| PC2 `172.31.1.102` | FTP |
+| PC3 `172.31.1.103` | ICMP |
 
-## 3. Kế Hoạch Làm Bài
+Mọi traffic còn lại được đi qua. ACL đặt ở `g0/0` của RT1, chiều `in`.
 
-| Bước | Việc cần làm | Ghi chú |
+## 2. Cấu Hình Trên RT1
+
+```text
+ip access-list extended LimitedAccess
+ deny tcp host 172.31.1.101 host 64.101.255.254 eq 80
+ deny tcp host 172.31.1.101 host 64.101.255.254 eq 443
+ deny tcp host 172.31.1.101 host 64.103.255.254 eq 80
+ deny tcp host 172.31.1.101 host 64.103.255.254 eq 443
+ deny tcp host 172.31.1.102 host 64.101.255.254 eq 21
+ deny tcp host 172.31.1.102 host 64.103.255.254 eq 21
+ deny icmp host 172.31.1.103 host 64.101.255.254
+ deny icmp host 172.31.1.103 host 64.103.255.254
+ permit ip any any
+interface g0/0
+ ip access-group LimitedAccess in
+```
+
+## 3. Kiểm Tra
+
+PC1 mở web thì hết thời gian chờ, PC2 mở được:
+
+![PC1 bị chặn web](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-05/pc1-web-blocked.png)
+
+![PC2 vào được web](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-05/pc2-web-ok.png)
+
+PC2 dùng FTP bị chặn:
+
+![PC2 bị chặn FTP](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-05/pc2-ftp-blocked.png)
+
+PC3 ping bị chặn:
+
+![PC3 bị chặn ping](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-05/pc3-ping-blocked.png)
+
+![show access-lists](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-05/rt1-acl.png)
+
+## 4. Trình Chấm Đòi Thêm ACL Tên `ACL`
+
+Đề bảo đặt tên `LimitedAccess`, nhưng file `.pka` chấm như sau trên Packet Tracer 9.0:
+
+| Cấu hình | Mục ACL (80 điểm) | Mục gắn vào cổng (20 điểm) |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| Chỉ có `LimitedAccess` | Sai | Đúng |
+| Chỉ có `ACL` | Đúng | Sai |
 
-## 4. Cấu Hình Từng Bước
+Mục thứ nhất tìm ACL tên `ACL`, mục thứ hai tìm `LimitedAccess` trên cổng. Để đủ điểm, tạo thêm một ACL tên `ACL` với đúng chín dòng trên, còn cổng vẫn gắn `LimitedAccess`. ACL `ACL` không gắn vào đâu nên không ảnh hưởng gói tin. Ngoài thực tế chỉ cần `LimitedAccess`.
 
-### Thiết bị 1
+Ảnh ping, web và FTP ở mục 3 chụp khi cổng gắn ACL tên `ACL`, có cùng nội dung. Ảnh `show access-lists` chụp sau khi đã đổi sang `LimitedAccess`.
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+## 5. Lỗi Thường Gặp Và Cách Sửa
 
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show access-lists`
-- `show ip interface`
-- `ping`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-|  |  |  |
+| Mất toàn bộ Internet | Thiếu `permit ip any any` | Thêm dòng cuối |
+| Chỉ chặn được một server | Thiếu dòng cho server còn lại | Mỗi dịch vụ cần một dòng cho mỗi server |
+| Điểm 80 hoặc 20 | Lệch tên ACL như mục 4 | Xem mục 4 |
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+## 6. Kết Quả
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-05/check-results.png)
 
 ---
 

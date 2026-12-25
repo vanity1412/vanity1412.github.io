@@ -29,8 +29,6 @@ toc: true
 - Lưu running-config vào NVRAM.
 - Tùy chọn: sao lưu startup-config vào flash.
 
-![Topology lab 05](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-05/topology.png)
-
 ## 2. Topology Overview
 
 | Khu vực | Thiết bị | Nhận xét |
@@ -54,8 +52,6 @@ toc: true
 | Ứng dụng trên PCA | Desktop → Terminal |
 | Terminal setting | Giữ mặc định, chọn OK |
 
-![Console connection](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-05/console-connection.png)
-
 ### Step 2 - Kiểm tra cấu hình mặc định
 
 ```text
@@ -75,8 +71,6 @@ Router# show startup-config
 | Vì sao báo `startup-config is not present`? | Vì router chưa được lưu cấu hình vào NVRAM bằng lệnh `copy running-config startup-config` |
 
 > **Lưu ý:** Số lượng interface có thể khác nếu Packet Tracer dùng model router khác. Trong bài này, kiểm tra trực tiếp bằng `show running-config` hoặc `show ip interface brief`.
-
-![Show running config default](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-05/show-run-default.png)
 
 ## 4. Part 2 - Configure and Verify the Initial Router Configuration
 
@@ -98,8 +92,6 @@ R1(config)# end
 ```
 
 > **Lưu ý:** `enable secret` có độ ưu tiên cao hơn `enable password`. Khi cả hai cùng tồn tại, IOS sẽ yêu cầu mật khẩu `enable secret` để vào privileged EXEC mode.
-
-![Configure R1 initial settings](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-05/configure-r1-initial-settings.png)
 
 ### Step 2 - Kiểm tra cấu hình trên R1
 
@@ -131,8 +123,6 @@ line con 0
  login
 ```
 
-![Show running config after initial setup](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-05/show-run-after-config.png)
-
 ### Step 3 - Kiểm tra banner và mật khẩu console
 
 ```text
@@ -159,8 +149,6 @@ Password:
 
 > **Lưu ý:** `service password-encryption` giúp tránh lộ mật khẩu trực tiếp khi xem cấu hình, nhưng mã hóa type 7 không phải cơ chế bảo mật mạnh. Với privileged EXEC nên ưu tiên `enable secret`.
 
-![Console password verification](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-05/console-password-verification.png)
-
 ## 5. Part 3 - Save the Running Configuration File
 
 ### Step 1 - Lưu cấu hình vào NVRAM
@@ -185,8 +173,6 @@ Building configuration...
 R1# show startup-config
 ```
 
-![Save running config to NVRAM](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-05/save-running-config.png)
-
 ### Step 2 - Tùy chọn: sao lưu startup-config vào flash
 
 ```text
@@ -204,8 +190,6 @@ R1# show flash:
 | Sau khi copy, cần thấy file nào trong flash? | `startup-config` |
 
 > **Lưu ý:** Router vẫn boot cấu hình từ NVRAM. Bản `startup-config` trong flash chỉ là bản sao lưu bổ sung để phục hồi khi cần.
-
-![Startup config backup in flash](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-05/startup-config-flash-backup.png)
 
 ## 6. Cấu Hình Hoàn Chỉnh Trên R1
 

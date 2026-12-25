@@ -7,77 +7,85 @@ toc: true
 
 [← Quay lại danh sách Quản Trị Mạng](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Quản Trị Mạng |
-| File lab | `10.8.1 Packet Tracer - Configure CDP, LLDP, and NTP.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-06/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-06/`. Ví dụ:
-
-![Topology lab 06](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-06/topology.png)
-![Instructions lab 06](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-06/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 10.8.1 Configure CDP, LLDP, and NTP | Cisco Packet Tracer 9.0 | 91/105, chưa làm phần SSH |
 
-## 4. Cấu Hình Từng Bước
+> Chỉnh giao thức dò hàng xóm trên mạng HQ và chi nhánh, rồi cho HQ lấy giờ qua NTP. Hai cổng trên BR-SW2 và BR-SW3 phải vào bằng SSH có mật khẩu, mình để lại cho bạn.
 
-### Thiết bị 1
+## 1. Sơ Đồ
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-06/topology.png)
 
-### Thiết bị 2
+## 2. Xem Trước Khi Đổi
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+![CDP trên HQ](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-06/hq-cdp-before.png)
 
-## 5. Kiểm Tra Và Bằng Chứng
+HQ nối HQ-SW-1 qua `g0/0/0` và HQ-SW-2 qua `g0/0/1`. Cổng access đang dùng là `f0/24` trên HQ-SW-1 và `f0/1` trên HQ-SW-2.
 
-Các lệnh nên dùng cho dạng này:
+## 3. LLDP Một Chiều
 
-- `show cdp neighbors detail`
-- `show lldp neighbors detail`
-- `show ntp status`
-- `copy running-config tftp`
+HQ chỉ nhận, hai switch chỉ gửi.
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
+```text
+! HQ
+no cdp run
+lldp run
+interface g0/0/0
+ no lldp transmit
+ lldp receive
+interface g0/0/1
+ no lldp transmit
+ lldp receive
+ntp server 192.168.1.254
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+! HQ-SW-1 (HQ-SW-2 dùng f0/1)
+no cdp run
+lldp run
+interface g0/1
+ lldp transmit
+ no lldp receive
+interface f0/24
+ no lldp transmit
+ no lldp receive
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
+! Branch
+cdp run
+```
 
-## 7. Kết Quả Cuối
+Lần chạy đầu mình không gõ `lldp receive` trên HQ: hai mục đó bị chấm sai và HQ không thấy hàng xóm nào.
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+## 4. Kiểm Tra
+
+![HQ thấy hai switch](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-06/hq-lldp.png)
+
+![HQ-SW-1 không thấy gì](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-06/hqsw1-lldp.png)
+
+Đúng theo thiết kế một chiều.
+
+![Giờ lấy từ NTP](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-06/hq-ntp.png)
+
+![CDP trên Branch](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-06/branch-cdp.png)
+
+Lệnh này cho ra IP của BR-SW-1 là `192.168.4.250`.
+
+## 5. Phần Cần Làm Tay
+
+SSH từ Branch sang BR-SW2 và BR-SW3 bằng tài khoản trong đề, rồi:
+
+```text
+ssh -l admin <ip-switch>
+enable
+configure terminal
+interface f0/1
+ no cdp enable
+```
+
+## 6. Kết Quả
+
+![Check Results](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-06/check-results.png)
+
+Hai mục còn sai là CDP trên `f0/1` của BR-SW-2 và BR-SW-3.
 
 ---
 

@@ -27,8 +27,6 @@ toc: true
 - Cấu hình host route IPv4/IPv6 tới `Customer Server`.
 - Kiểm tra routing table, ping và traceroute để xác nhận đường đi.
 
-![Topology lab 02](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/topology.png)
-
 ## 2. Bảng Địa Chỉ IP
 
 ### 2.1. IPv4 Addressing
@@ -106,8 +104,6 @@ Edge_Router# show ip route 0.0.0.0
 Edge_Router# ping 198.0.0.10
 ```
 
-![Edge Router IPv4 default route](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/edge-ipv4-default-route.png)
-
 | Kiểm tra | Kết quả mong muốn |
 | --- | --- |
 | `show ip route static` | Có route `S* 0.0.0.0/0` qua `Serial0/0/0` |
@@ -139,8 +135,6 @@ Edge_Router# copy running-config startup-config
 Edge_Router# show ipv6 route static
 Edge_Router# ping 2001:db8:f:f::10
 ```
-
-![Edge Router IPv6 default route](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/edge-ipv6-default-route.png)
 
 | Kiểm tra | Kết quả mong muốn |
 | --- | --- |
@@ -181,8 +175,6 @@ ISP1# ping 192.168.10.19
 ISP1# ping 192.168.11.45
 ```
 
-![ISP1 IPv4 static routes](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/isp1-ipv4-static-routes.png)
-
 | Route | Kết quả mong muốn |
 | --- | --- |
 | `192.168.10.16/28` | Đi chính qua `10.10.10.2` |
@@ -219,8 +211,6 @@ ISP1# show ipv6 route static
 ISP1# ping 2001:db8:1:10::19
 ISP1# ping 2001:db8:1:11::45
 ```
-
-![ISP1 IPv6 static routes](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/isp1-ipv6-static-routes.png)
 
 | Route | Kết quả mong muốn |
 | --- | --- |
@@ -271,8 +261,6 @@ Edge_Router# ping 198.0.0.10
 Edge_Router# ping 2001:db8:f:f::10
 ```
 
-![Edge host routes](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/edge-host-routes.png)
-
 ## 9. Kiểm Tra Kết Nối Cuối Bài
 
 ```text
@@ -291,10 +279,6 @@ show ip route static
 show ipv6 route static
 show running-config | include ip route|ipv6 route
 ```
-
-![PC-A ping server](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/pca-ping-server.png)
-![PC-B ping server](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/pcb-ping-server.png)
-![Show static routes](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/show-static-routes.png)
 
 | Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
 | --- | --- | --- |
@@ -338,6 +322,40 @@ show running-config | include ip route|ipv6 route
 - [ ] Chụp PC-A ping Server: `pca-ping-server.png`
 - [ ] Chụp PC-B ping Server: `pcb-ping-server.png`
 - [ ] Chụp Check Results hoàn thành nếu có: `check-results.png`
+
+## 12. Ảnh Chụp Thực Tế
+
+Chạy trong Packet Tracer 9.0, Check Results đạt 16/16.
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/topology.png)
+
+*Sơ đồ của file lab*
+
+![Edge_Router: default route và host route IPv4, chỉ route chính nằm trong bảng](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/edge-route.png)
+
+*Edge_Router: default route và host route IPv4, chỉ route chính nằm trong bảng*
+
+![Edge_Router: bảng định tuyến IPv6](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/edge-route6.png)
+
+*Edge_Router: bảng định tuyến IPv6*
+
+![ISP1: static route về hai LAN](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/isp1-route.png)
+
+*ISP1: static route về hai LAN*
+
+![PC-A ping Customer Server qua IPv4 (gói đầu mất do ARP)](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/pca-server.png)
+
+*PC-A ping Customer Server qua IPv4 (gói đầu mất do ARP)*
+
+![PC-A ping Customer Server qua IPv6](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/pca-server6.png)
+
+*PC-A ping Customer Server qua IPv6*
+
+![Check Results: 16/16](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/labs/lab-02/check-results.png)
+
+*Check Results: 16/16*
+
+Route floating có AD 5 không xuất hiện trong bảng định tuyến khi đường chính còn hoạt động. Mình không chụp phần ngắt link chính để thử đường dự phòng.
 
 ---
 

@@ -28,10 +28,6 @@ toc: true
 - So sánh broadcast traffic trước và sau khi không còn VLAN
 - Trả lời các câu hỏi reflection về collision domain và broadcast domain
 
-![Topology Investigate VLAN Implementation](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/topology.png)
-
-![Instructions Investigate VLAN Implementation](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/instructions.png)
-
 ---
 
 ## 2. Bảng Địa Chỉ IP
@@ -81,14 +77,10 @@ toc: true
 | Destination | PC6 |
 | Gói cần quan sát | ARP, ICMP |
 
-![PC1 to PC6 Simple PDU](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/pc1-to-pc6-pdu.png)
-
 | Câu hỏi | Trả lời |
 | --- | --- |
 | Were the pings successful? Explain. | Không thành công. PC1 thuộc VLAN 10, PC6 thuộc VLAN 30. Broadcast/ARP của PC1 bị giới hạn trong VLAN 10 nên PC6 không nhận được ARP request. Không có ARP reply nên ping thất bại. |
 | Look at the Simulation Panel, where did S3 send the packet after receiving it? | S3 chỉ gửi ARP request ra cổng nối đến PC4, thường là `F0/11`, vì PC4 cùng VLAN 10 với PC1. |
-
-![Simulation PC1 to PC6 Event List](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/simulation-pc1-to-pc6.png)
 
 > **Lưu ý:** Switch không flood broadcast sang tất cả VLAN. Switch chỉ flood broadcast ra các port thuộc cùng VLAN với frame nhận vào.
 
@@ -105,14 +97,10 @@ toc: true
 | Destination | PC4 |
 | Gói cần quan sát | ARP, ICMP |
 
-![PC1 to PC4 Simple PDU](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/pc1-to-pc4-pdu.png)
-
 | Câu hỏi | Trả lời |
 | --- | --- |
 | Were the pings successful? Explain. | Thành công. PC1 và PC4 đều thuộc VLAN 10, cùng subnet 172.17.10.0/24. ARP request của PC1 được flood trong VLAN 10, PC4 nhận được và gửi ARP reply lại cho PC1. |
 | When the packet reached S1, why does it also forward the packet to PC7? | Vì PC7 cũng thuộc VLAN 10. Khi S1 nhận ARP broadcast trong VLAN 10, S1 flood frame ra các port khác thuộc VLAN 10, bao gồm port nối đến PC7. |
-
-![Simulation PC1 to PC4 Event List](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/simulation-pc1-to-pc4.png)
 
 ---
 
@@ -138,8 +126,6 @@ Khi switch hỏi xác nhận, nhấn `Enter` hoặc nhập `y` tùy thông báo 
 | What command is used to delete the startup configuration of the switches? | `erase startup-config` |
 | Where is the VLAN file stored in the switches? | VLAN database được lưu trong flash, file thường là `vlan.dat`. |
 | What command deletes the VLAN file stored in the switches? | `delete vlan.dat` hoặc `delete flash:vlan.dat` |
-
-![Clear Switch Configuration](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/clear-switch-config.png)
 
 > **Lưu ý:** Nếu chỉ dùng `erase startup-config` mà không xóa `vlan.dat`, các VLAN cũ vẫn có thể còn trong switch sau khi reload.
 
@@ -170,8 +156,6 @@ VLAN Name                             Status    Ports
 1005 trnet-default                    active
 ```
 
-![Show VLAN Brief After Reload](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/show-vlan-after-reload.png)
-
 ---
 
 ### Step 3: Quan sát ARP broadcast khi không còn VLAN
@@ -182,8 +166,6 @@ VLAN Name                             Status    Ports
 | Scenario | Scenario 0 |
 | Nút dùng | Capture/Forward |
 | Gói cần quan sát | ARP, ICMP |
-
-![Broadcast Without VLANs](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/broadcast-without-vlans.png)
 
 | Trạng thái | Nhận xét |
 | --- | --- |
@@ -290,7 +272,33 @@ Mỗi port của switch là một collision domain riêng.
 - [ ] `broadcast-without-vlans.png`
 - [ ] `final.png`
 
-![Final Result](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/final.png)
+## 9. Ảnh Chụp Thực Tế
+
+Chạy trong Packet Tracer 9.0 ở chế độ Realtime. Phần quan sát đường đi của gói ARP bằng Simulation mode không chụp lại. File lab này không chấm điểm (0/0), nên bằng chứng là kết quả ping và bảng VLAN.
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/topology.png)
+
+*Sơ đồ của file lab*
+
+![S1 trước khi xóa cấu hình: các cổng đã chia theo VLAN](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/s1-vlan-brief.png)
+
+*S1 trước khi xóa cấu hình: các cổng đã chia theo VLAN*
+
+![PC1 (VLAN 10) ping PC6 (VLAN 30): mất toàn bộ gói](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/pc1-pc6-khac-vlan.png)
+
+*PC1 (VLAN 10) ping PC6 (VLAN 30): mất toàn bộ gói*
+
+![PC1 ping PC4 cùng VLAN 10: thành công](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/pc1-pc4-cung-vlan.png)
+
+*PC1 ping PC4 cùng VLAN 10: thành công*
+
+![S1 sau khi xóa startup-config, vlan.dat và reload: mọi cổng về VLAN 1](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/s1-sau-khi-xoa.png)
+
+*S1 sau khi xóa startup-config, vlan.dat và reload: mọi cổng về VLAN 1*
+
+![PC1 ping PC4 sau khi bỏ VLAN](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-02/pc1-pc4-sau-khi-xoa.png)
+
+*PC1 ping PC4 sau khi bỏ VLAN*
 
 ---
 

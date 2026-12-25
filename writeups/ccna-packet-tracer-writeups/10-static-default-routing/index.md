@@ -25,9 +25,9 @@ Cấu hình static route, default route IPv4/IPv6 và troubleshoot routing table
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [1.5.10 Packet Tracer - Verify Directly Connected Networks](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/lab-01/) | PKA | Chưa viết chi tiết |
-| 2 | [15.6.1 Packet Tracer - Configure IPv4 and IPv6 Static and Default Routes](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/lab-02/) | PKA | Chưa viết chi tiết |
-| 3 | [16.3.1 Packet Tracer - Troubleshoot Static and Default Routes](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/lab-03/) | PKA | Chưa viết chi tiết |
+| 1 | [1.5.10 Packet Tracer - Verify Directly Connected Networks](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/lab-01/) | PKA | Đã viết, chưa có ảnh |
+| 2 | [15.6.1 Packet Tracer - Configure IPv4 and IPv6 Static and Default Routes](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/lab-02/) | PKA | Đã viết |
+| 3 | [16.3.1 Packet Tracer - Troubleshoot Static and Default Routes](/writeups/ccna-packet-tracer-writeups/10-static-default-routing/lab-03/) | PKA | Đã viết |
 
 ---
 

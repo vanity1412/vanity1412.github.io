@@ -26,8 +26,6 @@ toc: true
 - Sửa lỗi cấu hình đơn giản làm mất kết nối mạng.
 - Xác nhận tất cả host có thể truy cập các host khác và Corporate Server.
 
-![Topology lab 03](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-03/topology.png)
-
 ## 2. Bảng Địa Chỉ IP
 
 ### 2.1. Router
@@ -100,8 +98,6 @@ PC> ipv6config /all
 | Laptop B | IPv6 / Gateway | `2001:db8:5::10/64`, gateway `fe80::1` |
 | Laptop C | IPv6 / Gateway | `2001:db8:5::20/64`, gateway `fe80::1` |
 
-![Host addressing check](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-03/host-addressing-check.png)
-
 ### 4.2. Test local connectivity trước
 
 ```text
@@ -138,8 +134,6 @@ PC-4> ping 10.10.5.1
 PC-2> ping 2001:db8:1::1
 LaptopB> ping 2001:db8:5::1
 ```
-
-![Gateway ping test](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-03/gateway-ping-test.png)
 
 ### 4.4. Test end-to-end connectivity
 
@@ -195,8 +189,6 @@ LaptopB> tracert 2001:db8:1::10
 | --- | --- |
 | PC-2 → Laptop B | `2001:db8:1::1` → `2001:db8:2::2` → `2001:db8:3::2` → `2001:db8:5::10` |
 | Laptop B → PC-2 | `2001:db8:5::1` → `2001:db8:3::1` → `2001:db8:2::1` → `2001:db8:1::10` |
-
-![Traceroute result](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-03/traceroute-result.png)
 
 ## 6. Part 3 - Kiểm Tra Router Bằng Show Commands
 
@@ -382,8 +374,6 @@ copy running-config startup-config
 | Server 1 | `10.10.5.20 / 255.255.255.0` | `10.10.5.1` |
 | Laptop B | `2001:db8:5::10/64` | `fe80::1` |
 | Laptop C | `2001:db8:5::20/64` | `fe80::1` |
-
-![PC IP configuration](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-03/pc-ip-configuration.png)
 
 ## 8. Documentation Table
 

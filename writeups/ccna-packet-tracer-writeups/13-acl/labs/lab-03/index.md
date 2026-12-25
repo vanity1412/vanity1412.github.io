@@ -7,76 +7,81 @@ toc: true
 
 [← Quay lại danh sách ACL](/writeups/ccna-packet-tracer-writeups/13-acl/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | ACL |
-| File lab | `5.2.7 Packet Tracer - Configure and Modify Standard IPv4 ACLs.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-03/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 5.2.7 Configure and Modify Standard IPv4 ACLs | Cisco Packet Tracer 9.0 | 40/40 |
+
+> Tạo một ACL đánh số trên R3, một ACL có tên trên R1, rồi sửa ACL thứ hai mà không xóa nó.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-03/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
+- Hai LAN của Office 1 (`192.168.10.0/24`, `192.168.20.0/24`) được vào LAN của PC-C, còn lại bị chặn.
+- Vào Office 1 chỉ cho PC-C `192.168.30.3` và LAN `192.168.40.0/24`, sau đó mở thêm dải server `209.165.200.224/27`.
 
-Đặt ảnh chụp cho bài này vào `labs/lab-03/`. Ví dụ:
+Trước khi cấu hình ACL, PC-A ping được PC-C, PC-D và server `209.165.200.254`.
 
-![Topology lab 03](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-03/topology.png)
-![Instructions lab 03](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-03/instructions.png)
+## 2. ACL Đánh Số Trên R3
 
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+```text
+access-list 1 remark Allow R1 LANs Access
+access-list 1 permit 192.168.10.0 0.0.0.255
+access-list 1 permit 192.168.20.0 0.0.0.255
+access-list 1 deny any
+interface g0/0/0
+ ip access-group 1 out
+```
 
-## 3. Kế Hoạch Làm Bài
+Sau bước này PC-A và PC-B vẫn ping được PC-C, còn PC-D thì không:
 
-| Bước | Việc cần làm | Ghi chú |
+![PC-D bị chặn](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-03/pcd-pcc-blocked.png)
+
+R1 ping PC-C cũng bị chặn. Gói do router tạo ra mang địa chỉ của cổng đi ra, không thuộc hai LAN được phép:
+
+![R1 bị chặn](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-03/r1-ping-blocked.png)
+
+![ACL 1 trên R3](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-03/r3-acl.png)
+
+## 3. ACL Có Tên Trên R1
+
+```text
+ip access-list standard BRANCH-OFFICE-POLICY
+ permit host 192.168.30.3
+ permit 192.168.40.0 0.0.0.255
+interface g0/0/0
+ ip access-group BRANCH-OFFICE-POLICY out
+```
+
+PC-C và PC-D ping được PC-A. Nhưng PC-A ping server thì mất, vì gói reply từ `209.165.200.254` đi ra `g0/0/0` và bị `deny` ngầm:
+
+![Trước khi sửa ACL](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-03/pca-server-blocked.png)
+
+## 4. Sửa ACL
+
+```text
+ip access-list standard BRANCH-OFFICE-POLICY
+ 30 permit 209.165.200.224 0.0.0.31
+ 40 deny any
+```
+
+Vào lại đúng tên ACL, ghi số thứ tự rồi thêm dòng. Không cần gỡ ACL khỏi cổng.
+
+![Sau khi sửa ACL](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-03/pca-server-ok.png)
+
+![ACL trên R1](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-03/r1-acl.png)
+
+## 5. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| Request đi được nhưng không có reply | ACL lọc mất chiều về | Permit địa chỉ nguồn của gói reply |
+| Dòng mới không có tác dụng | Nằm sau `deny any` | Chèn bằng số thứ tự nhỏ hơn |
+| Trình chấm không nhận ACL | Sai tên `BRANCH-OFFICE-POLICY` | Gõ đúng chữ hoa và dấu gạch |
 
-## 4. Cấu Hình Từng Bước
+## 6. Kết Quả
 
-### Thiết bị 1
-
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show access-lists`
-- `show ip interface`
-- `ping`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-03/check-results.png)
 
 ---
 

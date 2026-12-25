@@ -20,9 +20,9 @@ Tổng hợp IP, VLAN, routing, dịch vụ mạng, bảo mật và troubleshoot
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [1.6.1 Packet Tracer - Implement a Small Network](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/lab-01/) | PKA | Chưa viết chi tiết |
-| 2 | [17.8.2 Packet Tracer - Skills Integration Challenge](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/lab-02/) | PKA | Chưa viết chi tiết |
-| 3 | [BaiTap_Cuoi_KyLop37 (1)](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/lab-03/) | PKT | Chưa viết chi tiết |
+| 1 | [1.6.1 Packet Tracer - Implement a Small Network](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/lab-01/) | PKA | Làm một phần, 37/49 |
+| 2 | [17.8.2 Packet Tracer - Skills Integration Challenge](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/lab-02/) | PKA | Làm một phần, 115/128 |
+| 3 | [BaiTap_Cuoi_KyLop37 (1)](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/lab-03/) | PKT | Bài tự luyện |
 
 ---
 

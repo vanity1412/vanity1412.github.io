@@ -25,11 +25,11 @@ Chọn cáp, chọn cổng, kiểm tra interface và xác minh end-to-end connec
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [2.7.6 Packet Tracer - Implement Basic Connectivity](/writeups/ccna-packet-tracer-writeups/04-ket-noi-vat-ly/lab-01/) | PKA | Chưa viết chi tiết |
-| 2 | [2.8.1 Video Activity - Test the Interface Assignment](/writeups/ccna-packet-tracer-writeups/04-ket-noi-vat-ly/lab-02/) | PKT | Chưa viết chi tiết |
-| 3 | [2.8.2 Video Activity - Test End-to-End Connectivity](/writeups/ccna-packet-tracer-writeups/04-ket-noi-vat-ly/lab-03/) | PKT | Chưa viết chi tiết |
-| 4 | [4.6.5 Packet Tracer - Connect a Wired and Wireless LAN](/writeups/ccna-packet-tracer-writeups/04-ket-noi-vat-ly/lab-04/) | PKA | Chưa viết chi tiết |
-| 5 | [4.7.1 Packet Tracer - Connect the Physical Layer](/writeups/ccna-packet-tracer-writeups/04-ket-noi-vat-ly/lab-05/) | PKA | Chưa viết chi tiết |
+| 1 | [2.7.6 Packet Tracer - Implement Basic Connectivity](/writeups/ccna-packet-tracer-writeups/04-ket-noi-vat-ly/lab-01/) | PKA | Đã viết |
+| 2 | [2.8.1 Video Activity - Test the Interface Assignment](/writeups/ccna-packet-tracer-writeups/04-ket-noi-vat-ly/lab-02/) | PKT | Đã viết |
+| 3 | [2.8.2 Video Activity - Test End-to-End Connectivity](/writeups/ccna-packet-tracer-writeups/04-ket-noi-vat-ly/lab-03/) | PKT | Đã viết |
+| 4 | [4.6.5 Packet Tracer - Connect a Wired and Wireless LAN](/writeups/ccna-packet-tracer-writeups/04-ket-noi-vat-ly/lab-04/) | PKA | Đã viết |
+| 5 | [4.7.1 Packet Tracer - Connect the Physical Layer](/writeups/ccna-packet-tracer-writeups/04-ket-noi-vat-ly/lab-05/) | PKA | Đã viết |
 
 ---
 

@@ -7,76 +7,54 @@ toc: true
 
 [← Quay lại danh sách STP Và EtherChannel](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | STP Và EtherChannel |
-| File lab | `5.1.9 Packet Tracer - Investigate STP Loop Prevention.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-01/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-01/`. Ví dụ:
-
-![Topology lab 01](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-01/topology.png)
-![Instructions lab 01](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-01/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 5.1.9 Investigate STP Loop Prevention | Cisco Packet Tracer 9.0 | Bài quan sát, không có bảng chấm |
 
-## 4. Cấu Hình Từng Bước
+> Ba switch nối thành vòng. Việc cần làm là xem STP khóa cổng nào, rồi rút một dây và xem cổng đó mở ra.
 
-### Thiết bị 1
+## 1. Sơ Đồ
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+![Sơ đồ ban đầu](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-01/topology.png)
 
-### Thiết bị 2
+Đèn cam ở `g0/2` của S3 là cổng đang bị khóa.
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+## 2. Trạng Thái Khi Đã Hội Tụ
 
-## 5. Kiểm Tra Và Bằng Chứng
+![S1](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-01/s1-stp.png)
 
-Các lệnh nên dùng cho dạng này:
+![S2](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-01/s2-stp.png)
 
-- `show spanning-tree`
-- `show etherchannel summary`
-- `show interfaces trunk`
+![S3](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-01/s3-stp.png)
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+| Switch | Vai trò | Cổng trunk |
 | --- | --- | --- |
-|  |  |  |
+| S2 | Root bridge | `g0/1`, `g0/2` designated |
+| S1 | | `g0/2` root, `g0/1` designated |
+| S3 | | `g0/1` root, `g0/2` alternate, **BLK** |
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+Cả ba có priority bằng nhau (`32769`), S2 thắng nhờ MAC nhỏ nhất. Traffic từ PC1 sang PC2 đi thẳng S1 đến S2, không qua S3.
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
+## 3. Rút Dây S1 - S2
 
-## 7. Kết Quả Cuối
+Ngay sau khi rút, `g0/2` của S3 vẫn còn `BLK`:
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![S3 đang hội tụ](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-01/s3-converging.png)
+
+Chờ thêm thì cổng chuyển sang designated và `FWD`:
+
+![S3 đã hội tụ](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-01/s3-converged.png)
+
+![Sơ đồ sau khi rút dây](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-01/topology-after.png)
+
+PC1 ping PC2 lại được, lần này đi qua S3:
+
+![Ping sau khi hội tụ](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/labs/lab-01/ping-after.png)
+
+## 4. Ghi Nhớ
+
+- 802.1D không mở cổng ngay: phải chờ hết max age rồi qua listening và learning.
+- Cổng bị khóa là đường dự phòng, không phải cổng hỏng.
 
 ---
 

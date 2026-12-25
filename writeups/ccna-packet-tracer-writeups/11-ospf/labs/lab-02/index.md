@@ -7,76 +7,115 @@ toc: true
 
 [← Quay lại danh sách OSPF](/writeups/ccna-packet-tracer-writeups/11-ospf/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | OSPF |
-| File lab | `2.3.11 Packet Tracer - Determine the DR and BDR.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-02/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 2.3.11 Determine the DR and BDR (`.pka`) | Packet Tracer 9.0, router 1941, switch 2960 | Check Results 30/30 |
+
+> Ba router cắm chung một switch. Bài này cho thấy OSPF bầu DR/BDR thế nào, vì sao router mạnh hơn quay lại **không** giành được quyền, và cách dùng priority để tự chọn DR.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+- Xem router nào đang là DR, BDR, DROTHER.
+- Tắt lần lượt cổng của router để thấy vai trò chuyển đi.
+- Đặt `ip ospf priority` rồi ép bầu lại.
 
-## 2. Topology Và Quan Sát Ban Đầu
+![Topology lab DR và BDR](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/topology.png)
 
-Đặt ảnh chụp cho bài này vào `labs/lab-02/`. Ví dụ:
-
-![Topology lab 02](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/topology.png)
-![Instructions lab 02](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
-| --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
-
-## 4. Cấu Hình Từng Bước
-
-### Thiết bị 1
-
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show ip ospf neighbor`
-- `show ip ospf interface brief`
-- `show ip route ospf`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
+| Router | G0/0 | Loopback0 (router ID) | Priority đặt ở Part 2 |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| RA | 192.168.1.1/24 | 192.168.31.11/32 | 200 |
+| RB | 192.168.1.2/24 | 192.168.31.22/32 | 100 |
+| RC | 192.168.1.3/24 | 192.168.31.33/32 | 1 |
 
-## 7. Kết Quả Cuối
+## 2. Nhớ Trước Luật Bầu
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+1. Priority cao nhất trên segment làm DR, cao nhì làm BDR. Priority `0` thì không tham gia bầu.
+2. Bằng priority thì so router ID, lớn hơn thắng.
+3. **Không giành quyền (non-preemptive):** đã có DR rồi thì router mới lên, dù mạnh hơn, vẫn phải chờ.
+
+Router còn lại là DROTHER. Nó chỉ lập neighbor `FULL` với DR và BDR.
+
+## 3. Part 1 - Vai Trò Đổi Thế Nào
+
+### Lúc mới mở lab
+
+![RA lúc đầu](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/ra-neighbor-before.png)
+
+![RB lúc đầu](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/rb-neighbor-before.png)
+
+![RC lúc đầu](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/rc-neighbor-before.png)
+
+Ghép ba bảng lại: **RC là DR, RB là BDR, RA là DROTHER**. Cột `Pri` cho thấy RC đang có priority `2`, trong khi hai router kia là `1`. Vì vậy RC thắng nhờ priority, chưa cần so router ID.
+
+> **Để ý:** `show ip ospf neighbor` chỉ liệt kê router **khác**. Vai trò của chính mình phải suy ra từ hai router còn lại, hoặc xem bằng `show ip ospf interface g0/0`.
+
+### Tắt cổng của DR (RC)
+
+```text
+RC(config)# interface g0/0
+RC(config-if)# shutdown
+```
+
+![RA sau khi RC bị tắt](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/ra-rc-down.png)
+
+Hết dead timer, RA xóa neighbor RC. RB từ BDR lên thẳng DR, RA lên làm BDR.
+
+### Bật lại RC
+
+```text
+RC(config-if)# no shutdown
+```
+
+![RC sau khi bật lại](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/rc-back.png)
+
+![RA sau khi RC quay lại](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/ra-rc-back.png)
+
+RC có priority cao nhất nhưng giờ chỉ là DROTHER. RB vẫn giữ DR. Đây là luật không giành quyền ở trên, và là câu hay bị hỏi khi phỏng vấn.
+
+Đề còn yêu cầu làm tương tự bằng cách tắt cổng của RB. Lý do và cách đọc kết quả giống hệt bước trên.
+
+## 4. Part 2 - Tự Chọn DR Bằng Priority
+
+```text
+RA(config)# interface g0/0
+RA(config-if)# ip ospf priority 200
+
+RB(config)# interface g0/0
+RB(config-if)# ip ospf priority 100
+
+RC(config)# interface g0/0
+RC(config-if)# ip ospf priority 1
+```
+
+Đổi priority xong thì DR **chưa đổi**, cũng vì luật không giành quyền. Phải ép bầu lại trên cả ba router:
+
+```text
+RA# clear ip ospf process
+Reset ALL OSPF processes? [no]: yes
+```
+
+Lệnh này làm rớt toàn bộ neighbor. Trên mạng thật chỉ làm trong khung giờ bảo trì.
+
+![RA sau khi đổi priority](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/ra-priority.png)
+
+![RB sau khi đổi priority](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/rb-priority.png)
+
+![RC sau khi đổi priority](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/rc-priority.png)
+
+Kết quả đúng ý muốn: **RA là DR (200), RB là BDR (100), RC là DROTHER (1)**.
+
+## 5. Lỗi Thường Gặp Và Cách Sửa
+
+| Dấu hiệu | Nguyên nhân | Cách sửa |
+| --- | --- | --- |
+| Đổi priority mà DR vẫn như cũ | OSPF không giành quyền | `clear ip ospf process` trên các router trong segment |
+| Một router không bao giờ làm DR | Priority đang là `0` | Đặt lại `ip ospf priority` lớn hơn 0 |
+| Bầu ra DR không như mong đợi sau khi reset | Các router reset lệch nhau, router lên trước đã nhận vai | Reset lại cả ba gần như cùng lúc |
+| Thấy `2WAY/DROTHER` | Hai DROTHER chỉ dừng ở 2-Way với nhau | Bình thường, không phải lỗi |
+
+## 6. Kết Quả
+
+![Check Results 30/30](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-02/check-results.png)
 
 ---
 

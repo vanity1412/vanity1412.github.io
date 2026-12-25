@@ -25,8 +25,8 @@ Cấu hình DHCPv4 pool, excluded address, gateway, DNS và kiểm tra lease.
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [7.2.10 Packet Tracer - Configure DHCPv4](/writeups/ccna-packet-tracer-writeups/12-dhcp/lab-01/) | PKA | Chưa viết chi tiết |
-| 2 | [7.4.1 Packet Tracer - Implement DHCPv4](/writeups/ccna-packet-tracer-writeups/12-dhcp/lab-02/) | PKA | Chưa viết chi tiết |
+| 1 | [7.2.10 Packet Tracer - Configure DHCPv4](/writeups/ccna-packet-tracer-writeups/12-dhcp/lab-01/) | PKA | Hoàn thành, 103/103 |
+| 2 | [7.4.1 Packet Tracer - Implement DHCPv4](/writeups/ccna-packet-tracer-writeups/12-dhcp/lab-02/) | PKA | Hoàn thành, 34/34 |
 
 ---
 

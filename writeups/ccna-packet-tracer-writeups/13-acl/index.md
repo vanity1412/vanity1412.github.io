@@ -26,11 +26,11 @@ Cấu hình standard, extended, named ACL và đặt đúng interface/direction.
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [5.1.8 Packet Tracer - Configure Numbered Standard IPv4 ACLs](/writeups/ccna-packet-tracer-writeups/13-acl/lab-01/) | PKA | Chưa viết chi tiết |
-| 2 | [5.1.9 Packet Tracer - Configure Named Standard IPv4 ACLs](/writeups/ccna-packet-tracer-writeups/13-acl/lab-02/) | PKA | Chưa viết chi tiết |
-| 3 | [5.2.7 Packet Tracer - Configure and Modify Standard IPv4 ACLs](/writeups/ccna-packet-tracer-writeups/13-acl/lab-03/) | PKA | Chưa viết chi tiết |
-| 4 | [5.4.12 Packet Tracer - Configure Extended IPv4 ACLs - Scenario 1](/writeups/ccna-packet-tracer-writeups/13-acl/lab-04/) | PKA | Chưa viết chi tiết |
-| 5 | [5.4.13 Packet Tracer - Configure Extended IPv4 ACLs - Scenario 2](/writeups/ccna-packet-tracer-writeups/13-acl/lab-05/) | PKA | Chưa viết chi tiết |
+| 1 | [5.1.8 Packet Tracer - Configure Numbered Standard IPv4 ACLs](/writeups/ccna-packet-tracer-writeups/13-acl/lab-01/) | PKA | Hoàn thành, 100/100 |
+| 2 | [5.1.9 Packet Tracer - Configure Named Standard IPv4 ACLs](/writeups/ccna-packet-tracer-writeups/13-acl/lab-02/) | PKA | Hoàn thành, 100/100 |
+| 3 | [5.2.7 Packet Tracer - Configure and Modify Standard IPv4 ACLs](/writeups/ccna-packet-tracer-writeups/13-acl/lab-03/) | PKA | Hoàn thành, 40/40 |
+| 4 | [5.4.12 Packet Tracer - Configure Extended IPv4 ACLs - Scenario 1](/writeups/ccna-packet-tracer-writeups/13-acl/lab-04/) | PKA | Hoàn thành, 100/100 |
+| 5 | [5.4.13 Packet Tracer - Configure Extended IPv4 ACLs - Scenario 2](/writeups/ccna-packet-tracer-writeups/13-acl/lab-05/) | PKA | Hoàn thành, 100/100 |
 
 ---
 

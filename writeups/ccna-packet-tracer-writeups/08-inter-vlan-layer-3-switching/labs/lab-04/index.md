@@ -28,8 +28,6 @@ toc: true
 - Tắt các port switch không được sử dụng.
 - Lưu cấu hình và kiểm tra kết nối đến Server.
 
-![Topology lab 04](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/topology.png)
-
 ## 2. Bảng Địa Chỉ IP
 
 | Device | Interface | IP Address | Subnet Mask | Default Gateway | Ghi chú |
@@ -192,9 +190,6 @@ S1# show interfaces trunk
 ! VLAN 10,20,30,88,99 được phép đi qua trunk
 ```
 
-![S1 VLAN brief](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/s1-show-vlan-brief.png)
-![S1 trunk](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/s1-show-interfaces-trunk.png)
-
 ## 6. Part 2 - Cấu Hình Router-on-a-Stick Trên R1
 
 ### Step 1 - Cấu hình interface vật lý ra HQ/Server
@@ -295,9 +290,6 @@ R1# show ip route
 ! S 172.17.50.0/24 [1/0] via 172.17.25.1
 ```
 
-![R1 show ip interface brief](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/r1-show-ip-interface-brief.png)
-![R1 show ip route](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/r1-show-ip-route.png)
-
 ## 7. Part 3 - Cấu Hình IP Cho PC Và Server
 
 | Thiết bị | IP Address | Subnet Mask | Default Gateway | VLAN |
@@ -306,10 +298,6 @@ R1# show ip route
 | PC2 | `172.17.20.22` | `255.255.255.0` | `172.17.20.1` | VLAN 20 |
 | PC3 | `172.17.30.23` | `255.255.255.0` | `172.17.30.1` | VLAN 30 |
 | Server | `172.17.50.254` | `255.255.255.0` | `172.17.50.1` | Server network |
-
-![PC1 IP configuration](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/pc1-ip-config.png)
-![PC2 IP configuration](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/pc2-ip-config.png)
-![PC3 IP configuration](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/pc3-ip-config.png)
 
 > **Lưu ý:** Default gateway của PC phải là IP subinterface cùng VLAN trên R1. PC1 không dùng gateway của VLAN 20 hoặc VLAN 30.
 
@@ -385,9 +373,6 @@ S1# ping 172.17.50.254
 ! Ping Server
 ```
 
-![Ping inter VLAN](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/ping-inter-vlan.png)
-![Ping server](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/ping-server.png)
-
 ## 9. Lỗi Gặp Phải Và Cách Sửa
 
 | Lỗi | Nguyên nhân | Cách sửa |
@@ -421,6 +406,42 @@ S1# ping 172.17.50.254
 - [ ] Ảnh `show ip route` trên R1.
 - [ ] Ảnh PC1 ping PC2/PC3/Server.
 - [ ] Ảnh Check Results hoàn thành.
+
+## 11. Ảnh Chụp Thực Tế
+
+Chạy trong Packet Tracer 9.0, Check Results đạt 108/108 (38/38 mục).
+
+![Sơ đồ của file lab, chụp lúc G0/1 của R1 chưa bật](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/topology.png)
+
+*Sơ đồ của file lab, chụp lúc G0/1 của R1 chưa bật*
+
+![S1: VLAN và cổng access, các cổng không dùng đã shutdown](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/s1-vlan.png)
+
+*S1: VLAN và cổng access, các cổng không dùng đã shutdown*
+
+![S1 G0/1: trunk, native VLAN 88](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/s1-trunk.png)
+
+*S1 G0/1: trunk, native VLAN 88*
+
+![R1: các sub-interface đều up](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/r1-brief.png)
+
+*R1: các sub-interface đều up*
+
+![Bảng định tuyến của R1](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/r1-route.png)
+
+*Bảng định tuyến của R1*
+
+![PC1 ping PC2 khác VLAN](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/ping-pc1-pc2.png)
+
+*PC1 ping PC2 khác VLAN*
+
+![PC1 ping server: mấy gói đầu mất do ARP, sau đó có trả lời](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/ping-server.png)
+
+*PC1 ping server: mấy gói đầu mất do ARP, sau đó có trả lời*
+
+![Check Results: 108/108](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-04/check-results.png)
+
+*Check Results: 108/108*
 
 ---
 

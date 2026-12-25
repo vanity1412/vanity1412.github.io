@@ -7,76 +7,93 @@ toc: true
 
 [← Quay lại danh sách OSPF](/writeups/ccna-packet-tracer-writeups/11-ospf/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | OSPF |
-| File lab | `ospf_full.pkt` |
-| Loại file | `PKT` |
-| Thư mục ảnh | `labs/lab-07/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-07/`. Ví dụ:
-
-![Topology lab 07](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-07/topology.png)
-![Instructions lab 07](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-07/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| `ospf_full.pkt` (bài tự luyện, không chấm điểm) | Packet Tracer 9.0, router 2911 và 2811 | PC01 ra được router ISP, 4/4 |
 
-## 4. Cấu Hình Từng Bước
+> File này không có đề và không có Check Results. Bài viết đi theo hướng ngược lại: **đọc cấu hình đang có**, kiểm tra nó chạy thế nào và tìm chỗ chưa ổn.
 
-### Thiết bị 1
+## 1. Sơ Đồ Mạng
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+![Topology ospf_full](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-07/topology.png)
 
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show ip ospf neighbor`
-- `show ip ospf interface brief`
-- `show ip route ospf`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+| Khu vực | Gồm | Ghi chú |
 | --- | --- | --- |
-|  |  |  |
+| Phía trên | R1, R2, bốn LAN `10.0.1.0` đến `10.0.5.0`, router ISP (Router2) | R1 và R2 cấp DHCP cho PC |
+| Vòng dưới | Router0, Router1, Router3, Router4 | Nối với R1 và R2 bằng hai link serial |
+| Đảo riêng | Router5, Router6 | Chạy OSPF với nhau, không nối vào phần còn lại |
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+Mọi router dùng `router ospf 10`, area 0. Các cổng nối xuống Switch1 ở vòng dưới đang tắt (đèn đỏ).
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
+## 2. Những Thứ Đáng Chú Ý Trong Cấu Hình
 
-## 7. Kết Quả Cuối
+Trên R2, default route trỏ vào loopback để giả lập đường ra Internet, rồi được phát vào OSPF:
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+```text
+ip route 0.0.0.0 0.0.0.0 Loopback1
+router ospf 10
+ passive-interface GigabitEthernet0/1
+ passive-interface GigabitEthernet0/2
+ default-information originate
+```
+
+Trên link serial R1 – Router0, cả hai đầu đặt `ip ospf network point-to-point`.
+
+## 3. Kiểm Tra
+
+### Neighbor
+
+![R1 neighbor](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-07/r1-neighbor.png)
+
+![Router1 neighbor](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-07/router1-neighbor.png)
+
+Link Ethernet giữa hai router vẫn bầu DR/BDR dù chỉ có hai thiết bị, còn link serial thì `FULL/ -`.
+
+Router ID `200.200.200.200` là của R2: không đặt `router-id` nên nó lấy IP loopback.
+
+### Cost trên R1
+
+![R1 cost từng cổng](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-07/r1-interfaces.png)
+
+### Bảng định tuyến của R1
+
+![R1 route OSPF](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-07/r1-route.png)
+
+PC01 ping router ISP:
+
+![PC01 ping ISP](/writeups/ccna-packet-tracer-writeups/11-ospf/labs/lab-07/pc-ping-isp.png)
+
+## 4. Chỗ Chưa Ổn: Reference Bandwidth Lệch Nhau
+
+Mọi thứ đều ping được, nhưng đường đi không hợp lý. `10.0.7.0/24` nằm ngay sau Router0, mà Router0 nối **trực tiếp** với R1 bằng serial. Vậy mà R1 lại đi qua R2:
+
+```text
+O  10.0.7.0 [110/77] via 10.0.3.2, GigabitEthernet0/0
+```
+
+Nguyên nhân là chỉ R1 có `auto-cost reference-bandwidth 10000`:
+
+| Đường đi từ R1 | Cách cộng cost | Tổng |
+| --- | --- | --- |
+| R1 → Router0 (serial trực tiếp) | 6476 + 1 | 6477 |
+| R1 → R2 → Router4 → Router3 → Router1 | 10 + 64 + 1 + 1 + 1 | 77 |
+
+Trên R1, cổng serial bị tính theo thang 10000 nên cost là 6476. Các router khác vẫn dùng thang 100 nên serial chỉ là 64. So hai con số từ hai thang khác nhau thì kết quả vô nghĩa.
+
+Cách sửa là đặt **cùng một giá trị trên mọi router**:
+
+```text
+router ospf 10
+ auto-cost reference-bandwidth 10000
+```
+
+Phần sửa này là đề xuất, file lab gốc được giữ nguyên khi kiểm tra.
+
+## 5. Việc Nên Làm Thêm
+
+- Đặt `router-id` thủ công trên mọi router để dễ đọc bảng neighbor.
+- Đồng bộ reference bandwidth.
+- Nếu muốn dùng đảo Router5 – Router6, cần nối nó vào một router của mạng chính và khai báo mạng nối đó.
 
 ---
 

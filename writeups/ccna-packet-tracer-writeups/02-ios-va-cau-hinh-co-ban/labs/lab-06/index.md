@@ -26,8 +26,6 @@ toc: true
 - Lưu cấu hình router vào NVRAM.
 - Kiểm tra ping giữa các PC ở những mạng khác nhau.
 
-![Topology lab 06](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/topology.png)
-
 ## 2. Bảng Địa Chỉ IPv4
 
 | Device | Interface | IP Address | Subnet Mask | Default Gateway |
@@ -82,8 +80,6 @@ R1# show interfaces gigabitethernet 0/0
 
 > **Lưu ý:** MAC address không nên chép cứng vào writeup vì mỗi file Packet Tracer có thể sinh giá trị khác nhau.
 
-![show interfaces R1](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/show-interfaces-r1.png)
-
 ### Step 2: Xem tóm tắt interface trên R1 và R2
 
 ```text
@@ -100,8 +96,6 @@ R2# show ip interface brief
 
 > **Lưu ý:** Nếu Packet Tracer hiển thị thêm interface chưa dùng, chỉ cần giữ trạng thái mặc định. Bài này chấm chính các cổng trong bảng địa chỉ.
 
-![show ip interface brief before](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/show-ip-int-brief-before.png)
-
 ### Step 3: Xem routing table trên R1
 
 ```text
@@ -114,8 +108,6 @@ R1# show ip route
 | Connected route ban đầu trên R1 | Thường thấy mạng WAN `209.165.200.224/30` nếu serial đã được cấu hình sẵn |
 | Route hiển thị với ký hiệu `C` | `C 209.165.200.224/30 is directly connected, Serial0/0/0` |
 | Gói tin đến mạng không có trong routing table | Router drop gói tin nếu không có route cụ thể hoặc default route phù hợp |
-
-![show ip route R1 before](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/show-ip-route-r1-before.png)
 
 ## 5. Part 2 - Configure Router Interfaces
 
@@ -153,8 +145,6 @@ R1# copy running-config startup-config
 
 > **Lưu ý:** Chỉ cổng DCE mới cần `clock rate`. Trong bảng địa chỉ, R1 S0/0/0 là DCE.
 
-![configure R1 interfaces](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/configure-r1-interfaces.png)
-
 ### Step 2: Cấu hình R2
 
 ```text
@@ -188,8 +178,6 @@ R2# copy running-config startup-config
 
 > **Lưu ý:** Bài này tập trung vào router interface. OSPF thường đã được cấu hình nền trong file lab, mình chỉ cần đưa các interface lên `up/up` để route động xuất hiện đầy đủ.
 
-![configure R2 interfaces](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/configure-r2-interfaces.png)
-
 ### Step 3: Cấu hình IP cho PC
 
 | PC | IP Address | Subnet Mask | Default Gateway |
@@ -198,11 +186,6 @@ R2# copy running-config startup-config
 | PC2 | `192.168.11.10` | `255.255.255.0` | `192.168.11.1` |
 | PC3 | `10.1.1.10` | `255.255.255.0` | `10.1.1.1` |
 | PC4 | `10.1.2.10` | `255.255.255.0` | `10.1.2.1` |
-
-![PC1 IP configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/pc1-ip-config.png)
-![PC2 IP configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/pc2-ip-config.png)
-![PC3 IP configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/pc3-ip-config.png)
-![PC4 IP configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/pc4-ip-config.png)
 
 ### Kiểm tra cuối Part 2
 
@@ -221,8 +204,6 @@ R2# ping 10.1.1.10
 | --- | --- | --- |
 | R1 | `G0/0`, `G0/1`, `S0/0/0` | `up/up` |
 | R2 | `G0/0`, `G0/1`, `S0/0/0` | `up/up` |
-
-![verify interfaces after config](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/verify-interfaces-after-config.png)
 
 ## 6. Part 3 - Verify the Configuration
 
@@ -244,8 +225,6 @@ R2# show ip interface brief
 R1# show interfaces description
 R2# show interfaces description
 ```
-
-![show interface description](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/show-interface-description.png)
 
 ### Step 2: Kiểm tra routing table
 
@@ -270,8 +249,6 @@ R2# show ip route
 | `10.1.2.0/24` | LAN | R2 |
 
 > **Lưu ý:** Nếu thiếu OSPF route, thường không phải do PC sai IP mà do router interface chưa `up/up`, IP interface sai subnet hoặc cấu hình OSPF nền chưa nhận được mạng đó.
-
-![show ip route after](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/show-ip-route-after.png)
 
 ### Step 3: Kiểm tra ping end-to-end
 
@@ -299,8 +276,6 @@ R2# ping 192.168.11.10
 | PC2 ping PC3 | Success |
 | PC2 ping PC4 | Success |
 | R2 ping PC2 | Success |
-
-![ping end to end](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-06/ping-end-to-end.png)
 
 ## 7. Lỗi Thường Gặp
 

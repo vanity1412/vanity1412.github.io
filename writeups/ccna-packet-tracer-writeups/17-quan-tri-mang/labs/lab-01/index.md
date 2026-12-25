@@ -7,77 +7,48 @@ toc: true
 
 [← Quay lại danh sách Quản Trị Mạng](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Quản Trị Mạng |
-| File lab | `10.1.5 Packet Tracer - Use CDP to Map a Network.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-01/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-01/`. Ví dụ:
-
-![Topology lab 01](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-01/topology.png)
-![Instructions lab 01](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-01/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 10.1.5 Use CDP to Map a Network | Cisco Packet Tracer 9.0 | Chưa thực hành |
 
-## 4. Cấu Hình Từng Bước
+> Bài này đi từ router Edge1 sang văn phòng chi nhánh bằng SSH, rồi dùng CDP lần ra từng thiết bị để vẽ lại sơ đồ mạng. Mình chưa làm, nên bên dưới chỉ là hướng làm, chưa có ảnh hay kết quả.
 
-### Thiết bị 1
+## 1. Mục Tiêu
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+- Vào Edge1 bằng SSH, từ đó SSH tiếp sang `209.165.200.10`.
+- Bật CDP trên Branch-Edge nhưng tắt ở cổng ra ISP.
+- Lần theo từng hàng xóm, ghi hostname, cổng và IP.
+- Tìm tên switch chưa có địa chỉ IP.
 
-### Thiết bị 2
+Tài khoản và mật khẩu có trong phần đề của file lab.
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+## 2. Các Lệnh Chính
 
-## 5. Kiểm Tra Và Bằng Chứng
+```text
+! trên Admin-PC
+ssh -l admin01 192.168.1.1
 
-Các lệnh nên dùng cho dạng này:
+! trên Edge1
+ssh -l branchadmin 209.165.200.10
 
-- `show cdp neighbors detail`
-- `show lldp neighbors detail`
-- `show ntp status`
-- `copy running-config tftp`
+! trên Branch-Edge
+configure terminal
+ cdp run
+ interface s0/0/1
+  no cdp enable
+ end
+show cdp neighbors
+show cdp neighbors detail
+```
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+Mỗi khi `show cdp neighbors detail` cho ra IP mới, SSH sang đó và chạy lại hai lệnh `show`.
+
+## 3. Lỗi Thường Gặp
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+| `% CDP is not enabled` | CDP đang tắt toàn thiết bị | `cdp run` |
+| Chưa thấy hàng xóm | CDP gửi theo chu kỳ | Bấm Fast Forward |
 
 ---
 

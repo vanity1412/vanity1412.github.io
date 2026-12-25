@@ -7,77 +7,20 @@ toc: true
 
 [← Quay lại danh sách Bài Tổng Hợp](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Bài Tổng Hợp |
-| File lab | `BaiTap_Cuoi_KyLop37 (1).pkt` |
-| Loại file | `PKT` |
-| Thư mục ảnh | `labs/lab-03/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-03/`. Ví dụ:
-
-![Topology lab 03](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-03/topology.png)
-![Instructions lab 03](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-03/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| BaiTap_Cuoi_KyLop37 (1).pkt | Cisco Packet Tracer 9.0 | Bài tự luyện, không có bảng chấm |
 
-## 4. Cấu Hình Từng Bước
+> File `.pkt` cuối kỳ có cùng đề, cùng danh sách thiết bị và địa chỉ với bài 17.8.2 Skills Integration Challenge. Khác ở chỗ `.pkt` không chấm điểm.
 
-### Thiết bị 1
+Cách làm, bảng chia subnet và ảnh kiểm tra nằm ở [bài 17.8.2](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/lab-02/).
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+## Tự Kiểm Tra Khi Không Có Trình Chấm
 
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show running-config`
-- `show ip route`
-- `ping`
-- `Check Results`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+1. `show ip interface brief` trên R1: ba cổng Gigabit đều `up/up`.
+2. Từ mỗi PC, ping hai PC còn lại.
+3. Mở `www.cisco.pka` và `www.cisco6.pka` trên cả ba PC.
+4. `show running-config` trên R1 và ba switch, so từng dòng với đề.
 
 ---
 

@@ -199,8 +199,6 @@ VLAN Name                             Status
 1005 trnet-default                    active
 ```
 
-![Verify VLANs](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-06/show-vlan-created.png)
-
 ---
 
 ## 5. Part 2: Assign Ports to VLANs
@@ -359,8 +357,6 @@ Voice VLAN: 40
 Access Mode VLAN: 10 (Admin)
 ```
 
-![Access VLAN and SVI verification](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-06/access-svi-verification.png)
-
 ---
 
 ## 6. Part 3: Configure Static Trunking
@@ -420,8 +416,6 @@ Negotiation of Trunking: Off
 Access Mode VLAN: 1 (default)
 Trunking Native Mode VLAN: 100 (Native)
 ```
-
-![Static trunk verification](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-06/static-trunk-verification.png)
 
 ---
 
@@ -509,8 +503,6 @@ Trunking Native Mode VLAN: 100 (Native)
 
 > Nếu đã cấu hình thêm `switchport mode trunk` trên SWC G0/2, output có thể hiển thị `Mode on`, `Encapsulation 802.1q`, `Negotiation of Trunking: On/Off` tùy phiên bản Packet Tracer.
 
-![Dynamic trunk verification](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-06/dynamic-trunk-verification.png)
-
 ---
 
 ## 8. Kiểm Tra Kết Nối
@@ -557,8 +549,6 @@ ping 192.168.99.252     ! SWB → SWA VLAN 99
 ping 192.168.99.254     ! SWB → SWC VLAN 99
 ```
 
-![SVI management ping](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-06/svi-management-ping.png)
-
 ### Step 3: Kiểm tra ping giữa PC cùng VLAN
 
 ```text
@@ -567,8 +557,6 @@ PC1> ping 192.168.10.12     ! PC1 → PC7, cùng VLAN 10
 PC2> ping 192.168.20.21     ! PC2 → PC5, cùng VLAN 20
 PC3> ping 192.168.30.31     ! PC3 → PC6, cùng VLAN 30
 ```
-
-![Same VLAN PC ping](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-06/same-vlan-ping.png)
 
 ### Step 4: Kiểm tra ping khác VLAN
 
@@ -642,8 +630,6 @@ PC3> ping 192.168.10.11     ! PC3 → PC4, khác VLAN/subnet: fail nếu chưa c
 - [ ] Ảnh ping PC cùng VLAN thành công
 - [ ] Ảnh kiểm tra khác VLAN thất bại nếu đề yêu cầu
 - [ ] Ảnh Check Results hoàn thành
-
-![Final Check Results](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-06/final.png)
 
 ---
 

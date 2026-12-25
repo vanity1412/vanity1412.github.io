@@ -7,76 +7,59 @@ toc: true
 
 [← Quay lại danh sách NAT Và PAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | NAT Và PAT |
-| File lab | `6.2.7 Packet Tracer - Investigate NAT Operation.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-01/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 6.2.7 Investigate NAT Operation | Cisco Packet Tracer 9.0 | Bài quan sát, trình chấm không có mục tính điểm |
+
+> Không cấu hình gì. Bài này theo dõi địa chỉ IP thay đổi ra sao khi gói đi qua các router đang chạy NAT.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+Xem NAT ở ba nơi: R2 (Central), R4 (Branch) và router không dây ở Home Office.
 
-## 2. Topology Và Quan Sát Ban Đầu
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-01/topology.png)
 
-Đặt ảnh chụp cho bài này vào `labs/lab-01/`. Ví dụ:
+Các lệnh `show` bên dưới chạy ở user EXEC, không cần vào privileged mode.
 
-![Topology lab 01](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-01/topology.png)
-![Instructions lab 01](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-01/instructions.png)
+## 2. Đi Qua Intranet
 
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+Từ PC1 mở `http://branchserver.pka`:
 
-## 3. Kế Hoạch Làm Bài
+![PC1 mở Branch Server](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-01/pc1-web.png)
 
-| Bước | Việc cần làm | Ghi chú |
-| --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+Bảng NAT trên R2:
 
-## 4. Cấu Hình Từng Bước
+![NAT trên R2](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-01/r2-nat.png)
 
-### Thiết bị 1
+Dòng cuối là phiên của PC1: inside local `10.2.0.4:1025` được đổi thành `64.100.100.3`, địa chỉ đầu tiên của pool `R2Pool` (`64.100.100.3` đến `.31`).
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+Bảng NAT trên R4:
 
-### Thiết bị 2
+![NAT trên R4](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-01/r4-nat.png)
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+PC1 gửi đến `64.100.200.1:80`, R4 đổi đích thành Branch Server `172.16.0.3:80`. Nhìn từ R4 thì đầu bên kia là `64.100.100.3:1025`, đúng địa chỉ R2 vừa cấp. Không có địa chỉ private nào đi qua đoạn intranet.
 
-## 5. Kiểm Tra Và Bằng Chứng
+## 3. Đi Qua Internet
 
-Các lệnh nên dùng cho dạng này:
+Từ HomeDesktop mở `http://centralserver.pka`:
 
-- `show ip nat translations`
-- `show ip nat statistics`
-- `ping`
+![HomeDesktop mở Central Server](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-01/home-web.png)
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
+![NAT trên R2 sau khi Home Office truy cập](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-01/r2-nat-home.png)
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+R2 thấy nguồn là `64.104.223.2`, tức địa chỉ cổng Internet của router nhà, không phải `192.168.0.101`. Router nhà đã dịch một lần trước khi gói ra ngoài, R2 dịch tiếp chiều đích về `10.10.10.2`.
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
+## 4. Đọc Bảng NAT
 
-## 7. Kết Quả Cuối
+- Dòng có `---` ở hai cột outside là static NAT, có sẵn kể cả khi chưa có ai truy cập.
+- Dòng đủ bốn cột là một phiên đang hoặc vừa chạy.
+- Một địa chỉ inside global phục vụ được nhiều dịch vụ nhờ phân biệt bằng port.
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+## 5. Kết Quả
+
+![Check Results](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-01/check-results.png)
+
+File này không có mục chấm điểm (0/0), nên bằng chứng hoàn thành là các bảng NAT ở trên.
 
 ---
 

@@ -25,11 +25,11 @@ Cấu hình WLAN, WLC, WPA2 Enterprise và troubleshoot kết nối không dây.
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [13.1.10 Packet Tracer - Configure a Wireless Network](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/lab-01/) | PKA | Chưa viết chi tiết |
-| 2 | [13.2.7 Packet Tracer - Configure a Basic WLAN on the WLC](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/lab-02/) | PKA | Chưa viết chi tiết |
-| 3 | [13.3.12 Packet Tracer - Configure a WPA2 Enterprise WLAN on the WLC](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/lab-03/) | PKA | Chưa viết chi tiết |
-| 4 | [13.4.5 Packet Tracer - Troubleshoot WLAN Issues](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/lab-04/) | PKA | Chưa viết chi tiết |
-| 5 | [13.5.1 Packet Tracer - WLAN Configuration](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/lab-05/) | PKA | Chưa viết chi tiết |
+| 1 | [13.1.10 Packet Tracer - Configure a Wireless Network](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/lab-01/) | PKA | Chưa thực hành |
+| 2 | [13.2.7 Packet Tracer - Configure a Basic WLAN on the WLC](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/lab-02/) | PKA | Chưa thực hành |
+| 3 | [13.3.12 Packet Tracer - Configure a WPA2 Enterprise WLAN on the WLC](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/lab-03/) | PKA | Chưa thực hành |
+| 4 | [13.4.5 Packet Tracer - Troubleshoot WLAN Issues](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/lab-04/) | PKA | Chưa thực hành |
+| 5 | [13.5.1 Packet Tracer - WLAN Configuration](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/lab-05/) | PKA | Chưa thực hành |
 
 ---
 

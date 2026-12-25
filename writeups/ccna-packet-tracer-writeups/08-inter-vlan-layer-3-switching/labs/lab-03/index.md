@@ -26,8 +26,6 @@ toc: true
 - Kiểm tra subinterface router-on-a-stick trên R1.
 - Sửa lỗi cấu hình và xác minh PC1 ping được PC3.
 
-![Topology lab 03](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/topology.png)
-
 ## 2. Bảng Địa Chỉ IP
 
 | Device | Interface | IP Address | Subnet Mask | Default Gateway | VLAN |
@@ -65,8 +63,6 @@ PC1> ping 172.17.30.10
 ! Kiểm tra inter-VLAN routing từ PC1 sang PC3
 ```
 
-![Ping test before fix](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/ping-before-fix.png)
-
 ### Kiểm tra trên R1
 
 ```text
@@ -82,8 +78,6 @@ R1# show running-config | section interface GigabitEthernet0/1
 | `G0/1.10` | IP `172.17.10.1/24`, encapsulation dot1Q 10 |
 | `G0/1.30` | IP `172.17.30.1/24`, encapsulation dot1Q 30 |
 | Physical interface | Không đặt IP trực tiếp trên `G0/1` khi dùng router-on-a-stick |
-
-![R1 show ip interface brief](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/r1-show-ip-interface-brief.png)
 
 ### Kiểm tra trên S1
 
@@ -102,8 +96,6 @@ S1# show running-config interface g0/1
 | F0/11 | Access port thuộc VLAN 10 |
 | F0/6 | Access port thuộc VLAN 30 |
 | G0/1 | Trunk port, cho phép VLAN 10 và VLAN 30 đi qua |
-
-![S1 show vlan brief](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/s1-show-vlan-brief.png)
 
 ### Documentation Table
 
@@ -205,8 +197,6 @@ GigabitEthernet0/1.10  172.17.10.1     YES manual up                    up
 GigabitEthernet0/1.30  172.17.30.1     YES manual up                    up
 ```
 
-![R1 interfaces after fix](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/r1-interfaces-after-fix.png)
-
 ### Kiểm tra S1
 
 ```text
@@ -229,8 +219,6 @@ Port        Vlans allowed on trunk
 Gi0/1       10,30
 ```
 
-![S1 trunk after fix](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/s1-trunk-after-fix.png)
-
 ### Kiểm tra ping cuối cùng
 
 ```text
@@ -246,8 +234,6 @@ PC1> ping 172.17.30.10
 PC3> ping 172.17.10.10
 ! PC3 ping PC1 khác VLAN: thành công
 ```
-
-![Final ping test](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/final-ping-test.png)
 
 ## 7. Lỗi Thường Gặp Và Cách Sửa
 
@@ -280,6 +266,50 @@ PC3> ping 172.17.10.10
 - [ ] Ảnh `show ip interface brief` trên R1
 - [ ] Ảnh ping PC1 sang PC3 thành công
 - [ ] Ảnh Check Results hoàn thành
+
+## 9. Ảnh Chụp Thực Tế
+
+Chạy trong Packet Tracer 9.0, Check Results đạt 60/60. Lỗi tìm được: sub-interface G0/1.10 và G0/1.30 đặt nhầm VLAN ID, G0/1.10 đang shutdown, S1 G0/1 để chế độ access, và default gateway của PC3 sai (172.17.10.1).
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/topology.png)
+
+*Sơ đồ của file lab*
+
+![PC1 ping PC3 trước khi sửa: mất gói](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/ping-truoc.png)
+
+*PC1 ping PC3 trước khi sửa: mất gói*
+
+![R1: G0/1.30 đang gắn dot1Q 10](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/r1-truoc.png)
+
+*R1: G0/1.30 đang gắn dot1Q 10*
+
+![S1 G0/1 đang là access port](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/s1-truoc.png)
+
+*S1 G0/1 đang là access port*
+
+![PC3 trỏ gateway sang mạng của VLAN 10](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/pc3-truoc.png)
+
+*PC3 trỏ gateway sang mạng của VLAN 10*
+
+![R1 sau khi sửa sub-interface](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/r1-brief.png)
+
+*R1 sau khi sửa sub-interface*
+
+![S1 G0/1 đã là trunk](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/s1-trunk.png)
+
+*S1 G0/1 đã là trunk*
+
+![PC3 sau khi sửa gateway](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/pc3-sau.png)
+
+*PC3 sau khi sửa gateway*
+
+![PC1 ping PC3 thành công (gói đầu mất do ARP)](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/ping-pc1-pc3.png)
+
+*PC1 ping PC3 thành công (gói đầu mất do ARP)*
+
+![Check Results: 60/60](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-03/check-results.png)
+
+*Check Results: 60/60*
 
 ---
 

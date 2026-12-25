@@ -7,76 +7,47 @@ toc: true
 
 [← Quay lại danh sách NAT Và PAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | NAT Và PAT |
-| File lab | `static_nat.pkt` |
-| Loại file | `PKT` |
-| Thư mục ảnh | `labs/lab-08/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| `static_nat.pkt` | Cisco Packet Tracer 9.0 | File tự luyện, không chấm điểm |
+
+> Hai server trong mạng private, mỗi server được gán cố định một địa chỉ public để máy ngoài truy cập vào.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-08/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
+## 2. Cấu Hình Có Sẵn Trên Router0
 
-Đặt ảnh chụp cho bài này vào `labs/lab-08/`. Ví dụ:
+```text
+interface GigabitEthernet0/0
+ ip nat inside
+interface GigabitEthernet0/1
+ ip nat outside
+ip nat inside source static 192.168.10.254 209.165.200.10
+ip nat inside source static 192.168.10.253 209.165.200.11
+```
 
-![Topology lab 08](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-08/topology.png)
-![Instructions lab 08](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-08/instructions.png)
+## 3. Kiểm Tra Từ PC0
 
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+PC0 nằm phía ngoài, gọi vào bằng địa chỉ public:
 
-## 3. Kế Hoạch Làm Bài
+![PC0 ping Server0](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-08/pc0-ping.png)
 
-| Bước | Việc cần làm | Ghi chú |
+![PC0 mở web](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-08/pc0-web.png)
+
+![show ip nat translations](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-08/nat.png)
+
+Hai dòng `---` là ánh xạ static. Các dòng còn lại sinh ra từ lượt ping và phiên web.
+
+![show ip nat statistics](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-08/stats.png)
+
+## 4. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
-
-## 4. Cấu Hình Từng Bước
-
-### Thiết bị 1
-
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show ip nat translations`
-- `show ip nat statistics`
-- `ping`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+| Ngoài gọi vào không được | Thiếu `ip nat outside` | Kiểm tra cổng `g0/1` |
+| Gọi `192.168.10.254` từ ngoài không được | Dùng địa chỉ private | Gọi `209.165.200.10` |
 
 ---
 

@@ -7,76 +7,69 @@ toc: true
 
 [← Quay lại danh sách ACL](/writeups/ccna-packet-tracer-writeups/13-acl/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | ACL |
-| File lab | `5.1.9 Packet Tracer - Configure Named Standard IPv4 ACLs.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-02/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 5.1.9 Configure Named Standard IPv4 ACLs | Cisco Packet Tracer 9.0 | 100/100 |
+
+> Chỉ Web Manager và Web Server được vào File Server. Cả bài là một ACL standard có tên, gắn trên một cổng.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+- Cho phép PC1 (Web Manager, `192.168.20.4`) và Web Server `192.168.100.100` vào File Server `192.168.200.100`.
+- Chặn mọi máy khác đến File Server.
+- Không làm ảnh hưởng đường đến Web Server.
 
-## 2. Topology Và Quan Sát Ban Đầu
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-02/topology.png)
 
-Đặt ảnh chụp cho bài này vào `labs/lab-02/`. Ví dụ:
+## 2. Cấu Hình Trên R1
 
-![Topology lab 02](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-02/topology.png)
-![Instructions lab 02](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-02/instructions.png)
+```text
+ip access-list standard File_Server_Restrictions
+ permit host 192.168.20.4
+ permit host 192.168.100.100
+ deny any
+interface f0/1
+ ip access-group File_Server_Restrictions out
+end
+copy running-config startup-config
+```
 
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+`f0/1` là cổng nối về phía File Server. Gắn chiều `out` ở đây thì ACL chỉ lọc gói đi vào mạng File Server, các hướng khác không bị đụng tới. Tên ACL phân biệt chữ hoa chữ thường và trình chấm so đúng tên.
 
-## 3. Kế Hoạch Làm Bài
+`deny any` đã có sẵn ở cuối mọi ACL. Viết hẳn ra để đếm được số gói bị chặn.
 
-| Bước | Việc cần làm | Ghi chú |
+## 3. Kiểm Tra
+
+| Từ | Web Server | File Server |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| PC0 | Thông | Bị chặn |
+| PC1 | Thông | Thông |
+| PC2 | Thông | Bị chặn |
+| Web Server | | Thông |
 
-## 4. Cấu Hình Từng Bước
+PC0 đến File Server:
 
-### Thiết bị 1
+![PC0 bị chặn](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-02/pc0-file-blocked.png)
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+PC1 đến File Server:
 
-### Thiết bị 2
+![PC1 vào được](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-02/pc1-file-ok.png)
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+Bộ đếm cho thấy đủ ba nhánh đều có gói đi qua:
 
-## 5. Kiểm Tra Và Bằng Chứng
+![show access-lists](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-02/r1-acl.png)
 
-Các lệnh nên dùng cho dạng này:
+## 4. Lỗi Thường Gặp Và Cách Sửa
 
-- `show access-lists`
-- `show ip interface`
-- `ping`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-|  |  |  |
+| Web Server không vào được File Server | Thiếu dòng permit cho `192.168.100.100` | Thêm vào trước `deny any` |
+| PC vẫn vào được File Server | ACL tạo rồi nhưng chưa gắn | `ip access-group ... out` trên `f0/1` |
+| Trình chấm báo sai dù ping đúng | Tên ACL hoặc thứ tự dòng khác đề | Xóa ACL và gõ lại đúng tên, đúng thứ tự |
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+## 5. Kết Quả
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-02/check-results.png)
 
 ---
 

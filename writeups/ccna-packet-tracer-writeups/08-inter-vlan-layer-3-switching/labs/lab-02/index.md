@@ -276,8 +276,6 @@ C    209.165.200.224/30 is directly connected, GigabitEthernet0/2
 | Lệnh bật định tuyến IPv4 trên multilayer switch là gì? | `ip routing` |
 | Ký hiệu `C` trong bảng định tuyến nghĩa là gì? | Connected route, mạng kết nối trực tiếp vào MLS. |
 
-![Show IP route MLS](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-02/show-ip-route-mls.png)
-
 ### 5.7. Kiểm tra IPv4 inter-VLAN routing
 
 ```text
@@ -304,8 +302,6 @@ PC2> ping 192.168.20.2
 ! Kiểm tra ra Cloud
 PC0> ping 209.165.200.226
 ```
-
-![IPv4 inter VLAN ping](/writeups/ccna-packet-tracer-writeups/08-inter-vlan-layer-3-switching/labs/lab-02/ipv4-inter-vlan-ping.png)
 
 ## 6. Part 3 - Configure IPv6 Inter-VLAN Routing
 

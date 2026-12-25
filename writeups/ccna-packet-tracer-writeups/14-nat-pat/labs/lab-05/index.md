@@ -7,76 +7,69 @@ toc: true
 
 [← Quay lại danh sách NAT Và PAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | NAT Và PAT |
-| File lab | `6.8.1 Packet Tracer - Configure NAT for IPv4.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-05/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 6.8.1 Configure NAT for IPv4 | Cisco Packet Tracer 9.0 | 100/100 |
+
+> Bài tổng hợp trên R2: PAT cho ba LAN đi ra và static NAT cho server `local.pka` để bên ngoài truy cập vào.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-05/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-05/`. Ví dụ:
-
-![Topology lab 05](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-05/topology.png)
-![Instructions lab 05](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-05/instructions.png)
-
-| Thành phần | Ghi chú |
+| Yêu cầu | Giá trị |
 | --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+| ACL chọn địa chỉ | `R2NAT`, đủ ba LAN theo thứ tự |
+| Pool | `R2POOL`, địa chỉ đầu của `209.165.202.128/30` |
+| Static NAT | `192.168.20.254` thành `209.165.202.130` |
 
-## 3. Kế Hoạch Làm Bài
+Tên ACL và tên pool phải gõ đúng như trên. Trước khi cấu hình, PC1 không ping được `cisco.pka` `209.165.201.30`.
 
-| Bước | Việc cần làm | Ghi chú |
+## 2. Cấu Hình Trên R2
+
+```text
+ip access-list standard R2NAT
+ permit 192.168.10.0 0.0.0.255
+ permit 192.168.20.0 0.0.0.255
+ permit 192.168.30.0 0.0.0.255
+ip nat pool R2POOL 209.165.202.129 209.165.202.129 netmask 255.255.255.252
+ip nat inside source list R2NAT pool R2POOL overload
+ip nat inside source static 192.168.20.254 209.165.202.130
+interface f0/0
+ ip nat inside
+interface s0/0/0
+ ip nat inside
+interface s0/0/1
+ ip nat inside
+interface s0/1/0
+ ip nat outside
+```
+
+Pool chỉ có một địa chỉ nên bắt buộc phải có `overload`.
+
+## 3. Kiểm Tra
+
+![PC1 ping cisco.pka](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-05/pc1-ping.png)
+
+Từ Outside PC mở `http://209.165.202.130`:
+
+![Outside PC mở local.pka](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-05/outside-web.png)
+
+![show ip nat translations](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-05/r2-nat.png)
+
+Các máy trong LAN ra ngoài bằng `.129`, còn `local.pka` luôn là `.130`.
+
+## 4. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| LAN 1 hoặc LAN 3 không ra được | Cổng serial về R1, R3 thiếu `ip nat inside` | Đặt trên cả ba cổng trong |
+| Ngoài không vào được server | Sai địa chỉ static | Dùng địa chỉ thứ hai của dải |
+| Trình chấm trừ điểm | Sai tên `R2NAT` hoặc `R2POOL` | Xóa và tạo lại đúng tên |
 
-## 4. Cấu Hình Từng Bước
+## 5. Kết Quả
 
-### Thiết bị 1
-
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show ip nat translations`
-- `show ip nat statistics`
-- `ping`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-05/check-results.png)
 
 ---
 

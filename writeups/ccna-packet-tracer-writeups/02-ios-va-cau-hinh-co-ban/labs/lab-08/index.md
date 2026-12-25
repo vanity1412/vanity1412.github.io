@@ -27,8 +27,6 @@ toc: true
 - Kiểm tra kết nối IPv4/IPv6 giữa các PC, R1, R2 và ISP.
 - Dùng các lệnh `show` để kiểm tra version, running-config, routing table và interface status.
 
-![Topology lab 08](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-08/topology.png)
-
 ## 2. Bảng Địa Chỉ IP
 
 ### 2.1. Router R2
@@ -86,8 +84,6 @@ toc: true
 | Desktop > IP Configuration | IPv6 Prefix | `64` |
 | Desktop > IP Configuration | IPv6 Gateway | `fe80::2:a` |
 
-![PC3 IP Configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-08/pc3-ip-configuration.png)
-
 ### 4.2. Cấu hình IP cho PC4
 
 | Tab | Field | Value |
@@ -98,8 +94,6 @@ toc: true
 | Desktop > IP Configuration | IPv6 Address | `2001:db8:acad:5::10` |
 | Desktop > IP Configuration | IPv6 Prefix | `64` |
 | Desktop > IP Configuration | IPv6 Gateway | `fe80::2:b` |
-
-![PC4 IP Configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-08/pc4-ip-configuration.png)
 
 ### 4.3. Cấu hình cơ bản, SSH và interface cho R2
 
@@ -203,8 +197,6 @@ copy running-config startup-config
 
 > **Lưu ý:** Một số file Packet Tracer đã cấu hình sẵn route ở thiết bị khác. Phần static route phía trên giúp kiểm tra được end-to-end connectivity đầy đủ nếu trong file chưa có định tuyến sẵn.
 
-![R2 CLI Configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-08/r2-cli-configuration.png)
-
 ### 4.4. Kiểm tra kết nối sau cấu hình
 
 ```text
@@ -234,8 +226,6 @@ C:\> ping 64.100.1.1
 | PC3 ping `209.165.200.226` có thành công không? | Thành công nếu link R2-ISP hoạt động |
 | PC3 ping `64.100.1.1` có thành công không? | Thành công nếu có route ra ISP |
 
-![Ping Verification](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-08/ping-verification.png)
-
 ### 4.5. Kiểm tra SSH từ PC3 vào R2
 
 ```text
@@ -250,8 +240,6 @@ R2>
 | SSH bằng user `SSHadmin` | Đăng nhập thành công |
 | SSH tới `10.0.4.1` | Truy cập được R2 qua G0/0/0 |
 | Password `55Hadm!n` | Được chấp nhận |
-
-![SSH Verification](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-08/ssh-verification.png)
 
 ## 5. Part 2 - Display Router Information
 
@@ -275,8 +263,6 @@ R2# show version | include register
 | --- | --- |
 | Boot process ở lần reload tiếp theo là gì? | Nếu hiển thị `Configuration register is 0x2102`, router sẽ boot IOS từ flash và load startup-config từ NVRAM theo cơ chế mặc định |
 
-![Show Version](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-08/show-version.png)
-
 ### 5.2. Kiểm tra running-config và password
 
 ```text
@@ -288,8 +274,6 @@ R2# show running-config | begin vty
 | --- | --- |
 | Password được hiển thị như thế nào trong running-config? | Các password không còn hiện plain text trực tiếp; `enable secret` và `username secret` hiển thị dạng hash, password line được mã hóa do có `service password-encryption` |
 | `show running-config \| begin vty` cho kết quả gì? | Hiển thị running-config bắt đầu từ phần cấu hình `line vty` đến cuối file |
-
-![Show Running Config Password](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-08/show-run-password.png)
 
 ### 5.3. Kiểm tra routing table
 
@@ -304,8 +288,6 @@ R2# show ipv6 route
 | Có bao nhiêu route IPv4 được đánh dấu `C` trên R2? | 4 route: `10.0.3.0/24`, `10.0.4.0/24`, `10.0.5.0/24`, `209.165.200.224/30` |
 | Nếu thiếu route tới LAN phía R1 hoặc ISP thì xử lý thế nào? | Kiểm tra static route/default route hoặc định tuyến động nếu file lab dùng routing protocol |
 
-![Show IP Route](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-08/show-ip-route.png)
-
 ### 5.4. Kiểm tra trạng thái interface
 
 ```text
@@ -319,8 +301,6 @@ R2# show ipv6 interface brief
 | Lệnh nào đưa Gigabit Ethernet từ `administratively down` sang `up`? | `no shutdown` |
 | Lệnh lọc chỉ hiển thị interface có địa chỉ IP? | `show ip interface brief \| exclude unassigned` |
 | `[up/up]` trong `show ipv6 interface brief` nghĩa là gì? | Interface up ở Layer 1 và line protocol up ở Layer 2 |
-
-![Show Interface Brief](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/labs/lab-08/show-interface-brief.png)
 
 ## 6. Lỗi Gặp Phải Và Cách Sửa
 

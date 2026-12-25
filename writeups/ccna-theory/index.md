@@ -7,6 +7,11 @@ toc: true
 
 Trang này là bản đọc trực tiếp của các tài liệu lý thuyết CCNA. Các nội dung được chuyển từ file `.docx` sang Markdown để đọc ngay trên website, không cần tải file xuống.
 
+## Đề Cương Và Phần Bổ Sung
+
+- [Đề cương CCNA 200-301 v1.1, v2.0 và nơi đọc từng mục](/writeups/ccna-theory/de-cuong-ccna/)
+- [Tự động hóa, controller và AI](/writeups/ccna-theory/tu-dong-hoa-va-ai/)
+
 ## Danh Sách Tài Liệu
 
 | # | Tài liệu | Trạng thái |

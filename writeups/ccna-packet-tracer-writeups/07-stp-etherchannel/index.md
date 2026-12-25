@@ -25,10 +25,10 @@ Phân tích STP, root bridge, port role và triển khai EtherChannel.
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [5.1.9 Packet Tracer - Investigate STP Loop Prevention](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/lab-01/) | PKA | Chưa viết chi tiết |
-| 2 | [6.2.4 Packet Tracer - Configure EtherChannel](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/lab-02/) | PKA | Chưa viết chi tiết |
-| 3 | [6.3.4 Packet Tracer - Troubleshoot EtherChannel](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/lab-03/) | PKA | Chưa viết chi tiết |
-| 4 | [6.4.1 Packet Tracer - Implement Etherchannel](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/lab-04/) | PKA | Chưa viết chi tiết |
+| 1 | [5.1.9 Packet Tracer - Investigate STP Loop Prevention](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/lab-01/) | PKA | Hoàn thành |
+| 2 | [6.2.4 Packet Tracer - Configure EtherChannel](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/lab-02/) | PKA | Hoàn thành, 100/100 |
+| 3 | [6.3.4 Packet Tracer - Troubleshoot EtherChannel](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/lab-03/) | PKA | Hoàn thành, 100/100 |
+| 4 | [6.4.1 Packet Tracer - Implement Etherchannel](/writeups/ccna-packet-tracer-writeups/07-stp-etherchannel/lab-04/) | PKA | Hoàn thành, 96/96 |
 
 ---
 

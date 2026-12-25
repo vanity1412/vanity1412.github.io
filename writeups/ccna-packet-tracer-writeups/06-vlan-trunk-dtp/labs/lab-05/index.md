@@ -30,10 +30,6 @@ toc: true
 - Sửa lỗi VLAN chưa active trên S1
 - Kiểm tra kết nối end-to-end giữa các PC cùng VLAN
 
-![Topology Configure DTP](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/topology.png)
-
-![Instructions Configure DTP](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/instructions.png)
-
 ---
 
 ## 2. Bảng Địa Chỉ IP
@@ -103,8 +99,6 @@ Kết quả ban đầu trên các switch có các VLAN sau:
 | Câu trả lời | Giải thích |
 | --- | --- |
 | VLAN 99 và VLAN 999 đã được cấu hình thêm trên các switch. Ngoài ra vẫn có VLAN mặc định 1 và các VLAN legacy 1002-1005. | VLAN 1 và VLAN 1002-1005 là VLAN mặc định của switch Cisco. VLAN 99 và VLAN 999 là VLAN được chuẩn bị sẵn cho bài lab. |
-
-![Show VLAN brief initial](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/show-vlan-initial.png)
 
 ---
 
@@ -187,8 +181,6 @@ VLAN Name                             Status
 | --- |
 | VLAN 10 `Red`, VLAN 20 `Blue`, VLAN 30 `Yellow`, VLAN 99 `Management`, VLAN 999 `Native`. |
 
-![Show VLAN S2 S3 after creating VLANs](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/show-vlan-s2-s3.png)
-
 ---
 
 ## 6. Part 3: Assign VLANs to Ports
@@ -262,8 +254,6 @@ show vlan brief
 | S3 | 20 | Fa0/9 - Fa0/16 |
 | S3 | 30 | Fa0/17 - Fa0/24 |
 
-![Access ports assigned to VLANs](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/access-port-vlan.png)
-
 ---
 
 ### Step 4: Kiểm tra ping PC1 đến PC6
@@ -279,8 +269,6 @@ PC1> ping 192.168.10.2
 | Không thành công | PC1 và PC6 cùng VLAN 10 nhưng nằm ở hai switch khác nhau. Các link giữa switch hiện chưa trunk đúng cách nên traffic VLAN 10 chưa đi được qua S1. |
 
 > **Lưu ý:** Gán đúng access port chỉ xử lý được đoạn PC → switch. Muốn cùng VLAN liên lạc qua nhiều switch, các uplink giữa switch phải là trunk và VLAN đó phải active trên các switch trung gian.
-
-![Ping PC1 to PC6 failed before trunk](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/ping-pc1-pc6-fail-before-trunk.png)
 
 ---
 
@@ -327,8 +315,6 @@ Gig0/1      auto         n-802.1q       trunking      1
 | --- | --- | --- |
 | S2 G0/1 | auto | trunking |
 
-![S2 show interfaces trunk dynamic auto](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s2-show-trunk-auto.png)
-
 ---
 
 ### Step 3: Cấu hình static trunk trên S1 G0/2 và tắt DTP
@@ -368,8 +354,6 @@ Global DTP information
 | Ý nghĩa | Nhận xét |
 | --- | --- |
 | `1 interfaces using DTP` | Chỉ còn S1 G0/1 dùng DTP. S1 G0/2 đã tắt DTP bằng `switchport nonegotiate`. |
-
-![S1 show DTP](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s1-show-dtp.png)
 
 ---
 
@@ -423,8 +407,6 @@ Ví dụ thông báo có thể thấy:
 
 %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet0/2 (999), with S3 GigabitEthernet0/2 (1).
 ```
-
-![Native VLAN mismatch message](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/native-vlan-mismatch.png)
 
 ---
 
@@ -485,8 +467,6 @@ S1# ping 192.168.99.2
 S1# ping 192.168.99.3
 ```
 
-![Ping SVI VLAN 99](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/ping-svi-vlan99.png)
-
 ---
 
 ### Step 9: Kiểm tra lại ping PC1 đến PC6 và sửa VLAN thiếu trên S1
@@ -537,8 +517,6 @@ Port        Vlans allowed and active in management domain
 Gig0/1      1,10,20,30,99,999
 Gig0/2      1,10,20,30,99,999
 ```
-
-![S1 VLANs active on trunk](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s1-vlans-active-trunk.png)
 
 ---
 
@@ -605,8 +583,6 @@ Trunking Native Mode VLAN: 999 (Native)
 | --- |
 | `Off` |
 
-![S3 show interface G0-2 switchport](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s3-g02-switchport.png)
-
 ---
 
 ## 9. Part 6: Verify End-to-End Connectivity
@@ -631,12 +607,6 @@ PC3> ping 192.168.30.2
 | PC3 → PC4 | Success |
 | S1 → S2 VLAN 99 | Success |
 | S1 → S3 VLAN 99 | Success |
-
-![Final ping PC1 PC6](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/ping-pc1-pc6-success.png)
-
-![Final ping PC2 PC5](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/ping-pc2-pc5-success.png)
-
-![Final ping PC3 PC4](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/ping-pc3-pc4-success.png)
 
 ---
 
@@ -812,7 +782,59 @@ copy running-config startup-config
 - [ ] Ảnh `show interfaces g0/2 switchport` trên S3
 - [ ] Ảnh ping thành công cuối bài
 
-![Final result Configure DTP](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/final.png)
+## 13. Ảnh Chụp Thực Tế
+
+Chạy trong Packet Tracer 9.0, Check Results đạt 61/61 (25/25 mục).
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/topology.png)
+
+*Sơ đồ của file lab*
+
+![S1 ban đầu chỉ có VLAN 99 và 999](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s1-vlan.png)
+
+*S1 ban đầu chỉ có VLAN 99 và 999*
+
+![S2: trunk tự thương lượng sau khi S1 đặt dynamic desirable](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s2-trunk.png)
+
+*S2: trunk tự thương lượng sau khi S1 đặt dynamic desirable*
+
+![S1 G0/2: trunk tĩnh và tắt thương lượng DTP](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s1-dtp.png)
+
+*S1 G0/2: trunk tĩnh và tắt thương lượng DTP*
+
+![S1 trước khi đổi native VLAN](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s1-trunk.png)
+
+*S1 trước khi đổi native VLAN*
+
+![PC1 ping PC6 trước khi sửa: mất gói](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/ping-truoc-khi-sua.png)
+
+*PC1 ping PC6 trước khi sửa: mất gói*
+
+![S3 không có cổng trunk nào vì S1 đã tắt DTP ở đầu bên kia](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s3-trunk-truoc.png)
+
+*S3 không có cổng trunk nào vì S1 đã tắt DTP ở đầu bên kia*
+
+![S3 G0/2 sau khi cấu hình trunk tĩnh](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s3-trunk-sau.png)
+
+*S3 G0/2 sau khi cấu hình trunk tĩnh*
+
+![Sửa xong S3, ping vẫn mất gói: S1 chưa có VLAN 10, 20, 30](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/ping-sau-s3.png)
+
+*Sửa xong S3, ping vẫn mất gói: S1 chưa có VLAN 10, 20, 30*
+
+![S1 sau khi thêm ba VLAN](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/s1-vlan-sau.png)
+
+*S1 sau khi thêm ba VLAN*
+
+![PC1 ping PC6 thành công](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/ping-pc1-pc6.png)
+
+*PC1 ping PC6 thành công*
+
+![Check Results: 61/61](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-05/check-results.png)
+
+*Check Results: 61/61*
+
+Đề chỉ yêu cầu tạo VLAN trên S2 và S3, nhưng S1 nằm giữa hai switch nên cũng phải có VLAN 10, 20, 30 thì frame mới đi qua được. Check Results cũng chấm ba VLAN này trên S1.
 
 ---
 

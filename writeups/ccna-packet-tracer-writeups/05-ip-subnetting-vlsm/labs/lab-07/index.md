@@ -31,7 +31,6 @@ toc: true
 
 ![Topology lab 07](/writeups/ccna-packet-tracer-writeups/05-ip-subnetting-vlsm/labs/lab-07/topology1.png)
 
-
 ## 2. Topology Overview
 
 | Khu vực | Thiết bị | IPv4 network | IPv6 prefix | Nhận xét |
@@ -131,13 +130,10 @@ IPv6 Address......................: 2001:db8:1:4::a/64
 Default Gateway...................: fe80::3
 ```
 
-
-
 | PC | IPv6 Address / Prefix | Default Gateway |
 | --- | --- | --- |
 | PC1 | `2001:db8:1:1::a/64` | `fe80::1` |
 | PC2 | `2001:db8:1:4::a/64` | `fe80::3` |
-
 
 ![PC2 IPv6 configuration](/writeups/ccna-packet-tracer-writeups/05-ip-subnetting-vlsm/labs/lab-07/pc2-ipv6config.png)
 
@@ -252,7 +248,6 @@ PC> tracert 10.10.1.126
 | 3 | `10.10.1.6` | R1 `S0/0/1` |
 | 4 | `10.10.1.126` | PC1 `NIC` |
 
-
 > **Lưu ý:** `tracert` hiển thị từng hop mà gói tin đi qua. Hop đầu tiên thường là default gateway của PC nguồn. Hop cuối cùng là thiết bị đích.
 
 ### Step 2: Use `tracert` to discover the IPv6 path
@@ -294,8 +289,6 @@ PC> tracert 2001:db8:1:1::a
 | 2 | `2001:db8:1:3::1` | R2 `S0/0/1` |
 | 3 | `2001:db8:1:2::2` | R1 `S0/0/1` |
 | 4 | `2001:db8:1:1::a` | PC1 `NIC` |
-
-![Traceroute IPv6 PC2 to PC1](/writeups/ccna-packet-tracer-writeups/05-ip-subnetting-vlsm/labs/lab-07/tracert-ipv6-pc2-to-pc1.png)
 
 > **Lưu ý:** Với IPv6, địa chỉ trong kết quả `tracert` là địa chỉ global unicast của từng interface. Default gateway IPv6 trên PC có thể là link-local, nhưng khi trace route, router thường trả lời bằng địa chỉ global unicast của interface liên quan.
 

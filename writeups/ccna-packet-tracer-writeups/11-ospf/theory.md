@@ -5,139 +5,155 @@ permalink: /writeups/ccna-packet-tracer-writeups/11-ospf/theory/
 toc: true
 ---
 
-## Phần 1: Tổng quan về chủ đề
+Trang này gom những điều cần nắm trước khi làm các lab OSPF trong track. Phạm vi là **single-area OSPFv2** theo chương trình CCNA.
 
-Chủ đề **OSPF** trong CCNA giúp người học hiểu cách một mảng kiến thức mạng vận hành trong Packet Tracer và trong mạng doanh nghiệp nhỏ. Trọng tâm của track này là cấu hình single-area OSPFv2, neighbor adjacency, router ID, wildcard mask, DR/BDR, cost và default route propagation. Nếu chỉ làm theo từng bước của lab, bạn có thể hoàn thành bài nhưng vẫn chưa nhìn ra logic chung. Vì vậy trang này gom lại kiến thức nền, quy trình kiểm tra và các lỗi lặp lại trong toàn bộ lab của track.
+## 1. OSPF Làm Gì
 
-Về roadmap, hãy học theo thứ tự từ quan sát đến cấu hình, rồi từ cấu hình đến troubleshooting. Lab đầu thường giúp nhận diện hiện tượng hoặc công nghệ, các lab giữa đi vào cấu hình chi tiết, còn lab cuối thường yêu cầu triển khai tổng hợp hoặc sửa lỗi. Khi đọc một lab, luôn tự hỏi: traffic đi từ đâu đến đâu, thiết bị nào quyết định đường đi, lệnh nào chứng minh trạng thái đúng, và lỗi nào có thể làm kết quả sai.
+OSPF là giao thức định tuyến **link-state**. Mỗi router mô tả các link của mình bằng LSA, gửi cho các router cùng area. Khi đã đồng bộ, mọi router trong area có chung một bản đồ (LSDB). Từ bản đồ đó, mỗi router tự chạy thuật toán SPF để tính đường ngắn nhất và đưa vào bảng định tuyến.
 
-Chủ đề này cũng liên hệ với các phần CCNA khác như IP addressing, switching, routing, security, wireless, quản trị mạng và troubleshooting. Một cấu hình nhỏ sai interface, sai gateway, sai VLAN, sai route, sai policy hoặc thiếu service phụ trợ đều có thể làm toàn bộ kết nối thất bại.
+- Administrative distance mặc định: **110**.
+- Gói Hello gửi tới `224.0.0.5`. DR và BDR lắng nghe thêm `224.0.0.6`.
+- OSPF chạy thẳng trên IP, protocol number `89`, không dùng TCP hay UDP.
 
-## Phần 2: Các khái niệm cốt lõi
+## 2. Lên Neighbor
 
-- **OSPF là link-state IGP dùng LSDB và SPF**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **Neighbor adjacency cần cùng area, timer, network type và authentication**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **Router ID định danh router trong OSPF domain**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **Wildcard mask chọn interface tham gia OSPF**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **DR/BDR xuất hiện trên multiaccess network**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **Cost ảnh hưởng đường đi tốt nhất**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-- **Default-information originate quảng bá default route**: cần hiểu bản chất, lệnh kiểm tra và dấu hiệu đúng/sai trong lab.
-
-| Khái niệm | Ý nghĩa | Cách kiểm chứng |
-| --- | --- | --- |
-| OSPF là link-state IGP dùng LSDB và SPF | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-| Neighbor adjacency cần cùng area, timer, network type và authentication | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-| Router ID định danh router trong OSPF domain | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-| Wildcard mask chọn interface tham gia OSPF | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-| DR/BDR xuất hiện trên multiaccess network | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-| Cost ảnh hưởng đường đi tốt nhất | Vai trò cốt lõi của chủ đề | Kiểm tra bằng lệnh/GUI phù hợp trong Packet Tracer |
-
-> **💡 Lưu ý**: Đừng học thuộc lệnh một cách rời rạc. Với mỗi khái niệm, hãy biết nó giải quyết vấn đề gì, nằm ở lớp nào, và output đúng phải trông như thế nào.
-
-## Phần 3: Nguyên lý hoạt động & quy trình
-
-Quy trình chung khi làm các lab trong track này:
-
-1. Đọc topology, xác định thiết bị, interface và vai trò từng đoạn mạng.
-2. Ghi lại bảng thông số cần cấu hình: địa chỉ, VLAN, route, policy, service hoặc tham số bảo mật.
-3. Cấu hình phần nền trước, ví dụ hostname, interface, IP, VLAN, gateway hoặc service bắt buộc.
-4. Cấu hình tính năng chính của chủ đề.
-5. Kiểm tra local bằng lệnh show hoặc GUI Packet Tracer.
-6. Kiểm tra end-to-end bằng ping, traceroute, web/client test hoặc bảng trạng thái.
-7. Nếu lỗi, khoanh vùng theo lớp: physical -> data link -> network -> service/policy.
-8. Lưu cấu hình và ghi lại bằng chứng hoàn thành.
-
-| Giai đoạn | Câu hỏi cần trả lời | Bằng chứng mong muốn |
-| --- | --- | --- |
-| Thiết kế | Thiết bị/interface nào tham gia? | Topology và bảng yêu cầu rõ ràng |
-| Cấu hình | Lệnh đã nhập đúng mode và đúng interface chưa? | show running-config hoặc GUI đúng |
-| Trạng thái | Link, protocol hoặc service đã hoạt động chưa? | Output show đúng kỳ vọng |
-| Kiểm tra | Traffic thật có đi được không? | Ping/traceroute/client test thành công |
-| Debug | Lỗi nằm ở lớp nào? | Sửa một điểm rồi kiểm tra lại |
-
-## Phần 4: Công thức & cách tính toán
-
-Các lab trong track này thường dùng các quy tắc kiểm tra hơn là công thức toán học thuần túy. Bảng dưới là bộ quy tắc nên áp dụng:
-
-| Quy tắc | Cách áp dụng |
+| Trạng thái | Đang xảy ra gì |
 | --- | --- |
-| Kiểm tra từ gần đến xa | Host -> gateway -> next-hop -> remote host/service |
-| So khớp hai đầu | Trunk, EtherChannel, WAN, neighbor, WLAN hoặc NAT phải khớp logic |
-| Xác định chiều traffic | Ghi rõ source, destination, ingress interface và egress interface |
-| Ưu tiên trạng thái trước nội dung | Interface/service phải up trước khi debug rule chi tiết |
-| Đọc bảng trạng thái | Neighbor, route, binding, translation, session hoặc association là bằng chứng vận hành |
+| Down | Chưa nghe thấy gì |
+| Init | Nhận được Hello, nhưng trong đó chưa có router ID của mình |
+| 2-Way | Hai bên đã thấy nhau. DR/BDR được bầu ở giai đoạn này |
+| ExStart | Thỏa thuận ai gửi trước |
+| Exchange | Trao đổi bản tóm tắt LSDB (DBD) |
+| Loading | Xin các LSA còn thiếu |
+| Full | Hai LSDB đã đồng bộ |
 
-Các lệnh/công cụ thường gặp:
+Muốn lên neighbor, hai đầu phải **khớp** area, subnet, hello/dead timer, xác thực và cờ stub. Router ID phải **khác** nhau. MTU lệch thường làm kẹt ở ExStart hoặc Exchange. Process ID thì không cần giống.
 
-~~~text
-router ospf
-router-id
-network area
-passive-interface
-ip ospf cost
-default-information originate
-show ip ospf neighbor
-show ip ospf interface brief
-show ip route ospf
-~~~
-## Phần 5: Các trường hợp thường gặp
+Trên link Ethernet và serial, timer mặc định là Hello 10 giây, Dead 40 giây.
 
-- **Cấu hình đúng ý nhưng sai interface**: đối chiếu topology và tên port trước khi sửa.
-- **Local test thành công nhưng end-to-end fail**: kiểm tra gateway, route, policy, NAT, ACL, trunk, service hoặc controller ở giữa đường đi.
-- **Output không đúng kỳ vọng**: so sánh show running-config với yêu cầu lab thay vì xóa cấu hình hàng loạt.
-- **Lab có thiết bị cấu hình sẵn**: đọc phần đã có trước khi ghi đè.
-- **Ping fail lần đầu**: có thể do ARP/ND hoặc convergence; kiểm tra trạng thái rồi thử lại có kiểm soát.
-- **Packet Tracer chưa đạt điểm**: ngoài connectivity, hãy kiểm tra tên thiết bị, mô tả interface, password, lưu cấu hình và các yêu cầu nhỏ.
+## 3. Router ID
 
-## Phần 6: Lỗi thường gặp & cách debug
+Router chọn theo thứ tự:
 
-| Lỗi thường gặp | Cách phát hiện | Cách sửa |
-| --- | --- | --- |
-| Wildcard mask sai làm interface không chạy OSPF | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-| Area mismatch | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-| Router ID trùng | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-| Passive-interface đặt nhầm uplink | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-| DR/BDR khác kỳ vọng do priority/router ID | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
-| Thiếu default route trước khi originate | Đối chiếu topology, cấu hình và output kiểm tra | Sửa đúng điểm gây lỗi rồi test lại từ gần đến xa |
+1. Lệnh `router-id`.
+2. IP lớn nhất trên loopback.
+3. IP lớn nhất trên các interface còn lại.
 
-Checklist troubleshooting:
+Router ID được chốt khi process khởi động. Muốn đổi khi đang chạy thì dùng `clear ip ospf process`.
 
-| Bước | Việc cần làm | Công cụ/lệnh |
-| ---: | --- | --- |
-| 1 | Xác định source, destination và triệu chứng | Ghi test case cụ thể |
-| 2 | Kiểm tra vật lý/interface | `show ip interface brief`, `show interfaces`, trạng thái port |
-| 3 | Kiểm tra cấu hình local | show running-config, bảng địa chỉ, GUI config |
-| 4 | Kiểm tra tính năng chính | Lệnh show chuyên biệt theo chủ đề |
-| 5 | Kiểm tra traffic | `ping`, `traceroute`, web/client test |
-| 6 | Sửa từng thay đổi nhỏ | Test lại sau mỗi lần sửa |
+## 4. Bật OSPF Trên Interface
 
-> **⚠️ Cảnh báo**: Không sửa nhiều thứ cùng lúc. Nếu sửa hàng loạt, bạn sẽ khó biết thay đổi nào thật sự giải quyết lỗi.
+```text
+router ospf 10
+ router-id 1.1.1.1
+ network 192.168.10.0 0.0.0.255 area 0
+ passive-interface g0/0/0
+```
 
-## Phần 7: Best practices & tips
+hoặc đặt thẳng trên cổng:
 
-> **✅ Best Practice**: Trước khi nhập lệnh, hãy viết bảng nhỏ gồm thiết bị, interface, thông số cần cấu hình, lệnh kiểm tra và kết quả mong muốn.
+```text
+interface g0/0/0
+ ip ospf 10 area 0
+```
 
-Luôn kiểm tra từ gần đến xa. Nếu host chưa ping được gateway, chưa cần xem router ở xa. Nếu trunk chưa mang VLAN, chưa cần debug default gateway. Nếu NAT chưa có translation, hãy tạo traffic đúng ACL NAT trước. Nếu OSPF chưa có neighbor, đừng vội chỉnh cost. Cách suy nghĩ này giúp bạn làm lab nhanh hơn và giống quy trình của network engineer thực tế.
+Wildcard mask bằng `255.255.255.255` trừ subnet mask. Lệnh `network` chọn **interface** có IP nằm trong dải, không phải "quảng bá một mạng bất kỳ".
 
-Khi hoàn tất, lưu cấu hình, chụp hoặc ghi lại output quan trọng. Những bằng chứng như show, bảng route, bảng VLAN, NAT translation, DHCP binding, OSPF neighbor hoặc ping/traceroute thành công sẽ giúp bạn ôn lại rất nhanh.
+`passive-interface` chặn Hello trên cổng đó nhưng subnet vẫn được quảng bá. Dùng cho cổng LAN.
 
-## Phần 8: Liên kết với các lab
+## 5. DR Và BDR
 
-| Lab | File |
+Chỉ bầu trên mạng nhiều router chung một segment, ví dụ Ethernet. Link point-to-point không bầu.
+
+- Priority cao nhất làm DR, cao nhì làm BDR. Mặc định là `1`, đặt `0` là không tham gia.
+- Bằng priority thì so router ID.
+- Không giành quyền: router mới lên không đẩy được DR đang tại vị.
+- DROTHER lên `Full` với DR và BDR, dừng ở `2-Way` với DROTHER khác.
+
+## 6. Cost
+
+```text
+cost = reference bandwidth / bandwidth của interface
+```
+
+Reference bandwidth mặc định là 100 Mbps, kết quả lấy phần nguyên và nhỏ nhất là 1. Vì vậy FastEthernet, Gigabit và 10 Gigabit đều có cost 1. Serial T1 (1544 Kbps) có cost 64.
+
+| Muốn làm gì | Lệnh |
 | --- | --- |
-| 2.2.13 Packet Tracer - Point-to-Point Single-Area OSPFv2 Configuration | `labs/lab-01/index.md` |
-| 2.3.11 Packet Tracer - Determine the DR and BDR | `labs/lab-02/index.md` |
-| 2.4.11 Packet Tracer - Modify Single-Area OSPFv2 | `labs/lab-03/index.md` |
-| 2.5.3 Packet Tracer - Propagate a Default Route in OSPFv2 | `labs/lab-04/index.md` |
-| 2.6.6 Packet Tracer - Verify Single-Area OSPFv2 | `labs/lab-05/index.md` |
-| 2.7.1 Packet Tracer - Single-Area OSPFv2 Configuration | `labs/lab-06/index.md` |
-| ospf_full | `labs/lab-07/index.md` |
+| Phân biệt được link nhanh hơn 100 Mbps | `auto-cost reference-bandwidth 10000` (đặt giống nhau trên mọi router) |
+| Ép cost một cổng | `ip ospf cost 10` |
+| Đổi giá trị bandwidth dùng để tính | `bandwidth 64` (đơn vị Kbps, không đổi tốc độ thật) |
 
-Thứ tự học đề xuất là đi đúng thứ tự lab trong track. Lab đầu xây nền tảng, lab giữa luyện cấu hình, lab cuối thường là bài tổng hợp hoặc thử thách nâng cao.
+Cost cộng dồn theo chiều đi ra. Hai đường bằng cost thì cùng vào bảng định tuyến.
 
-## Phần 9: Tài liệu tham khảo
+## 7. Phát Default Route
 
-- Cisco Networking Academy Packet Tracer activities trong track này.
-- Cisco IOS Command Reference và Cisco configuration guides theo chủ đề.
-- Cisco Packet Tracer documentation.
-- Các chuẩn/RFC phổ biến khi liên quan: IEEE 802.1Q, IEEE 802.11, RFC 2131 DHCP, RFC 2328 OSPFv2, RFC 3022 NAT, RFC 5905 NTP.
+Trên router nối ra Internet:
+
+```text
+ip route 0.0.0.0 0.0.0.0 s0/1/0
+router ospf 1
+ default-information originate
+```
+
+Các router khác sẽ thấy `O*E2 0.0.0.0/0`.
+
+## 8. Lệnh Kiểm Tra
+
+| Lệnh | Trả lời câu hỏi |
+| --- | --- |
+| `show ip ospf neighbor` | Neighbor lên chưa, ai là DR/BDR |
+| `show ip protocols` | Process, router ID, network, passive interface |
+| `show ip ospf interface` | Area, timer, cost, priority, network type |
+| `show ip route ospf` | Đã học được route nào |
+
+## 9. Khi Neighbor Không Lên
+
+Đi theo thứ tự, mỗi lần sửa một thứ:
+
+1. Hai cổng `up/up` và ping được nhau.
+2. Cả hai cổng đã bật OSPF, cùng area.
+3. Không cổng nào bị passive.
+4. Hello/dead timer và xác thực giống nhau.
+5. Router ID không trùng.
+6. MTU giống nhau.
+
+## 10. OSPFv3 Cho IPv6
+
+Nguyên tắc giống OSPFv2, khác ở chỗ bật trên từng cổng và neighbor nói chuyện bằng địa chỉ link-local.
+
+```text
+ipv6 unicast-routing
+ipv6 router ospf 1
+ router-id 1.1.1.1
+interface g0/0
+ ipv6 ospf 1 area 0
+```
+
+Router không có địa chỉ IPv4 nào thì bắt buộc đặt `router-id`. IOS XE mới còn có cú pháp `router ospfv3 1` và `ospfv3 1 ipv6 area 0`.
+
+| Lệnh | Cho biết |
+| --- | --- |
+| `show ipv6 ospf neighbor` | Neighbor và trạng thái |
+| `show ipv6 ospf interface brief` | Cổng nào đang chạy OSPFv3 |
+| `show ipv6 route ospf` | Route đã học |
+
+Multicast tương ứng là `FF02::5` và `FF02::6`.
+
+## 11. Các Lab
+
+| Lab | Nội dung chính |
+| --- | --- |
+| [2.2.13](/writeups/ccna-packet-tracer-writeups/11-ospf/lab-01/) | Ba cách bật OSPF, passive interface |
+| [2.3.11](/writeups/ccna-packet-tracer-writeups/11-ospf/lab-02/) | Bầu DR/BDR |
+| [2.4.11](/writeups/ccna-packet-tracer-writeups/11-ospf/lab-03/) | Timer và bandwidth |
+| [2.5.3](/writeups/ccna-packet-tracer-writeups/11-ospf/lab-04/) | Phát default route |
+| [2.6.6](/writeups/ccna-packet-tracer-writeups/11-ospf/lab-05/) | Kiểm tra OSPF |
+| [2.7.1](/writeups/ccna-packet-tracer-writeups/11-ospf/lab-06/) | Cấu hình tổng hợp |
+| [ospf_full](/writeups/ccna-packet-tracer-writeups/11-ospf/lab-07/) | Bài thực hành thêm |
+
+## 12. Tham Khảo
+
+- [RFC 2328 - OSPF Version 2](https://www.rfc-editor.org/rfc/rfc2328)
+- [Cisco Press - Configure, Verify, and Troubleshoot Single Area OSPFv2](https://www.ciscopress.com/articles/article.asp?p=3203554&seqNum=3)
+- [Cisco Press - Implementing OSPFv2 Using network Commands](https://www.ciscopress.com/articles/article.asp?p=3197438&seqNum=3)

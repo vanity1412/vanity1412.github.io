@@ -7,76 +7,84 @@ toc: true
 
 [← Quay lại danh sách ACL](/writeups/ccna-packet-tracer-writeups/13-acl/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | ACL |
-| File lab | `5.1.8 Packet Tracer - Configure Numbered Standard IPv4 ACLs.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-01/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 5.1.8 Configure Numbered Standard IPv4 ACLs | Cisco Packet Tracer 9.0 | 100/100 |
+
+> Ba router đã định tuyến thông nhau. Việc cần làm là chặn hai luồng bằng ACL standard đánh số, mỗi luồng đặt ở một router.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+- LAN `192.168.11.0/24` không được vào mạng WebServer `192.168.20.0/24`.
+- LAN `192.168.10.0/24` không được vào LAN `192.168.30.0/24`.
+- Mọi luồng khác vẫn đi được.
 
-## 2. Topology Và Quan Sát Ban Đầu
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-01/topology.png)
 
-Đặt ảnh chụp cho bài này vào `labs/lab-01/`. Ví dụ:
+## 2. Chọn Chỗ Đặt ACL
 
-![Topology lab 01](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-01/topology.png)
-![Instructions lab 01](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-01/instructions.png)
+ACL standard chỉ so địa chỉ nguồn, nên đặt gần đích: chính sách 1 trên R2, chính sách 2 trên R3, đều ở `g0/0` chiều `out`.
 
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+## 3. Cấu Hình
 
-## 3. Kế Hoạch Làm Bài
+R2:
 
-| Bước | Việc cần làm | Ghi chú |
+```text
+access-list 1 deny 192.168.11.0 0.0.0.255
+access-list 1 permit any
+interface g0/0
+ ip access-group 1 out
+```
+
+R3:
+
+```text
+access-list 1 deny 192.168.10.0 0.0.0.255
+access-list 1 permit any
+interface g0/0
+ ip access-group 1 out
+```
+
+Thiếu `permit any` thì `deny` ngầm sẽ chặn luôn mọi mạng còn lại.
+
+## 4. Kiểm Tra
+
+| Từ | Đến | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| PC1 | `192.168.11.10` | Thông |
+| PC1 | WebServer `192.168.20.254` | Thông |
+| PC2 | WebServer | Bị chặn |
+| PC1 | PC3 `192.168.30.10` | Bị chặn |
+| PC2 | PC3 | Thông |
+| PC3 | WebServer | Thông |
 
-## 4. Cấu Hình Từng Bước
+PC2 đến WebServer:
 
-### Thiết bị 1
+![PC2 bị chặn](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-01/pc2-web-blocked.png)
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+PC1 đến PC3:
 
-### Thiết bị 2
+![PC1 bị chặn](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-01/pc1-pc3-blocked.png)
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+`Destination host unreachable` do router có ACL trả về, nên địa chỉ trong dòng `Reply from` cho biết gói bị chặn ở đâu.
 
-## 5. Kiểm Tra Và Bằng Chứng
+Bộ đếm trên hai router:
 
-Các lệnh nên dùng cho dạng này:
+![ACL trên R2](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-01/r2-acl.png)
 
-- `show access-lists`
-- `show ip interface`
-- `ping`
+![ACL trên R3](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-01/r3-acl.png)
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+## 5. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-|  |  |  |
+| Chặn hết mọi thứ | Thiếu `permit any` | Thêm dòng `access-list 1 permit any` |
+| Không chặn gì | Gắn sai chiều | Kiểm tra bằng `show ip interface g0/0` |
+| LAN bị mất đường đến nhiều nơi | Đặt ACL standard gần nguồn | Chuyển ACL về gần đích |
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+## 6. Kết Quả
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/13-acl/labs/lab-01/check-results.png)
 
 ---
 

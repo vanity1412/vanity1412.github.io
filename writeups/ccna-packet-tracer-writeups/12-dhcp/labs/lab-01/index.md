@@ -7,76 +7,79 @@ toc: true
 
 [← Quay lại danh sách DHCP](/writeups/ccna-packet-tracer-writeups/12-dhcp/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | DHCP |
-| File lab | `7.2.10 Packet Tracer - Configure DHCPv4.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-01/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 7.2.10 Configure DHCPv4 | Cisco Packet Tracer 9.0 | 103/103 |
+
+> R2 làm DHCP server cho hai LAN nằm sau R1 và R3, đồng thời tự xin địa chỉ từ ISP trên cổng `g0/1`.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/12-dhcp/labs/lab-01/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
+DHCP Discover là broadcast nên không qua được router. R1 và R3 phải chuyển tiếp bằng `ip helper-address`.
 
-Đặt ảnh chụp cho bài này vào `labs/lab-01/`. Ví dụ:
+## 2. DHCP Server Trên R2
 
-![Topology lab 01](/writeups/ccna-packet-tracer-writeups/12-dhcp/labs/lab-01/topology.png)
-![Instructions lab 01](/writeups/ccna-packet-tracer-writeups/12-dhcp/labs/lab-01/instructions.png)
+```text
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.30.1 192.168.30.10
+ip dhcp pool R1-LAN
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.20.254
+ip dhcp pool R3-LAN
+ network 192.168.30.0 255.255.255.0
+ default-router 192.168.30.1
+ dns-server 192.168.20.254
+```
 
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+## 3. Relay Và DHCP Client
 
-## 3. Kế Hoạch Làm Bài
+```text
+! R1
+interface g0/0
+ ip helper-address 10.1.1.2
+! R3
+interface g0/0
+ ip helper-address 10.2.2.2
+! R2
+interface g0/1
+ ip address dhcp
+ no shutdown
+```
 
-| Bước | Việc cần làm | Ghi chú |
+Sau đó chuyển PC1 và PC2 sang DHCP.
+
+## 4. Kiểm Tra
+
+PC1 nhận địa chỉ, gateway, DNS và ghi rõ server cấp là `10.1.1.2`:
+
+![ipconfig trên PC1](/writeups/ccna-packet-tracer-writeups/12-dhcp/labs/lab-01/pc1-ipconfig.png)
+
+![ipconfig trên PC2](/writeups/ccna-packet-tracer-writeups/12-dhcp/labs/lab-01/pc2-ipconfig.png)
+
+![show ip dhcp binding](/writeups/ccna-packet-tracer-writeups/12-dhcp/labs/lab-01/r2-binding.png)
+
+`g0/1` của R2 có địa chỉ với cột Method là `DHCP`:
+
+![show ip interface brief](/writeups/ccna-packet-tracer-writeups/12-dhcp/labs/lab-01/r2-int.png)
+
+PC1 ping ra `www.publicsite.com`. Gói đầu mất do chờ ARP:
+
+![PC1 ping ra ngoài](/writeups/ccna-packet-tracer-writeups/12-dhcp/labs/lab-01/pc1-ping-web.png)
+
+## 5. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| PC nhận `169.254.x.x` | Thiếu helper-address | Đặt trên cổng LAN, không phải cổng serial |
+| Cấp trùng địa chỉ gateway | Chưa exclude | Thêm `ip dhcp excluded-address` |
+| Trình chấm không nhận pool | Sai tên | `R1-LAN`, `R3-LAN` phân biệt hoa thường |
 
-## 4. Cấu Hình Từng Bước
+## 6. Kết Quả
 
-### Thiết bị 1
-
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show ip dhcp binding`
-- `show ip dhcp pool`
-- `ipconfig /all`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/12-dhcp/labs/lab-01/check-results.png)
 
 ---
 

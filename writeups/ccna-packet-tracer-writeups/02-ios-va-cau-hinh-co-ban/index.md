@@ -25,14 +25,14 @@ Thao tác CLI, cấu hình switch/router ban đầu, interface, password và lư
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [1.4.7 Packet Tracer - Configure Router Interfaces](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-01/) | PKA | Chưa viết chi tiết |
-| 2 | [2.3.7 Packet Tracer - Navigate the IOS](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-02/) | PKA | Chưa viết chi tiết |
-| 3 | [2.5.5 Packet Tracer - Configure Initial Switch Settings](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-03/) | PKA | Chưa viết chi tiết |
-| 4 | [2.9.1 Packet Tracer - Basic Switch and End Device Configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-04/) | PKA | Chưa viết chi tiết |
-| 5 | [10.1.4 Packet Tracer - Configure Initial Router Settings](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-05/) | PKA | Chưa viết chi tiết |
-| 6 | [10.3.4 Packet Tracer - Connect a Router to a LAN](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-06/) | PKA | Chưa viết chi tiết |
-| 7 | [10.4.3 Packet Tracer - Basic Device Configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-07/) | PKA | Chưa viết chi tiết |
-| 8 | [14.3.5 Packet Tracer - Basic Router Configuration Review](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-08/) | PKA | Chưa viết chi tiết |
+| 1 | [1.4.7 Packet Tracer - Configure Router Interfaces](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-01/) | PKA | Đã viết |
+| 2 | [2.3.7 Packet Tracer - Navigate the IOS](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-02/) | PKA | Đã viết |
+| 3 | [2.5.5 Packet Tracer - Configure Initial Switch Settings](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-03/) | PKA | Đã viết |
+| 4 | [2.9.1 Packet Tracer - Basic Switch and End Device Configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-04/) | PKA | Đã viết |
+| 5 | [10.1.4 Packet Tracer - Configure Initial Router Settings](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-05/) | PKA | Đã viết, chưa có ảnh |
+| 6 | [10.3.4 Packet Tracer - Connect a Router to a LAN](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-06/) | PKA | Đã viết, chưa có ảnh |
+| 7 | [10.4.3 Packet Tracer - Basic Device Configuration](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-07/) | PKA | Đã viết, chưa có ảnh |
+| 8 | [14.3.5 Packet Tracer - Basic Router Configuration Review](/writeups/ccna-packet-tracer-writeups/02-ios-va-cau-hinh-co-ban/lab-08/) | PKA | Đã viết, chưa có ảnh |
 
 ---
 

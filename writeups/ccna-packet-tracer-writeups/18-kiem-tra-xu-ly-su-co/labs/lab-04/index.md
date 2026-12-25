@@ -25,8 +25,6 @@ toc: true
 - Xác định lệnh nào dùng để xem IP interface, trạng thái interface, routing table, IOS version, flash, user line và thống kê traffic.
 - Ghi lại câu trả lời cho phần Reflection Questions.
 
-![Topology lab 04](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/topology.png)
-
 ## 2. Topology Và Quan Sát Ban Đầu
 
 | Thành phần | Ghi chú |
@@ -77,8 +75,6 @@ ISPRouter# show version
 
 > **Lưu ý:** Nếu router dừng ở dòng `--More--`, nhấn `Space` để xem tiếp toàn bộ output. Nếu nhấn `Enter` thì chỉ đi từng dòng, dễ bỏ sót thông tin cần trả lời.
 
-![Show commands lab 04](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/show-commands.png)
-
 ## 5. Bảng Ghi Nhớ Lệnh Show
 
 | Lệnh | Dùng để xem gì | Dấu hiệu cần chú ý |
@@ -110,8 +106,6 @@ ISPRouter# show version
 | 10. Interface nào đang active trên ISP Router? | Xem các dòng `up/up` trong `show ip interface brief`. Trong topology này thường là interface nối xuống LAN/Switch và interface nối ra Internet. |
 
 > **Ghi chú cho câu 10:** Không nên trả lời theo cảm tính từ hình topology. Cách đúng là lấy interface có cả `Status` và `Protocol` đều là `up` trong output `show ip interface brief`.
-
-![Show ip interface brief lab 04](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/show-ip-interface-brief.png)
 
 ## 7. Mapping Nhanh Theo Nhu Cầu Troubleshooting
 
@@ -154,6 +148,46 @@ Checklist ảnh minh chứng nên chụp:
 - [ ] `show-ip-route.png` - bảng định tuyến.
 - [ ] `show-version-flash.png` - IOS version và flash.
 - [ ] `reflection-answers.png` - bảng câu trả lời cuối.
+
+## 10. Ảnh Chụp Thực Tế
+
+Các lệnh chạy qua Terminal của ISP PC (cáp console tới ISP Router) trong Packet Tracer 9.0. Đề ghi rõ hoạt động này không chấm điểm tự động. `show version` và `show interfaces` chỉ chụp phần cần để trả lời câu hỏi.
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/topology.png)
+
+*Sơ đồ của file lab*
+
+![show ip interface brief: trạng thái và IP, không có prefix](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/ip-int-brief.png)
+
+*show ip interface brief: trạng thái và IP, không có prefix*
+
+![show protocols: trạng thái kèm địa chỉ và prefix](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/protocols.png)
+
+*show protocols: trạng thái kèm địa chỉ và prefix*
+
+![show interfaces g0/0: thống kê traffic của cổng](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/int-g00.png)
+
+*show interfaces g0/0: thống kê traffic của cổng*
+
+![show ip route: các đường đi đang có](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/ip-route.png)
+
+*show ip route: các đường đi đang có*
+
+![show arp](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/arp.png)
+
+*show arp*
+
+![show users: các line đang được dùng](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/users.png)
+
+*show users: các line đang được dùng*
+
+![show flash: dung lượng còn trống và file IOS](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/flash.png)
+
+*show flash: dung lượng còn trống và file IOS*
+
+![show version: phần cuối, có bộ nhớ, license và config register](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-04/version.png)
+
+*show version: phần cuối, có bộ nhớ, license và config register*
 
 ---
 

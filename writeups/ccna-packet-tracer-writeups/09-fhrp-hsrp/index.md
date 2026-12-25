@@ -25,7 +25,7 @@ Cấu hình gateway dự phòng với HSRP và kiểm tra active/standby.
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [9.3.3 Packet Tracer - HSRP Configuration Guide](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/lab-01/) | PKA | Chưa viết chi tiết |
+| 1 | [9.3.3 Packet Tracer - HSRP Configuration Guide](/writeups/ccna-packet-tracer-writeups/09-fhrp-hsrp/lab-01/) | PKA | Hoàn thành, 10/10 |
 
 ---
 

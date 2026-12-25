@@ -27,10 +27,6 @@ toc: true
 - Cấu hình VLAN 99 làm native VLAN trên trunk
 - Kiểm tra lại trunk, native VLAN và kết nối giữa các PC cùng VLAN
 
-![Topology Configure Trunks](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/topology.png)
-
-![Instructions Configure Trunks](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/instructions.png)
-
 ---
 
 ## 2. Bảng Địa Chỉ Và VLAN
@@ -95,8 +91,6 @@ VLAN Name                             Status    Ports
 
 > **Lưu ý:** Nếu file Packet Tracer của bạn có biến thể dùng VLAN 88 thay cho VLAN 150 thì output có thể hiển thị VLAN 88. Với chuỗi lab đang làm ở đây, VLAN voice là VLAN 150.
 
-![S1 show vlan brief](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s1-show-vlan-brief.png)
-
 ---
 
 ### Step 2: Kiểm tra VLAN và access port trên S2
@@ -125,8 +119,6 @@ VLAN Name                             Status    Ports
 99   Management&Native                active
 150  VOICE                            active
 ```
-
-![S2 show vlan brief before trunk](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s2-show-vlan-before-trunk.png)
 
 ---
 
@@ -157,8 +149,6 @@ VLAN Name                             Status    Ports
 150  VOICE                            active
 ```
 
-![S3 show vlan brief before trunk](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s3-show-vlan-before-trunk.png)
-
 ---
 
 ### Step 4: Kiểm tra kết nối trước khi cấu hình trunk
@@ -180,8 +170,6 @@ Kết quả trước khi cấu hình trunk:
 | PC3 → PC6 | Fail | VLAN 30 chưa được mang qua đường trunk |
 
 > **Lưu ý:** Các PC có cùng VLAN và cùng subnet vẫn không ping được nhau nếu VLAN đó không được truyền qua uplink giữa các switch.
-
-![Ping before trunk failed](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/ping-before-trunk-failed.png)
 
 ---
 
@@ -215,8 +203,6 @@ Sau khi cấu hình S1, Packet Tracer có thể hiện thông báo:
 
 > **Giải thích:** S1 đã dùng native VLAN 99, nhưng đầu còn lại trên S2/S3 vẫn đang dùng native VLAN mặc định là VLAN 1.
 
-![S1 configure trunk](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s1-configure-trunk.png)
-
 ---
 
 ### Step 2: Kiểm tra trunk trên S1
@@ -244,8 +230,6 @@ Gi0/2       1,10,20,30,99,150
 ```
 
 > **Lưu ý:** Nếu phiên bản lab của bạn dùng VLAN 88 thay cho VLAN 150, dòng active VLAN có thể là `1,10,20,30,88,99`.
-
-![S1 show interfaces trunk](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s1-show-interfaces-trunk.png)
 
 ---
 
@@ -291,8 +275,6 @@ Gi0/2       auto         802.1q         trunking      1
 
 > **Lưu ý:** S1 đã ép mode trunk, còn S2/S3 có thể tự chuyển sang trunk nhờ DTP. Tuy nhiên native VLAN trên S2/S3 vẫn đang là VLAN 1 nên cần sửa về VLAN 99.
 
-![S2 S3 show interfaces trunk mismatch](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s2-s3-show-trunk-mismatch.png)
-
 ---
 
 ### Step 5: Sửa native VLAN mismatch trên S2
@@ -312,8 +294,6 @@ end
 copy running-config startup-config
 ```
 
-![S2 configure native vlan 99](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s2-native-vlan-99.png)
-
 ---
 
 ### Step 6: Sửa native VLAN mismatch trên S3
@@ -332,8 +312,6 @@ interface gigabitEthernet0/2
 end
 copy running-config startup-config
 ```
-
-![S3 configure native vlan 99](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s3-native-vlan-99.png)
 
 ---
 
@@ -381,8 +359,6 @@ Operational Trunking Encapsulation: dot1q
 Trunking Native Mode VLAN: 99
 ```
 
-![Verify native vlan 99](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/verify-native-vlan-99.png)
-
 ---
 
 ### Step 8: Kiểm tra `show vlan brief` sau khi trunk
@@ -415,8 +391,6 @@ VLAN Name                             Status    Ports
 | --- | --- |
 | Why is port G0/1 on S2 no longer assigned to VLAN 1? | Vì G0/1 đã chuyển sang trunk port. `show vlan brief` chỉ liệt kê access port trong từng VLAN, không liệt kê trunk port như một port access của VLAN 1. |
 
-![S2 show vlan after trunk](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s2-show-vlan-after-trunk.png)
-
 ---
 
 ### Step 9: Kiểm tra kết nối sau khi trunk
@@ -436,8 +410,6 @@ Kết quả sau khi cấu hình trunk:
 | PC1 → PC4 | Successful |
 | PC2 → PC5 | Successful |
 | PC3 → PC6 | Successful |
-
-![Ping after trunk successful](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/ping-after-trunk-successful.png)
 
 ---
 
@@ -477,7 +449,37 @@ Kết quả sau khi cấu hình trunk:
 - [ ] Ảnh ping thành công sau trunk
 - [ ] Ảnh Check Results / Completion
 
-![Final result Configure Trunks](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/final.png)
+## 8. Ảnh Chụp Thực Tế
+
+Chạy trong Packet Tracer 9.0, Check Results đạt 80/80. Lưu ý: khi mở file lab mình dùng, S1 **đã có sẵn** trunk và native VLAN 99 trên G0/1, G0/2, nên 4 mục của S1 đã đúng từ đầu. Phần mình bổ sung là S2 và S3. Cũng vì S2, S3 để `dynamic auto` nên trunk đã tự hình thành và PC1 ping được PC4 ngay từ đầu, khác với mô tả trong đề.
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/topology.png)
+
+*Sơ đồ của file lab*
+
+![S1: danh sách VLAN, hai cổng Gig không còn nằm trong VLAN 1](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s1-vlan.png)
+
+*S1: danh sách VLAN, hai cổng Gig không còn nằm trong VLAN 1*
+
+![PC1 ping PC4 trước khi cấu hình S2, S3: đã thông](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/ping-truoc.png)
+
+*PC1 ping PC4 trước khi cấu hình S2, S3: đã thông*
+
+![S1 sau khi cấu hình: hai trunk, native VLAN 99](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s1-trunk.png)
+
+*S1 sau khi cấu hình: hai trunk, native VLAN 99*
+
+![S2 G0/1: chế độ trunk, native VLAN 99](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/s2-switchport.png)
+
+*S2 G0/1: chế độ trunk, native VLAN 99*
+
+![PC1 ping PC4 sau khi cấu hình](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/ping-sau.png)
+
+*PC1 ping PC4 sau khi cấu hình*
+
+![Check Results: 80/80](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-04/check-results.png)
+
+*Check Results: 80/80*
 
 ---
 

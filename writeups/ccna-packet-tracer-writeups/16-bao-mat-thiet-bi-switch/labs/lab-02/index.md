@@ -7,76 +7,67 @@ toc: true
 
 [← Quay lại danh sách Bảo Mật Thiết Bị Và Switch](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Bảo Mật Thiết Bị Và Switch |
-| File lab | `11.1.10 Packet Tracer - Implement Port Security.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-02/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 11.1.10 Implement Port Security | Cisco Packet Tracer 9.0 | 100/100 |
+
+> Mỗi cổng chỉ nhận đúng một máy. Cắm laptop lạ vào thì gói bị bỏ và switch ghi lại vi phạm, nhưng cổng không bị tắt.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
+## 2. Cấu Hình Trên S1
 
-Đặt ảnh chụp cho bài này vào `labs/lab-02/`. Ví dụ:
+```text
+interface range f0/1 - 2
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation restrict
+interface range f0/3 - 24 , g0/1 - 2
+ shutdown
+```
 
-![Topology lab 02](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/topology.png)
-![Instructions lab 02](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/instructions.png)
+`sticky` tự ghi MAC học được vào running-config. `restrict` bỏ gói và đếm vi phạm, khác với `shutdown` là đưa cổng vào `err-disabled`.
 
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+## 3. Cho Switch Học MAC
 
-## 3. Kế Hoạch Làm Bài
+PC1 ping PC2 để switch thấy MAC của cả hai:
 
-| Bước | Việc cần làm | Ghi chú |
+![PC1 ping PC2](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/pc1-pc2.png)
+
+![show port-security](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/ps-summary.png)
+
+![show port-security address](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/ps-address.png)
+
+## 4. Thử Với Laptop Lạ
+
+Cắm Rogue Laptop vào `f0/3` rồi `no shutdown` cổng đó thì nó ping được, vì `f0/3` không bật port security. Thử xong phải tắt lại cổng:
+
+![Rogue Laptop ping được qua f0/3](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/rogue-ok.png)
+
+Rút PC2, cắm laptop vào `f0/2`. Lần này ping không đi:
+
+![Rogue Laptop bị chặn](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/rogue-blocked.png)
+
+![Vi phạm trên f0/2](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/ps-violation.png)
+
+Cổng vẫn `Secure-up`, `Security Violation Count` là 5. Cắm PC2 trở lại là chạy ngay vì đúng MAC đã ghi:
+
+![PC2 hoạt động lại](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/pc2-back.png)
+
+## 5. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| Lệnh port-security bị từ chối | Cổng đang dynamic | `switchport mode access` trước |
+| Máy đúng vẫn bị chặn | Sticky đã giữ MAC cũ | Xóa dòng sticky rồi để học lại |
+| Cổng tắt hẳn | Violation mode là `shutdown` | `shutdown` rồi `no shutdown` sau khi sửa |
 
-## 4. Cấu Hình Từng Bước
+## 6. Kết Quả
 
-### Thiết bị 1
-
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show ip ssh`
-- `show port-security`
-- `show running-config`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-02/check-results.png)
 
 ---
 

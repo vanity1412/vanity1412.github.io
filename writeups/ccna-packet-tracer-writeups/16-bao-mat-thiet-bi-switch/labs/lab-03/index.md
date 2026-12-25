@@ -7,76 +7,97 @@ toc: true
 
 [← Quay lại danh sách Bảo Mật Thiết Bị Và Switch](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Bảo Mật Thiết Bị Và Switch |
-| File lab | `11.6.1 Packet Tracer - Switch Security Configuration.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-03/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 11.6.1 Switch Security Configuration | Cisco Packet Tracer 9.0 | 134/134 |
+
+> Bài tổng hợp bảo mật lớp 2 trên hai access switch: trunk, cổng không dùng, port security, DHCP snooping, PortFast và BPDU Guard.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-03/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-03/`. Ví dụ:
-
-![Topology lab 03](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-03/topology.png)
-![Instructions lab 03](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-03/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| VLAN | Tên | Cổng trên SW-1 |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 10 | Admin | `f0/1`, `f0/2` |
+| 20 | Sales | `f0/10` |
+| 99 | Management | `f0/24` |
+| 100 | Native | `g0/1`, `g0/2` |
+| 999 | BlackHole | mọi cổng không dùng |
 
-## 4. Cấu Hình Từng Bước
+## 2. Trunk (Cả Hai Switch)
 
-### Thiết bị 1
+Nối `g0/2` của SW-1 với `g0/2` của SW-2 bằng cáp chéo.
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+```text
+vlan 100
+ name Native
+interface range g0/1 - 2
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 100
+```
 
-### Thiết bị 2
+## 3. SW-1
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+```text
+vlan 999
+ name BlackHole
+interface range f0/3 - 9 , f0/11 - 23
+ switchport access vlan 999
+ shutdown
+interface range f0/1 - 2 , f0/10 , f0/24
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 4
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 5
+interface f0/2
+ switchport access vlan 10
+interface f0/1
+ switchport port-security mac-address <MAC của PC1>
+interface range g0/1 - 2
+ ip dhcp snooping trust
+```
 
-## 5. Kiểm Tra Và Bằng Chứng
+Lấy MAC của PC1 bằng `ipconfig /all`.
 
-Các lệnh nên dùng cho dạng này:
+Ban đầu `f0/2` trên SW-1 đang là trunk. Phải đổi lại thành access VLAN 10 thì port security mới đúng yêu cầu.
 
-- `show ip ssh`
-- `show port-security`
-- `show running-config`
+## 4. SW-2
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
+```text
+ip dhcp snooping
+ip dhcp snooping vlan 10,20,99
+spanning-tree portfast default
+```
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+## 5. Kiểm Tra
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
+![show interfaces trunk](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-03/sw1-trunk.png)
 
-## 7. Kết Quả Cuối
+`g0/2` chỉ forward VLAN 999 vì STP chặn đường dự phòng cho các VLAN còn lại.
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![show vlan brief](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-03/sw1-vlan.png)
+
+![show port-security](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-03/sw1-ps.png)
+
+`show ip dhcp snooping` trên SW-2:
+
+```text
+Switch DHCP snooping is enabled
+DHCP snooping is configured on following VLANs:
+10,20,99
+```
+
+PC1 ping được PC2 cùng VLAN, PC3 ping được PC6. PC1 không ping được sang VLAN khác: `ipconfig` cho thấy PC1 đang để trống default gateway trong file lab, và phần đó không thuộc yêu cầu chấm.
+
+## 6. Kết Quả
+
+![Check Results](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/labs/lab-03/check-results.png)
 
 ---
 

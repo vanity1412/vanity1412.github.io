@@ -7,76 +7,59 @@ toc: true
 
 [← Quay lại danh sách NAT Và PAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | NAT Và PAT |
-| File lab | `6.5.6 Packet Tracer - Configure Dynamic NAT.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-03/` |
+| File lab | Môi trường | Kết quả |
+| --- | --- | --- |
+| 6.5.6 Configure Dynamic NAT | Cisco Packet Tracer 9.0 | 100/100 |
+
+> Pool chỉ có hai địa chỉ public mà trong mạng có ba máy. Lab này cho thấy máy thứ ba bị gì.
 
 ## 1. Mục Tiêu Bài Lab
 
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-03/topology.png)
 
-## 2. Topology Và Quan Sát Ban Đầu
+Dịch mạng `172.16.0.0/16` qua pool hai địa chỉ trong `209.165.200.228/30` trên R2.
 
-Đặt ảnh chụp cho bài này vào `labs/lab-03/`. Ví dụ:
+## 2. Cấu Hình Trên R2
 
-![Topology lab 03](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-03/topology.png)
-![Instructions lab 03](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-03/instructions.png)
+```text
+access-list 1 permit 172.16.0.0 0.0.255.255
+ip nat pool NAT_POOL 209.165.200.229 209.165.200.230 netmask 255.255.255.252
+ip nat inside source list 1 pool NAT_POOL
+interface s0/0/1
+ ip nat inside
+interface s0/0/0
+ ip nat outside
+```
 
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
+Ở đây ACL không chặn gói nào, nó chỉ chọn địa chỉ nào được dịch.
 
-## 3. Kế Hoạch Làm Bài
+## 3. Kiểm Tra
 
-| Bước | Việc cần làm | Ghi chú |
+Mở web đến Server1 `209.165.201.5` lần lượt từ PC1, L1 rồi PC2. Hai máy đầu vào được:
+
+![PC1 mở web](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-03/pc1-web.png)
+
+Máy thứ ba thì không, vì pool đã hết địa chỉ:
+
+![PC2 hết thời gian chờ](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-03/pc2-web-third.png)
+
+![show ip nat translations](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-03/r2-nat.png)
+
+![show ip nat statistics](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-03/r2-stats.png)
+
+`allocated 2 (100%)` và số `misses` là dấu hiệu pool cạn. Muốn nhiều máy dùng chung thì thêm `overload`, xem [lab PAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-04/).
+
+## 4. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| Một số máy vào được, một số không | Pool cạn | Thêm `overload` hoặc mở rộng pool |
+| Không máy nào được dịch | ACL sai dải | `show access-lists` |
+| Bảng NAT trống | Chưa có traffic | Ping hoặc mở web rồi xem lại |
 
-## 4. Cấu Hình Từng Bước
+## 5. Kết Quả
 
-### Thiết bị 1
-
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
-
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show ip nat translations`
-- `show ip nat statistics`
-- `ping`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/14-nat-pat/labs/lab-03/check-results.png)
 
 ---
 

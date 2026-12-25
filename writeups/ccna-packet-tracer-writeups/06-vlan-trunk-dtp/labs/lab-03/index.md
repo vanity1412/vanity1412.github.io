@@ -28,10 +28,6 @@ toc: true
 - Kiểm tra lại kết nối giữa các PC cùng mạng sau khi gán VLAN
 - Giải thích nguyên nhân mất kết nối khi các liên kết giữa switch chưa được cấu hình trunk
 
-![Topology VLAN Configuration](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/topology.png)
-
-![Instructions VLAN Configuration](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/instructions.png)
-
 ---
 
 ## 2. Bảng Địa Chỉ IP
@@ -93,8 +89,6 @@ VLAN Name                             Status    Ports
 1005 trnet-default                    active
 ```
 
-![S1 default VLAN brief](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/s1-default-vlan-brief.png)
-
 > **Lưu ý:** Mặc định tất cả port trên switch đều thuộc VLAN 1. Các VLAN 1002–1005 là VLAN mặc định dùng cho FDDI/Token Ring, không cần cấu hình trong bài này.
 
 ### Step 2: Kiểm tra kết nối ban đầu giữa các PC cùng subnet
@@ -109,8 +103,6 @@ ping 172.17.20.25
 ! PC3 -> PC6, cùng mạng 172.17.30.0/24
 ping 172.17.30.26
 ```
-
-![Initial ping same subnet](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/initial-ping-same-subnet.png)
 
 | Câu hỏi | Trả lời |
 | --- | --- |
@@ -180,8 +172,6 @@ VLAN Name                             Status    Ports
 1004 fddinet-default                  active
 1005 trnet-default                    active
 ```
-
-![S1 VLAN created](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/s1-vlan-created.png)
 
 | Câu hỏi | Trả lời |
 | --- | --- |
@@ -253,8 +243,6 @@ copy running-config startup-config
 S2# show vlan brief
 S3# show vlan brief
 ```
-
-![S2 S3 VLAN created](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/s2-s3-vlan-created.png)
 
 ---
 
@@ -385,8 +373,6 @@ VLAN Name                             Status    Ports
 150  VOICE                            active
 ```
 
-![Show VLAN brief S2 S3 after access assignment](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/show-vlan-brief-s2-s3-after-access.png)
-
 > **Điểm cần chú ý:** Trong output của S2, `Gig0/1` vẫn nằm ở VLAN 1. Đây là lý do quan trọng làm PC ở VLAN 10 trên switch khác nhau chưa giao tiếp được.
 
 ### Step 5: Kiểm tra ping giữa PC1 và PC4
@@ -395,8 +381,6 @@ VLAN Name                             Status    Ports
 ! PC1 -> PC4
 ping 172.17.10.24
 ```
-
-![Ping PC1 to PC4 failed before trunk](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/ping-pc1-pc4-failed-before-trunk.png)
 
 | Câu hỏi | Trả lời |
 | --- | --- |
@@ -569,7 +553,33 @@ copy running-config startup-config
 - [ ] Ảnh ping PC1 → PC4 thất bại trước khi cấu hình trunk
 - [ ] Ảnh Check Results hoàn thành
 
-![Final result VLAN Configuration](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/final.png)
+## 10. Ảnh Chụp Thực Tế
+
+Cấu hình xong trong Packet Tracer 9.0, Check Results đạt 94/94 (22/22 mục).
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/topology.png)
+
+*Sơ đồ của file lab*
+
+![S1 trước khi cấu hình: mọi cổng thuộc VLAN 1](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/s1-vlan-mac-dinh.png)
+
+*S1 trước khi cấu hình: mọi cổng thuộc VLAN 1*
+
+![S2 sau khi tạo VLAN và gán cổng](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/s2-vlan-brief.png)
+
+*S2 sau khi tạo VLAN và gán cổng*
+
+![S3: F0/11 mang cả VLAN 10 và voice VLAN 150](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/s3-vlan-brief.png)
+
+*S3: F0/11 mang cả VLAN 10 và voice VLAN 150*
+
+![PC1 ping PC4 cùng VLAN 10 khác switch: mất gói vì link giữa các switch chưa là trunk](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/pc1-pc4.png)
+
+*PC1 ping PC4 cùng VLAN 10 khác switch: mất gói vì link giữa các switch chưa là trunk*
+
+![Check Results: 94/94](/writeups/ccna-packet-tracer-writeups/06-vlan-trunk-dtp/labs/lab-03/check-results.png)
+
+*Check Results: 94/94*
 
 ---
 

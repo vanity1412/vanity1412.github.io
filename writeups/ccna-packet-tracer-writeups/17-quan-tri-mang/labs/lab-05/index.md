@@ -7,77 +7,78 @@ toc: true
 
 [← Quay lại danh sách Quản Trị Mạng](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Quản Trị Mạng |
-| File lab | `10.7.6 Packet Tracer - Use a TFTP Server to Upgrade a Cisco IOS Image.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-05/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-05/`. Ví dụ:
-
-![Topology lab 05](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/topology.png)
-![Instructions lab 05](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 10.7.6 Use a TFTP Server to Upgrade a Cisco IOS Image | Cisco Packet Tracer 9.0 | 75/75 |
 
-## 4. Cấu Hình Từng Bước
+> Nâng IOS cho router R2 và switch S1 từ TFTP server, đồng thời backup IOS của R1.
 
-### Thiết bị 1
+## 1. Sơ Đồ
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+![Sơ đồ lab](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/topology.png)
 
-### Thiết bị 2
+TFTP server là `192.168.2.254`. Bật dịch vụ tại Services > TFTP trước khi copy.
 
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
+## 2. Nâng Cấp Router R2
 
-## 5. Kiểm Tra Và Bằng Chứng
+```text
+copy tftp: flash:
+! 192.168.2.254
+! c1900-universalk9-mz.SPA.155-3.M4a.bin
+```
 
-Các lệnh nên dùng cho dạng này:
+![Copy IOS về R2](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/r2-copy.png)
 
-- `show cdp neighbors detail`
-- `show lldp neighbors detail`
-- `show ntp status`
-- `copy running-config tftp`
+![Flash của R2](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/r2-flash.png)
 
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
+Flash còn đủ chỗ nên bản cũ `151-4.M4` được giữ lại làm đường lui.
+
+```text
+boot system flash c1900-universalk9-mz.SPA.155-3.M4a.bin
+copy running-config startup-config
+reload
+```
+
+![R2 đang chạy image mới](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/r2-version.png)
+
+## 3. Nâng Cấp Switch S1
+
+```text
+copy tftp: flash:
+! c2960-lanbasek9-mz.150-2.SE4.bin
+boot system c2960-lanbasek9-mz.150-2.SE4.bin
+```
+
+![Copy IOS về S1](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/s1-copy.png)
+
+![Flash của S1](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/s1-flash.png)
+
+Sau khi reload, S1 chạy `15.0(2)SE4`:
+
+![show version trên S1](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/s1-version.png)
+
+## 4. Backup IOS Của R1
+
+![Flash của R1](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/r1-flash.png)
+
+```text
+copy flash: tftp:
+! isr4300-universalk9.03.16.05.S.155-3.S5-ext.SPA.bin
+! 192.168.2.254
+```
+
+File này gần 487 MB nên chạy lâu hơn hẳn. Phải chờ dấu `!` chạy hết và có dấu nhắc trở lại rồi mới chấm, nếu không mục này bị tính sai.
+
+## 5. Lỗi Thường Gặp Và Cách Sửa
+
+| Triệu chứng | Nguyên nhân | Cách sửa |
 | --- | --- | --- |
-|  |  |  |
+| Reload xong vẫn bản cũ | Thiếu `boot system` hoặc chưa lưu | Gõ lại rồi `copy run start` |
+| `copy` báo lỗi cú pháp | Thiếu dấu `:` sau `flash` | `copy flash: tftp:` |
 
-## 6. Lỗi Gặp Phải Và Cách Sửa
+## 6. Kết Quả
 
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
-| --- | --- | --- | --- |
-|  |  |  |  |
-
-## 7. Kết Quả Cuối
-
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+![Check Results](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/labs/lab-05/check-results.png)
 
 ---
 

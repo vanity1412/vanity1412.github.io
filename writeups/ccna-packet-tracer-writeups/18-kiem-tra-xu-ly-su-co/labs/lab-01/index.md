@@ -71,8 +71,6 @@ ipconfig
 | PC3 | `192.168.11.10 /24`, GW `192.168.11.1` | Desktop > IP Configuration |
 | PC4 | `192.168.11.11 /24`, GW `192.168.11.1` | Desktop > IP Configuration |
 
-![PC IP configuration](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-01/pc-ip-configuration.png)
-
 > **Lưu ý:** Đề đã gợi ý lỗi đầu tiên là IP address trên PC1. Vì vậy cần kiểm tra PC1 trước bằng `ipconfig`, rồi sửa đúng về `192.168.10.10/24`.
 
 ### Step 2 - Kiểm tra router R1
@@ -103,8 +101,6 @@ interface g0/1
 end
 copy running-config startup-config
 ```
-
-![R1 show ip interface brief](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-01/r1-show-ip-interface-brief.png)
 
 ### Step 3 - Kiểm tra default gateway trên switch
 
@@ -163,8 +159,6 @@ copy running-config startup-config
 | PC3 | `192.168.11.10` | `255.255.255.0` | `192.168.11.1` |
 | PC4 | `192.168.11.11` | `255.255.255.0` | `192.168.11.1` |
 
-![PC gateway corrected](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-01/pc-gateway-corrected.png)
-
 ### Step 2 - Documentation Table
 
 | Test | Successful ban đầu? | Vấn đề phát hiện | Cách sửa | Verified |
@@ -194,8 +188,6 @@ ping 192.168.11.2
 ping 192.168.11.1
 ```
 
-![Local ping result](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-01/local-ping-result.png)
-
 ### Kiểm tra remote connectivity
 
 ```text
@@ -207,8 +199,6 @@ PC1> ping 192.168.11.11
 PC4> ping 192.168.10.10
 PC4> ping 192.168.10.11
 ```
-
-![Remote ping result](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-01/remote-ping-result.png)
 
 ### Kiểm tra đường đi bằng tracert
 

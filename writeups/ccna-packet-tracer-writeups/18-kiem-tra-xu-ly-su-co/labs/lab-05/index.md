@@ -26,8 +26,6 @@ toc: true
 - Dùng SSH vào R1 để kiểm tra interface, bảng định tuyến và route ra ISP.
 - Ghi lại lỗi, nguyên nhân, cách sửa và bằng chứng sau khi sửa.
 
-![Topology lab 05](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/topology.png)
-
 ## 2. Bảng Địa Chỉ IP
 
 | Device | Interface | IP Address | Subnet Mask | Default Gateway | Ghi chú |
@@ -82,8 +80,6 @@ C:\> tracert 209.165.201.2
 | PC-A | `ping 172.16.2.1` | Thành công |
 | PC-B | `ping 172.16.2.1` | Thành công |
 
-![PC ping tests](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/pc-ping-tests.png)
-
 ### Part 2 - Kiểm tra truy cập web bằng tên miền và địa chỉ IP
 
 ```text
@@ -100,8 +96,6 @@ http://209.165.201.2
 | URL lỗi, IP chạy | Lỗi DNS hoặc PC đang trỏ sai DNS server |
 | URL chạy, IP chạy | Kết nối và DNS đã đúng |
 
-![Web access test](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/web-access-test.png)
-
 ### Part 3 - Kiểm tra và sửa cấu hình IP trên PC
 
 | PC | IP đúng | Mask đúng | Gateway đúng | DNS khuyến nghị |
@@ -112,8 +106,6 @@ http://209.165.201.2
 | PC-B | `172.16.2.4` | `255.255.255.0` | `172.16.2.1` | Kiểm tra kỹ nếu đang dùng DNS2 `209.165.201.4` |
 
 > **Lưu ý:** trong Packet Tracer, vào **PC > Desktop > IP Configuration** để sửa IP, subnet mask, default gateway và DNS server.
-
-![PC IP configuration](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/pc-ip-configuration.png)
 
 ### Part 4 - SSH vào R1 và kiểm tra route ra ISP
 
@@ -157,8 +149,6 @@ R1# copy running-config startup-config
 ```
 
 > **Lưu ý:** nếu Packet Tracer chấm theo cấu hình cụ thể, nên giữ đúng kiểu route mà lab đang yêu cầu. Với bài troubleshoot, mục tiêu là PC đi được tới `209.165.201.2`.
-
-![R1 route check](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/r1-route-check.png)
 
 ## 5. Documentation Table
 
@@ -222,8 +212,6 @@ http://www.cisco.pka
 http://209.165.201.2
 ```
 
-![Final verification](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/final-verification.png)
-
 ## 7. Lỗi Thường Gặp Và Cách Sửa
 
 | Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
@@ -256,6 +244,48 @@ Checklist ảnh minh chứng:
 - [ ] `show ip interface brief` trên R1.
 - [ ] `show ip route` trên R1.
 - [ ] Check Results đạt 100%.
+
+## 9. Ảnh Chụp Thực Tế
+
+Phần làm được là PC-01 và PC-02. Check Results đạt 10/15; mục còn lại là địa chỉ G0/1 của R1. File ghi R1 chỉ vào được bằng SSH có tài khoản và mật khẩu, mình không đăng nhập.
+
+![Sơ đồ của file lab](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/topology.png)
+
+*Sơ đồ của file lab*
+
+![PC-01 trước khi sửa: địa chỉ 172.168.1.3 gõ nhầm](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/pc01-truoc.png)
+
+*PC-01 trước khi sửa: địa chỉ 172.168.1.3 gõ nhầm*
+
+![PC-01 sau khi sửa](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/pc01-sau.png)
+
+*PC-01 sau khi sửa*
+
+![PC-02 trước khi sửa: gateway 172.16.1.11](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/pc02-truoc.png)
+
+*PC-02 trước khi sửa: gateway 172.16.1.11*
+
+![PC-02 sau khi sửa](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/pc02-sau.png)
+
+*PC-02 sau khi sửa*
+
+![PC-01 ping Web server (gói đầu mất do ARP)](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/pc01-ping-web.png)
+
+*PC-01 ping Web server (gói đầu mất do ARP)*
+
+![PC-01 mở được www.cisco.pka](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/web-pc01.png)
+
+*PC-01 mở được www.cisco.pka*
+
+![PC-B vẫn không phân giải được tên, dù đã đổi DNS sang DNS1](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/web-pcb-sau.png)
+
+*PC-B vẫn không phân giải được tên, dù đã đổi DNS sang DNS1*
+
+![Check Results: 10/15](/writeups/ccna-packet-tracer-writeups/18-kiem-tra-xu-ly-su-co/labs/lab-05/check-results.png)
+
+*Check Results: 10/15*
+
+PC-A và PC-B nằm sau G0/1 của R1. Check Results báo địa chỉ cổng này sai, nên hai máy chưa ra ngoài được cho tới khi R1 được sửa.
 
 ---
 

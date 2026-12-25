@@ -25,14 +25,14 @@ Thực hành static NAT, dynamic NAT, PAT và kiểm tra translation.
 
 | # | Bài lab | Loại file | Trạng thái |
 | --- | --- | --- | --- |
-| 1 | [6.2.7 Packet Tracer - Investigate NAT Operation](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-01/) | PKA | Chưa viết chi tiết |
-| 2 | [6.4.5 Packet Tracer - Configure Static NAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-02/) | PKA | Chưa viết chi tiết |
-| 3 | [6.5.6 Packet Tracer - Configure Dynamic NAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-03/) | PKA | Chưa viết chi tiết |
-| 4 | [6.6.7 Packet Tracer - Configure PAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-04/) | PKA | Chưa viết chi tiết |
-| 5 | [6.8.1 Packet Tracer - Configure NAT for IPv4](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-05/) | PKA | Chưa viết chi tiết |
-| 6 | [Dynamic_nat](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-06/) | PKT | Chưa viết chi tiết |
-| 7 | [nat_port](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-07/) | PKT | Chưa viết chi tiết |
-| 8 | [static_nat](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-08/) | PKT | Chưa viết chi tiết |
+| 1 | [6.2.7 Packet Tracer - Investigate NAT Operation](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-01/) | PKA | Hoàn thành |
+| 2 | [6.4.5 Packet Tracer - Configure Static NAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-02/) | PKA | Hoàn thành, 100/100 |
+| 3 | [6.5.6 Packet Tracer - Configure Dynamic NAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-03/) | PKA | Hoàn thành, 100/100 |
+| 4 | [6.6.7 Packet Tracer - Configure PAT](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-04/) | PKA | Hoàn thành, 100/100 |
+| 5 | [6.8.1 Packet Tracer - Configure NAT for IPv4](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-05/) | PKA | Hoàn thành, 100/100 |
+| 6 | [Dynamic_nat](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-06/) | PKT | Hoàn thành |
+| 7 | [nat_port](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-07/) | PKT | Hoàn thành |
+| 8 | [static_nat](/writeups/ccna-packet-tracer-writeups/14-nat-pat/lab-08/) | PKT | Hoàn thành |
 
 ---
 

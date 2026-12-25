@@ -7,77 +7,77 @@ toc: true
 
 [← Quay lại danh sách Bài Tổng Hợp](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/)
 
-| Field | Value |
-| --- | --- |
-| Dạng lab | Bài Tổng Hợp |
-| File lab | `1.6.1 Packet Tracer - Implement a Small Network.pka` |
-| Loại file | `PKA` |
-| Thư mục ảnh | `labs/lab-01/` |
-
-## 1. Mục Tiêu Bài Lab
-
-Ghi lại yêu cầu chính của bài: cần cấu hình gì, cần kiểm tra gì, thiết bị nào liên quan và tiêu chí hoàn thành là gì.
-
-## 2. Topology Và Quan Sát Ban Đầu
-
-Đặt ảnh chụp cho bài này vào `labs/lab-01/`. Ví dụ:
-
-![Topology lab 01](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-01/topology.png)
-![Instructions lab 01](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-01/instructions.png)
-
-| Thành phần | Ghi chú |
-| --- | --- |
-| Thiết bị chính |  |
-| Kết nối quan trọng |  |
-| VLAN/Subnet/Route liên quan |  |
-| Điểm dễ sai |  |
-
-## 3. Kế Hoạch Làm Bài
-
-| Bước | Việc cần làm | Ghi chú |
+| File lab | Môi trường | Kết quả |
 | --- | --- | --- |
-| 1 | Đọc yêu cầu và đánh dấu dữ kiện |  |
-| 2 | Lập bảng địa chỉ/cổng/VLAN/route nếu có |  |
-| 3 | Cấu hình từng thiết bị theo thứ tự |  |
-| 4 | Kiểm tra từng phần trước khi làm tiếp |  |
-| 5 | Chạy kiểm tra cuối cùng và ghi kết quả |  |
+| 1.6.1 Implement a Small Network | Cisco Packet Tracer 9.0 | 37/49, chưa đặt mật khẩu |
 
-## 4. Cấu Hình Từng Bước
+> Bắt đầu từ vùng trống: dựng một router, hai switch, hai PC rồi cấu hình để hai mạng thông nhau. Phần đặt mật khẩu mình để lại cho bạn tự gõ, nên điểm chưa trọn.
 
-### Thiết bị 1
+## 1. Sơ Đồ Và Bảng Địa Chỉ
 
-~~~txt
-! Dán cấu hình hoặc ghi từng lệnh sau khi làm lab
-~~~
+![Sơ đồ đã dựng](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-01/topology.png)
 
-### Thiết bị 2
-
-~~~txt
-! Bổ sung khi bài có nhiều router/switch/server/client
-~~~
-
-## 5. Kiểm Tra Và Bằng Chứng
-
-Các lệnh nên dùng cho dạng này:
-
-- `show running-config`
-- `show ip route`
-- `ping`
-- `Check Results`
-
-| Kiểm tra | Kết quả mong muốn | Ảnh/log bằng chứng |
-| --- | --- | --- |
-|  |  |  |
-
-## 6. Lỗi Gặp Phải Và Cách Sửa
-
-| Lỗi | Nguyên nhân | Cách phát hiện | Cách sửa |
+| Thiết bị | Cổng | Địa chỉ | Gateway |
 | --- | --- | --- | --- |
-|  |  |  |  |
+| RTA | `g0/0` | `10.10.10.1/24` | |
+| RTA | `g0/1` | `10.10.20.1/24` | |
+| SW1 | `vlan 1` | `10.10.10.2/24` | `10.10.10.1` |
+| SW2 | `vlan 1` | `10.10.20.2/24` | `10.10.20.1` |
+| PC-1 | | `10.10.10.10/24` | `10.10.10.1` |
+| PC-2 | | `10.10.20.10/24` | `10.10.20.1` |
 
-## 7. Kết Quả Cuối
+Tên hiển thị phải đúng từng chữ, nếu không trình chấm bỏ qua thiết bị đó.
 
-Ghi điểm Check Results, trạng thái ping/traceroute hoặc ảnh xác nhận hoàn thành.
+## 2. Cấu Hình
+
+```text
+! RTA
+hostname RTA
+banner motd #Chi nguoi duoc phep moi truy cap#
+interface g0/0
+ description LAN SW1
+ ip address 10.10.10.1 255.255.255.0
+ no shutdown
+interface g0/1
+ description LAN SW2
+ ip address 10.10.20.1 255.255.255.0
+ no shutdown
+
+! SW1 (SW2 tương tự)
+hostname SW1
+interface vlan 1
+ ip address 10.10.10.2 255.255.255.0
+ no shutdown
+ip default-gateway 10.10.10.1
+```
+
+Phần mật khẩu theo đề, thay `<mật-khẩu>` bằng giá trị trong file lab, làm trên cả ba thiết bị:
+
+```text
+enable secret <mật-khẩu>
+line console 0
+ password <mật-khẩu>
+ login
+line vty 0 4
+ password <mật-khẩu>
+ login
+```
+
+## 3. Kiểm Tra
+
+![Interface trên RTA](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-01/rta-brief.png)
+
+![PC-1 ping PC-2](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-01/pc1-ping.png)
+
+![PC-1 ping SW2](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-01/pc1-ping-sw2.png)
+
+Gói đầu bị mất là do ARP. Ping được SW2 từ mạng khác chứng tỏ `ip default-gateway` đã đúng.
+
+## 4. Kết Quả
+
+![Check Results](/writeups/ccna-packet-tracer-writeups/20-bai-tong-hop/labs/lab-01/check-results.png)
+
+Trong phần bảng chấm xem được, các mục sai là `Login`, `Password` và `Enable Secret`.
 
 ---
 

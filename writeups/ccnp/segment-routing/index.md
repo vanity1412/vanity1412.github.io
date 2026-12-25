@@ -254,6 +254,78 @@ Ví dụ PE có locator `2001:db8:0:6::/64` và VRF của khách nhận SID `200
 
 Cái giá là header: IPv6 bên ngoài 40 byte, SRH thêm 8 byte và 16 byte cho mỗi SID. Với uSID, một địa chỉ 128 bit thường chứa được tới sáu chỉ dẫn 16 bit, nên nhiều trường hợp không cần SRH.
 
+## SRLB, Tree SID Và Cấu Hình SRv6
+
+Cấu hình trong mục này **chưa được chạy trên thiết bị**.
+
+### SRGB và SRLB
+
+| Khối | Dùng cho | Phạm vi |
+| --- | --- | --- |
+| SRGB (mặc định Cisco 16000–23999) | Prefix SID, node SID | Toàn miền, nên giống nhau trên mọi router |
+| SRLB (mặc định Cisco 15000–15999) | Adjacency SID, binding SID khai tay | Chỉ trên router đó |
+
+### Tree SID
+
+Cây multicast một-tới-nhiều do **PCE** tính và lập trình vào các router bằng PCEP, thay cho PIM hay mLDP trong core. Mỗi router trên cây chỉ cần biết SID của cây và chép gói ra các nhánh. Cây có thể khai tĩnh trên PCE (chỉ rõ gốc và lá) hoặc dựng động cho mVPN.
+
+```text
+pce
+ segment-routing
+  traffic-eng
+   p2mp
+    policy TREE1
+     source ipv4 10.0.0.5
+     color 100 endpoint-set LEAVES
+     treesid mpls 17001
+     candidate-paths
+      preference 100
+       dynamic
+        metric
+         type igp
+```
+
+### SRv6 cơ bản trên IOS XR
+
+Mỗi router khai một **locator** rồi quảng bá bằng IS-IS. OSPFv3 chưa được dùng cho SRv6 trong tài liệu lab tham khảo.
+
+```text
+segment-routing
+ srv6
+  locators
+   locator MAIN
+    prefix 2001:db8:400:1::/64
+!
+router isis 1
+ address-family ipv6 unicast
+  segment-routing srv6
+   locator MAIN
+!
+router bgp 100
+ segment-routing srv6
+  locator MAIN
+ vrf CUSTOMER
+  address-family ipv4 unicast
+   segment-routing srv6
+    alloc mode per-vrf
+```
+
+| Phần của SID | Ý nghĩa |
+| --- | --- |
+| Locator | Phần định tuyến được, đưa gói tới đúng router |
+| Function | Router làm gì: `End`, `End.X`, `End.DT4`, `End.DT6`... |
+| Argument | Tham số cho function, ít dùng |
+
+- **Micro-segment (uSID):** nhét nhiều chỉ dẫn 16 bit vào một địa chỉ IPv6, giảm độ dài SRH.
+- **H.Encaps:** headend bọc gói gốc trong header IPv6 mới, kèm SRH nếu cần.
+- **Interworking gateway:** nối miền SRv6 với miền SR-MPLS, đổi SID SRv6 sang label và ngược lại ở biên, để chuyển đổi từng phần.
+
+```text
+show segment-routing srv6 locator
+show segment-routing srv6 sid
+show isis segment-routing srv6 locators
+```
+
 ## 10. So Sánh
 
 | | LDP | RSVP-TE | SR |

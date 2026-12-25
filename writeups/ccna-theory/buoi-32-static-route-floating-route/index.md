@@ -45,10 +45,13 @@ AD là độ tin cậy của **nguồn** route. Cùng một đích mà có nhi�
 | Connected | 0 |
 | Static | 1 |
 | eBGP | 20 |
-| EIGRP | 90 |
+| EIGRP summary | 5 |
+| EIGRP (nội) | 90 |
 | OSPF | 110 |
 | IS-IS | 115 |
 | RIP | 120 |
+| EIGRP external | 170 |
+| iBGP | 200 |
 
 Thứ tự xét: **prefix dài nhất** trước; cùng prefix thì so AD; cùng nguồn thì so metric.
 

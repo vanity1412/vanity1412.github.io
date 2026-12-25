@@ -305,6 +305,174 @@ sửa YAML -> commit Git -> kiểm tra cú pháp -> sinh config
 
 Đẩy vài router trước, kiểm tra, rồi mới đẩy tiếp. Script chạy đúng mà dữ liệu sai thì nó làm hỏng 200 router rất nhanh và rất đều.
 
+## Theo Đề AUTOCOR: Terraform, CI/CD, Kiểm Chứng, MCP
+
+Các ví dụ trong mục này **chưa được chạy**. Đối chiếu tên resource và tham số với tài liệu của đúng phiên bản provider, thư viện bạn cài.
+
+### Terraform
+
+Terraform mô tả **trạng thái muốn có**. Nó so với **state file**, in ra kế hoạch thay đổi, rồi mới áp dụng.
+
+```hcl
+terraform {
+  required_providers {
+    iosxe = {
+      source = "CiscoDevNet/iosxe"
+    }
+  }
+}
+
+variable "password" {
+  type      = string
+  sensitive = true
+}
+
+provider "iosxe" {
+  url      = "https://192.0.2.10"
+  username = "automation"
+  password = var.password
+}
+
+resource "iosxe_vlan" "users" {
+  vlan_id = 10
+  name    = "USERS"
+}
+```
+
+```bash
+terraform init      # tải provider
+terraform plan      # xem sẽ đổi gì
+terraform apply     # áp dụng
+terraform destroy   # gỡ những gì Terraform đã tạo
+```
+
+State file có thể chứa bí mật: không commit, nên để ở backend có khóa. Ai đó sửa tay trên thiết bị thì `plan` sẽ lộ ra phần **drift**.
+
+| | Ansible | Terraform |
+| --- | --- | --- |
+| Kiểu | Chạy task theo thứ tự | Khai báo trạng thái |
+| Trạng thái | Không lưu | Có state file |
+| Hợp với | Cấu hình, thao tác vận hành | Tạo và quản lý vòng đời tài nguyên |
+
+### Git cần thuộc
+
+| Lệnh | Làm gì |
+| --- | --- |
+| `git merge --squash feature` | Gộp mọi commit của nhánh thành một thay đổi |
+| `git cherry-pick <sha>` | Lấy riêng một commit sang nhánh hiện tại |
+| `git reset` | Dời con trỏ nhánh, viết lại lịch sử cục bộ |
+| `git revert <sha>` | Tạo commit mới đảo ngược, an toàn cho nhánh đã push |
+
+### Pipeline GitLab CI
+
+```yaml
+stages: [build, prevalidate, deploy, postvalidate]
+
+build:
+  stage: build
+  script:
+    - pip install -r requirements.txt
+    - python render.py
+  artifacts:
+    paths: [configs/]
+
+prevalidate:
+  stage: prevalidate
+  script:
+    - ansible-playbook site.yml --check --diff
+
+deploy:
+  stage: deploy
+  script:
+    - ansible-playbook site.yml
+  when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+postvalidate:
+  stage: postvalidate
+  script:
+    - python verify.py
+```
+
+Pipeline đỏ thì đọc log của **job đầu tiên** bị lỗi: thiếu thư viện, sai phiên bản, hay test không đạt. Mật khẩu để trong CI/CD variables, không ghi vào file.
+
+### Docker Compose
+
+```yaml
+services:
+  netbox-proxy:
+    image: nginx:stable
+    ports: ["8080:80"]
+    networks: [front]
+  worker:
+    build: .
+    volumes: ["./configs:/app/configs"]
+    networks: [front]
+    depends_on: [netbox-proxy]
+networks:
+  front:
+```
+
+`services` là các container, `ports` là `máy_chủ:container`, `volumes` giữ dữ liệu ngoài container, các service chung `networks` gọi nhau bằng **tên service**.
+
+### Source of truth
+
+Một nơi ghi **mạng phải như thế nào** (NetBox, Nautobot, hoặc YAML trong Git). Script đọc từ đó để sinh config, rồi so thiết bị thật với nó. Sửa thiết bị mà không sửa nguồn thì lần chạy sau sẽ ghi đè.
+
+### Kiểm chứng bằng pyATS
+
+```bash
+pyats learn ospf interface --testbed-file testbed.yaml --output before
+# ... thay đổi ...
+pyats learn ospf interface --testbed-file testbed.yaml --output after
+pyats diff before after
+```
+
+Chụp trước, chụp sau, so sánh. Kết quả diff là bằng chứng thay đổi chỉ làm đúng việc mong muốn.
+
+### REST API: những thứ dễ quên
+
+- **Phân trang:** đọc hết các trang theo `offset`/`limit` hoặc link `next`.
+- **Giới hạn tốc độ:** gặp `429` thì chờ theo `Retry-After`.
+- **Xác thực:** token hết hạn thì xin lại; dùng `requests.Session` để giữ kết nối.
+- **TLS:** không tắt kiểm chứng chỉ. Tạo key và CSR, gửi CA ký, cài chứng chỉ kèm chuỗi CA.
+
+```python
+def get_all(session, url):
+    while url:
+        r = session.get(url, timeout=30)
+        if r.status_code == 429:
+            time.sleep(int(r.headers.get("Retry-After", 5)))
+            continue
+        r.raise_for_status()
+        data = r.json()
+        yield from data["results"]
+        url = data["next"]
+```
+
+### MCP server với FastMCP
+
+**MCP** cho AI agent gọi công cụ của bạn theo một chuẩn chung.
+
+```python
+from fastmcp import FastMCP
+
+mcp = FastMCP("network-info")
+
+DEVICES = {"r1": "192.0.2.1", "r2": "192.0.2.2"}
+
+@mcp.tool()
+def get_device_ip(name: str) -> str:
+    """Trả về địa chỉ quản trị của một thiết bị."""
+    return DEVICES.get(name, "không tìm thấy")
+
+if __name__ == "__main__":
+    mcp.run()
+```
+
+Công cụ cho agent nên **chỉ đọc** lúc đầu, kiểm tra đầu vào, không nhận lệnh CLI tùy ý, và không trả bí mật. Log và cấu hình đưa vào model có thể chứa câu chữ cài sẵn để lái agent (prompt injection), nên thao tác ghi cần người duyệt.
+
 ## 9. Câu Hỏi Tự Kiểm Tra
 
 1. Vì sao nên bắt đầu bằng script chỉ đọc?

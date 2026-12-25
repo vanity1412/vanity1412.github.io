@@ -32,6 +32,13 @@ Phần tiếp theo sau [CCNA](/writeups/ccna-theory/). Mỗi chủ đề có lý
 | 11 | [QoS và High Availability](/writeups/ccnp/qos-ha/) | Shaping, hàng đợi, BFD, GR, NSR |
 | 12 | [Network Automation](/writeups/ccnp/automation/) | YANG, NETCONF, telemetry, NSO |
 | 13 | [Junos cho người quen Cisco](/writeups/ccnp/junos/) | Commit, policy, filter, dựng PE |
+| 14 | [Chuyển đổi sang IPv6](/writeups/ccnp/ipv6-chuyen-doi/) | Tunnel, 6PE, NAT64, MAP-T |
+
+## Phần Enterprise (ENCOR, ENARSI)
+
+- [Kiến trúc: SD-WAN, SD-Access, LISP, VXLAN](/writeups/ccnp/ent-kien-truc/)
+- [Redistribution, PBR, DMVPN](/writeups/ccnp/ent-routing-vpn/)
+- [Switching, giám sát, bảo mật hạ tầng](/writeups/ccnp/ent-van-hanh-bao-mat/)
 
 ## Lab Và Ôn Tập
 

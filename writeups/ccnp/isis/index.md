@@ -343,6 +343,7 @@ router isis CORE
  set-overload-bit on-startup wait-for-bgp
 !
 interface GigabitEthernet1
+ bfd interval 50 min_rx 50 multiplier 3
  isis bfd
 ```
 

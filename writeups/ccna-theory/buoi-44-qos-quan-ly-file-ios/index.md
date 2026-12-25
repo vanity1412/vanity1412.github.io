@@ -287,4 +287,4 @@ Còn. Lệnh này trộn cấu hình cũ vào cấu hình đang chạy, không x
 - [NetworkLessons: How to upgrade Cisco IOS Image](https://networklessons.com/system-management/upgrade-cisco-ios-image)
 - [RFC 2597: Assured Forwarding PHB](https://www.rfc-editor.org/rfc/rfc2597)
 
-[← Buổi 43](/writeups/ccna-theory/buoi-43-kien-truc-mang-ao-hoa-cloud-vrf/) · [Đề cương CCNA 200-301 →](/writeups/ccna-theory/de-cuong-ccna/)
+[← Buổi 43](/writeups/ccna-theory/buoi-43-kien-truc-mang-ao-hoa-cloud-vrf/) · [Buổi 45: Chẩn đoán kết nối →](/writeups/ccna-theory/buoi-45-chan-doan-ket-noi/)

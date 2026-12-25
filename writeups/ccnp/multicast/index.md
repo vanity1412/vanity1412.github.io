@@ -209,6 +209,57 @@ router pim
 
 Cách thử nhanh trong lab: `ip igmp join-group 239.1.1.1` trên một router đóng vai receiver, rồi ping group đó từ nguồn.
 
+## RP Dự Phòng Và BiDir
+
+Cấu hình trong mục này **chưa được chạy trên thiết bị**.
+
+### Anycast RP
+
+Hai router cùng mang một địa chỉ RP trên loopback, IGP đưa mỗi router đến RP **gần nhất**. Hai RP trao đổi nguồn đang phát bằng MSDP, dùng địa chỉ **riêng** của từng router.
+
+```text
+! trên R1 (R2 tương tự, đảo địa chỉ MSDP)
+interface Loopback0
+ ip address 10.0.0.1 255.255.255.255
+interface Loopback1
+ ip address 10.0.0.100 255.255.255.255
+ ip pim sparse-mode
+ip pim rp-address 10.0.0.100
+ip msdp peer 10.0.0.2 connect-source Loopback0
+ip msdp originator-id Loopback0
+```
+
+Kiểm tra bằng `show ip msdp summary` và `show ip msdp sa-cache`.
+
+### BIDIR
+
+```text
+ip multicast-routing
+ip pim bidir-enable
+ip pim rp-address 192.168.100.1 bidir
+```
+
+Mọi router trong miền đều phải bật `bidir-enable`, nếu không dễ tạo loop.
+
+### Phantom RP
+
+BIDIR không có PIM Register, nên địa chỉ RP không cần thuộc về router nào, chỉ cần nằm trong một subnet được định tuyến. Muốn dự phòng, hai router quảng bá subnet đó với **độ dài mask khác nhau**; longest match chọn router chính.
+
+```text
+! RP chính
+interface Loopback1
+ ip address 192.168.100.2 255.255.255.252
+ ip ospf network point-to-point
+ ip pim sparse-mode
+! RP dự phòng: cùng địa chỉ, mask ngắn hơn
+interface Loopback1
+ ip address 192.168.100.2 255.255.255.248
+ ip ospf network point-to-point
+ ip pim sparse-mode
+```
+
+`ip ospf network point-to-point` để OSPF quảng bá đúng mask thay vì /32. Cách này **không dùng được cho PIM-SM**, vì RP của PIM-SM phải thật sự nhận gói Register.
+
 ## 11. Câu Hỏi Tự Kiểm Tra
 
 1. RPF check so cái gì?

@@ -33,7 +33,7 @@ Cần đỗ ENCOR và một môn trong ENARSI, ENSDWI, ENSLD, ENAUTO, ENCC, ENNA
 | Môn | Thời gian | Tỷ trọng | Lưu ý |
 |---|---|---|---|
 | 350-401 ENCOR v1.2 ([Cisco PDF](https://learningcontent.cisco.com/documents/marketing/exam-topics/350-401-ENCORE-v1.2.pdf)) | 120 phút | Architecture 15%, Virtualization 10%, Infrastructure 30%, Network Assurance 10%, Security 20%, Automation và AI 15% | Không còn wireless, nên bỏ phần đó trong tài liệu cũ |
-| 300-410 ENARSI **v1.0, 2019** ([Cisco PDF v1.0](https://bxin.cisco.com/c/dam/global/ja_jp/training-events/training-certifications/exam-topics/300-410-ENARSI.pdf)) | 90 phút | Layer 3 35%, VPN 20%, Infrastructure Security 20%, Infrastructure Services 25% | Không có IS-IS và multicast. Chưa xác nhận phiên bản và tỷ trọng hiện hành |
+| 300-410 ENARSI **v1.1** (đề cương Cisco) | 90 phút | Layer 3 35%, VPN 20%, Infrastructure Security 20%, Infrastructure Services 25% | Không có IS-IS và multicast |
 
 Wireless đã tách thành track CCNP Wireless riêng với môn core WLCOR, hiệu lực từ 19/3/2026 ([CISCOU-2272](https://www.ciscolive.com/c/dam/r/ciscolive/emea/docs/2026/pdf/CISCOU-2272.pdf)).
 
@@ -82,7 +82,7 @@ Hãy dùng tiếng Việt cho lần đọc đầu về L3VPN và OSPF, và dùng
 | Ngân hàng câu hỏi hợp lệ | Không xác nhận được bộ nào | Dùng bài tự soạn, milestone của CML-STUDY-VAULT và script chấm của lab |
 | Lab EIGRP có lời giải viết đầy đủ | Chưa xác nhận | benpiper để đối chiếu config |
 | IS-IS bằng tiếng Việt | Một lượt tìm kiếm không thấy | Đọc tiếng Anh; phạm vi tìm còn hẹp nên có thể vẫn có |
-| Tỷ trọng ENARSI hiện hành, SPVI v1.1 | Chưa xác nhận | Kiểm tra trang Cisco trước khi đăng ký thi |
+| Tỷ trọng SPVI v1.1 | Chưa xác nhận | Kiểm tra trang Cisco trước khi đăng ký thi |
 | Lệnh BGP, L3VPN, RSVP-TE, SR, EVPN, mVPN | Phần lớn chưa đối chiếu | Kiểm tra theo configuration guide đúng platform và release |
 | APNIC Academy | Chưa rõ khóa nào còn mở; [có bài về thay đổi hoạt động đào tạo, 9/2025](https://blog.apnic.net/2025/09/08/apnic-begins-transition-to-refocused-development-activities/) (chưa mở kiểm tra) | Vào [trang khóa học](https://academy.apnic.net/en/online-courses) xem trực tiếp |
 

@@ -85,7 +85,7 @@ set system services netconf ssh
 configure        ->  tạo candidate, chép từ active
 set / delete     ->  chỉ sửa candidate, mạng chưa đổi
 show | compare   ->  xem mình đã sửa gì
-commit check     ->  kiểm tra cú pháp
+commit check     ->  kiểm tra tính hợp lệ
 commit confirmed ->  áp dụng, có hẹn giờ tự quay lui
 commit           ->  chốt
 ```
@@ -104,7 +104,7 @@ Junos giữ tối đa 50 bản: `rollback 0` là bản đang chạy, 1 đến 49
 
 **Tình huống thật.** Bạn SSH vào router cách 300 km và sửa filter trên `lo0`. Dùng `commit confirmed 5`. Nếu filter chặn luôn SSH của bạn, chỉ cần ngồi chờ 5 phút, router tự quay về. Nếu vẫn vào được, gõ `commit` để chốt. Quên bước chốt này thì thay đổi cũng biến mất sau 5 phút.
 
-`commit check` chỉ bắt lỗi cú pháp. Gõ sai địa chỉ neighbor BGP thì nó vẫn cho qua.
+`commit check` chạy đúng bộ kiểm tra như `commit`: cú pháp, logic và phần còn thiếu (ví dụ gọi tới một policy chưa khai). Nó không biết ý định của bạn: gõ nhầm địa chỉ neighbor BGP thành một địa chỉ hợp lệ khác thì nó vẫn cho qua.
 
 ### Nhiều Người Cùng Sửa
 
@@ -340,7 +340,7 @@ set routing-instances CUST-A protocols bgp group CE neighbor 172.16.1.2
 | BGP | `show bgp summary` | `show bgp all summary` |
 | Route VRF | `show route table CUST-A.inet.0` | `show ip route vrf CUST-A` |
 | Route gửi đi | `show route advertising-protocol bgp X` | `show bgp ... neighbors X advertised-routes` |
-| Route nhận về | `show route receive-protocol bgp X` | `show bgp ... neighbors X routes` |
+| Route nhận về | `show route receive-protocol bgp X` | `show bgp ... neighbors X received-routes` (cần `soft-reconfiguration inbound`) |
 | Config | `show configuration` | `show running-config` |
 | Ping trong VRF | `ping X routing-instance CUST-A` | `ping vrf CUST-A X` |
 

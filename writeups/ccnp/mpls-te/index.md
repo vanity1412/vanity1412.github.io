@@ -71,13 +71,17 @@ Kết quả là danh sách địa chỉ từng hop, gọi là **ERO** (explicit 
 
 ```text
 ip explicit-path name VIA-R6 enable
+ next-address 10.0.0.2
  next-address 10.0.0.6
  next-address 10.0.0.7
+ next-address 10.0.0.4
  next-address 10.0.0.5
 !
 ip explicit-path name TRANH-R3 enable
  exclude-address 10.0.0.3
 ```
+
+Mỗi `next-address` mặc định là hop **strict**, phải nối trực tiếp với hop trước nó, nên danh sách phải ghi đủ cả R2 và R4. Nếu chỉ muốn nói "đi ngang qua R6", dùng `next-address loose 10.0.0.6`.
 
 Kiểu `exclude-address` thường dễ sống hơn: chỉ nói chỗ cần tránh và để CSPF lo phần còn lại.
 
@@ -182,8 +186,12 @@ Bên IOS XR, tunnel là `interface tunnel-te1`, còn RSVP và TE khai ở hai kh
 Nếu tunnel kết thúc ở đúng **PE đích** thì hai label là đủ: label tunnel và label VPN. Nếu tunnel kết thúc ở một **P router**, P đó nhận gói sau PHP và sẽ thấy label VPN mà nó không hiểu. Khi đó phải chạy LDP qua tunnel để có thêm lớp label tới PE:
 
 ```text
+! headend
 interface Tunnel1
  mpls ip
+!
+! tailend (P router): nhận phiên LDP targeted từ headend
+mpls ldp discovery targeted-hello accept
 ```
 
 ## 8. Fast Reroute
@@ -241,7 +249,7 @@ Backup tunnel **không** bật autoroute, vì nó chỉ dành cho lúc hỏng. F
 | Tunnel down, "No path" | Không link nào đủ điều kiện: giảm băng thông yêu cầu, xem affinity, xem explicit path |
 | PATH đi, RESV không về | Một cổng giữa đường thiếu `ip rsvp bandwidth` hoặc `mpls traffic-eng tunnels` |
 | Tunnel up, traffic không vào | Thiếu autoroute, metric tunnel cao hơn đường IP |
-| VPN chết khi bật tunnel tới P router | Thiếu `mpls ip` trên tunnel |
+| VPN chết khi bật tunnel tới P router | Thiếu `mpls ip` trên tunnel, hoặc đầu cuối thiếu `mpls ldp discovery targeted-hello accept` |
 | Đường tốt đã có lại mà tunnel không quay về | Chờ chu kỳ reoptimize (mặc định 1 giờ) hoặc `mpls traffic-eng reoptimize` |
 
 | Lệnh | Xem gì |

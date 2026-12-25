@@ -93,14 +93,18 @@ interface g0/1
 
 ## Interface tracking
 
-Nếu cổng lên mạng trên của R0 đứt mà cổng LAN vẫn sống, R0 vẫn làm active và nuốt gói. Cho nó tự hạ priority (Packet Tracer có thể không nhận con số ở cuối, thiết bị thật thì có):
+Nếu cổng phía server của R0 đứt mà cổng LAN vẫn sống, R0 vẫn làm active cho PC và nuốt gói. Chiều ngược lại cũng vậy: cổng LAN đứt mà R0 vẫn active phía server thì gói trả lời từ server tới R0 rồi bị bỏ. Vì thế mỗi group phải theo dõi cổng của phía bên kia:
 
 ```text
 interface g0/0
  standby 1 track g0/1 60
+interface g0/1
+ standby 2 track g0/0 60
 ```
 
 150 − 60 = 90, thấp hơn 100 của R1, và R1 (đã bật preempt) giành quyền.
+
+Packet Tracer có thể không nhận con số ở cuối và chỉ trừ mặc định 10. Khi đó 150 − 10 = 140 vẫn cao hơn R1, nên hãy đặt priority của R0 là 105 cho cả hai group (105 − 10 = 95).
 
 ## Kiểm tra
 

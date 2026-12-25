@@ -98,6 +98,8 @@ Qua được khi bạn làm xong [project tích hợp](/writeups/ccna-theory/buo
 - [Buổi 42: Wi-Fi doanh nghiệp](/writeups/ccna-theory/buoi-42-wifi-doanh-nghiep-wlc-ap/)
 - [Buổi 43: Kiến trúc, ảo hóa, cloud, VRF](/writeups/ccna-theory/buoi-43-kien-truc-mang-ao-hoa-cloud-vrf/)
 - [Buổi 44: QoS và quản lý file IOS](/writeups/ccna-theory/buoi-44-qos-quan-ly-file-ios/)
+- [Buổi 45: Chẩn đoán lỗi cổng, máy trạm và DHCP](/writeups/ccna-theory/buoi-45-chan-doan-ket-noi/)
+- [Buổi 46: Phần bổ sung theo đề v2.0](/writeups/ccna-theory/buoi-46-bo-sung-de-v2/)
 
 ## Cách học một bài
 

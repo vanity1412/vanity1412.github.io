@@ -82,6 +82,8 @@ Những phần đề CCNA có hỏi mà các buổi trước mới nhắc qua.
 42. [Wi-Fi doanh nghiệp với WLC và lightweight AP](/writeups/ccna-theory/buoi-42-wifi-doanh-nghiep-wlc-ap/)
 43. [Kiến trúc mạng, ảo hóa, cloud và VRF](/writeups/ccna-theory/buoi-43-kien-truc-mang-ao-hoa-cloud-vrf/)
 44. [QoS, sao lưu và nâng cấp IOS](/writeups/ccna-theory/buoi-44-qos-quan-ly-file-ios/)
+45. [Chẩn đoán lỗi cổng, máy trạm và DHCP](/writeups/ccna-theory/buoi-45-chan-doan-ket-noi/)
+46. [Sóng Wi-Fi, container, EUI-64, DNS, cổng biên và AI](/writeups/ccna-theory/buoi-46-bo-sung-de-v2/)
 
 ## Ôn thi và tài liệu tổng hợp
 

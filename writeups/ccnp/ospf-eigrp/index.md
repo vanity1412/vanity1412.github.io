@@ -18,8 +18,8 @@ OSPF là IGP **link-state**, chạy trực tiếp trên IP (protocol 89). Router
 | Gói | Việc | Gửi tới |
 | --- | --- | --- |
 | Hello | Tìm và giữ neighbor | Multicast `224.0.0.5` |
-| DBD | Mô tả LSDB bằng header LSA | Unicast |
-| LSR | Xin LSA còn thiếu | Unicast |
+| DBD | Mô tả LSDB bằng header LSA | Unicast (point-to-point: `224.0.0.5`) |
+| LSR | Xin LSA còn thiếu | Unicast (point-to-point: `224.0.0.5`) |
 | LSU | Gửi nội dung LSA | Multicast hoặc unicast |
 | LSAck | Xác nhận | Multicast hoặc unicast |
 
@@ -86,7 +86,7 @@ ACL chiều **ra** không chặn được gói do chính router sinh ra. `ip osp
 
 1. **Trống trơn.** Router chưa chấp nhận hello nào. Xem `show ip ospf interface`: có dòng `No Hellos (Passive interface)` không, area đúng không, timer bao nhiêu. Rồi `debug ip ospf hello`, thông báo `Mismatched hello parameters` in kèm hai cột, `R` là giá trị nhận được và `C` là giá trị của mình.
 2. **`INIT`.** Mình nghe được họ, họ không nghe được mình. Lỗi nằm ở **đầu kia**: ACL chiều vào chỉ cho TCP, UDP, ICMP mà quên `permit ospf any any`.
-3. **`EXSTART` hoặc `EXCHANGE`.** Multicast qua, gói DBD unicast thì không. So `show interface | include MTU` hai đầu, rồi ping với `size 1500 df-bit`.
+3. **`EXSTART` hoặc `EXCHANGE`.** Multicast qua, gói DBD (unicast trên mạng broadcast) thì không. So `show interface | include MTU` hai đầu, rồi ping với `size 1500 df-bit`.
 4. **`2WAY`.** Bình thường giữa hai DROther.
 5. **`FULL` mà thiếu route.** Neighbor không còn là vấn đề. Xem loại area, bộ lọc, network type.
 
@@ -123,6 +123,8 @@ Mọi area phải nối vào **area 0**. **ABR** nằm giữa các area, **ASBR*
 | Totally stubby | Type 3, 4, 5 (trừ default) | Không |
 | NSSA | Type 4, 5 | Có, bằng type 7 |
 | Totally NSSA | Type 3, 4, 5 | Có, bằng type 7 |
+
+NSSA thường **không tự có default route**. Muốn có thì khai `area 2 nssa default-information-originate` trên ABR. Totally NSSA (`area 2 nssa no-summary`) thì ABR tự đẩy default xuống.
 
 Area không chạm được vào area 0 có thể nối tạm bằng **virtual link** xuyên qua một area thường. Đó là miếng vá, không phải thiết kế.
 

@@ -327,6 +327,118 @@ BFD phát hiện mất link trong khoảng 300 × 3 = 900 ms và báo cho BGP, O
 | Idle (PfxCt) | Vượt maximum-prefix |
 | Phiên lên rồi rớt đều đặn mỗi 3 phút | Keepalive qua được nhưng UPDATE lớn thì không: kiểm tra MTU |
 
+## Mở Rộng BGP Theo Đề SPRI
+
+Cấu hình trong mục này **chưa được chạy trên thiết bị**.
+
+### Confederation
+
+Chia một AS lớn thành nhiều **sub-AS**. Trong một sub-AS vẫn là iBGP full mesh (hoặc RR), giữa các sub-AS là phiên eBGP đặc biệt. Bên ngoài chỉ thấy một AS.
+
+```text
+router bgp 65001
+ bgp confederation identifier 100
+ bgp confederation peers 65002 65003
+ neighbor 10.0.12.2 remote-as 65002
+```
+
+Giữa các sub-AS, next hop, local preference và MED được giữ nguyên. AS_PATH thêm đoạn confederation để chống loop, đoạn này bị gỡ khi route ra ngoài và **không tính** vào độ dài AS_PATH.
+
+### Dynamic neighbor
+
+Router chấp nhận phiên từ bất kỳ địa chỉ nào trong một dải, không phải khai từng neighbor. Hợp với RR hoặc hub có rất nhiều client.
+
+```text
+router bgp 65000
+ bgp listen range 10.0.0.0/24 peer-group CLIENTS
+ bgp listen limit 200
+ neighbor CLIENTS peer-group
+ neighbor CLIENTS remote-as 65000
+ neighbor CLIENTS update-source Loopback0
+ address-family ipv4
+  neighbor CLIENTS activate
+  neighbor CLIENTS route-reflector-client
+```
+
+Router này chỉ chờ, phía bên kia phải chủ động kết nối.
+
+### Add-path và best external
+
+RR chỉ gửi best path, nên PE ở xa không biết đường dự phòng. **Add-path** cho gửi nhiều đường cho cùng một prefix, mỗi đường một path ID. Hai đầu phải cùng thỏa thuận capability.
+
+```text
+router bgp 65000
+ address-family ipv4
+  bgp additional-paths select best 2
+  bgp additional-paths send receive
+  neighbor 10.0.0.1 additional-paths send
+  neighbor 10.0.0.1 advertise additional-paths best 2
+```
+
+`bgp advertise-best-external` giải quyết một trường hợp khác: PE dự phòng đang chọn đường iBGP làm best nên im lặng về đường eBGP của chính nó.
+
+### BGP PIC
+
+Không có PIC, khi một next hop chết router phải sửa FIB cho **từng prefix**, hàng trăm nghìn prefix thì rất lâu. PIC để các prefix cùng trỏ tới một đối tượng next hop và cài sẵn đường dự phòng, nên chỉ cần đổi một chỗ.
+
+| Loại | Bảo vệ khỏi | Cần |
+| --- | --- | --- |
+| PIC Core | Link hay router **trong core** đứt | IGP hội tụ nhanh, FIB phân cấp |
+| PIC Edge | PE hoặc link eBGP đứt | Có sẵn đường dự phòng trong BGP (add-path, best external) |
+
+```text
+router bgp 65000
+ address-family ipv4
+  bgp additional-paths install
+```
+
+Kiểm tra bằng `show ip cef <prefix> detail`, tìm dòng đường dự phòng (`repair`).
+
+### NSF, NSR và timer
+
+- **NSF / Graceful Restart:** khi control plane khởi động lại, data plane vẫn chuyển gói, neighbor giữ route tạm. Cần neighbor **hỗ trợ**. Lệnh: `bgp graceful-restart`.
+- **NSR:** router có hai supervisor tự đồng bộ trạng thái phiên, neighbor **không biết gì**.
+- **Timer:** `neighbor X timers 10 30` đổi keepalive và hold. Muốn phát hiện dưới một giây thì dùng BFD: `neighbor X fall-over bfd`.
+
+### RPL: tập, tham số và phân cấp
+
+```text
+prefix-set CUST
+  203.0.113.0/24 le 28
+end-set
+!
+as-path-set PEER-AS
+  ios-regex '^65010(_65010)*$'
+end-set
+!
+community-set BLACKHOLE
+  65000:666
+end-set
+!
+route-policy SET-LP($LP)
+  set local-preference $LP
+end-policy
+!
+route-policy CUST-IN
+  if destination in CUST and as-path in PEER-AS then
+    apply SET-LP(200)
+    pass
+  endif
+end-policy
+```
+
+- **Policy set** là danh sách đặt tên, sửa một chỗ áp dụng mọi nơi.
+- **Parameterized:** `SET-LP($LP)` dùng lại với giá trị khác nhau.
+- **Hierarchical:** `apply` gọi policy khác.
+- Route không gặp `pass`, `done` hay lệnh `set` nào thì bị **bỏ**.
+
+| Regex AS_PATH | Khớp |
+| --- | --- |
+| `^$` | Route sinh trong AS mình |
+| `^65010_` | Nhận trực tiếp từ AS 65010 |
+| `_65010$` | Sinh ra ở AS 65010 |
+| `_65010_` | Có đi qua AS 65010 |
+
 ## 11. Câu Hỏi Tự Kiểm Tra
 
 1. Hai router nối thẳng, eBGP qua loopback, đã có route tĩnh và `update-source`. Phiên vẫn không lên. Vì sao?

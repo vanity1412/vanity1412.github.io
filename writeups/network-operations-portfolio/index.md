@@ -23,6 +23,8 @@ Khu vực này gom các project và case study phục vụ hướng **Network Op
 
 ## Automation Project
 
+- [Netmiko NOC Console](/projects/netmiko-noc-console/): thu thập thông tin nhiều thiết bị trên giao diện web
+- [Netmiko MCP Server](/projects/netmiko-mcp-server/): cho AI đọc thiết bị, phân tích sự cố và hỗ trợ soạn cấu hình
 - [Cisco Config Backup Tool with Python & Netmiko](/projects/cisco-config-backup-netmiko/)
 
 ## Research Notes

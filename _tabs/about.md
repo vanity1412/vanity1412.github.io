@@ -22,14 +22,19 @@ I am an Information Security student at HCMUTE, focused on SOC analysis, Blue Te
 - **Web Security**: XSS, SQL injection, NoSQL injection, XXE, SSTI, prototype pollution, JWT attacks.
 - **Threat Hunting**: C2 beacon hypotheses, repeated outbound traffic, suspicious process and network correlation.
 - **Cloud Security**: AWS IAM, S3, CloudTrail, GuardDuty, EKS, and common cloud misconfiguration patterns.
+- **Network Automation**: Python, Netmiko, MCP servers, multi-vendor CLI collection (Cisco, Juniper, Huawei).
 - **Tools and artifacts**: Windows Event Logs, Sysmon, Wireshark, Linux, GitHub, technical reports, writeups.
 
 ## Highlights
 
-- CTF awards in 2024 and 2025, with writeups and investigation notes.
+- **CTF:** Third Prize at CTF HCM-UTE 2026, after a Second Prize in 2024 and a Consolation Prize in 2025.
+- **Reverse engineering:** Top 200 in Flare-On Challenge 13 (2026).
+- **Olympiads:** Second Prize in Informatics and Third Prize in the university-level AI Olympiad (2026).
+- **Certifications:** CLLMSE (LLM security) and CNSF (network security), both November 2026.
+- **Network automation:** built [Netmiko NOC Console](/projects/netmiko-noc-console/) on top of [Netmiko MCP Server](/projects/netmiko-mcp-server/), which gives AI agents SSH access for incident analysis and configuration drafting.
 - SOC lab materials covering triage workflow, documentation, and report writing.
 - Older HackMD archive with PortSwigger Web Security Academy, TryHackMe, CyberDefenders, SwampCTF, and TamuCTF notes.
-- Security certificates and AWS learning records collected in the Projects page.
+- All awards, certificates, and AWS course records are on the [Projects](/projects/) page.
 
 ## Contact
 

@@ -10,7 +10,8 @@ Trang này là bản đọc trực tiếp của các tài liệu lý thuyết CC
 ## Đề Cương Và Phần Bổ Sung
 
 - [Đề cương CCNA 200-301 v1.1, v2.0 và nơi đọc từng mục](/writeups/ccna-theory/de-cuong-ccna/)
-- [Tự động hóa, controller và AI](/writeups/ccna-theory/tu-dong-hoa-va-ai/)
+- [Tự động hóa và lập trình mạng: SDN, controller, REST, JSON, Ansible](/writeups/ccna-theory/tu-dong-hoa-va-ai/)
+- [Bài tập subnet và câu hỏi ôn tập](/writeups/ccna-theory/on-tap/)
 
 ## Danh Sách Tài Liệu
 

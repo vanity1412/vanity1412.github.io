@@ -32,7 +32,7 @@ Tra mỗi mục đề cương nằm ở trang nào trong blog. Theo Cisco, ngày
 | 4.5 | VPN IPsec | [16](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/theory/) |
 | 4.6 | ACL | [13](/writeups/ccna-packet-tracer-writeups/13-acl/theory/) |
 | 4.7 | Bảo mật lớp 2 | [16](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/theory/) |
-| 5.1 đến 5.3, 5.5 | AI, cách quản lý mạng, Ansible | [Tự động hóa và AI](/writeups/ccna-theory/tu-dong-hoa-va-ai/) |
+| 5.1 đến 5.3, 5.5 | AI, cách quản lý mạng, Ansible | [Tự động hóa và lập trình mạng](/writeups/ccna-theory/tu-dong-hoa-va-ai/) |
 | 5.4, 5.6 | SNMP, Syslog | [17](/writeups/ccna-packet-tracer-writeups/17-quan-tri-mang/theory/) |
 
 ## 2. CCNA v1.1
@@ -62,9 +62,11 @@ Tra mỗi mục đề cương nằm ở trang nào trong blog. Theo Cisco, ngày
 | 5.1 đến 5.5, 5.7, 5.8 | Khái niệm, mật khẩu, VPN, lớp 2, AAA | [16](/writeups/ccna-packet-tracer-writeups/16-bao-mat-thiet-bi-switch/theory/) |
 | 5.6 | ACL | [13](/writeups/ccna-packet-tracer-writeups/13-acl/theory/) |
 | 5.9, 5.10 | Bảo mật không dây | [15](/writeups/ccna-packet-tracer-writeups/15-wireless-wlan/theory/) |
-| 6.1 đến 6.7 | Tự động hóa | [Tự động hóa và AI](/writeups/ccna-theory/tu-dong-hoa-va-ai/) |
+| 6.1 đến 6.7 | Tự động hóa | [Tự động hóa và lập trình mạng](/writeups/ccna-theory/tu-dong-hoa-va-ai/) |
 
 Trang lý thuyết là bản tóm tắt. Lab thực hành trong blog không phủ hết các mục, nhất là VRRP, OSPFv3, AAA, DAI, storm control, RA guard và phần tự động hóa.
+
+Ôn lại bằng [bài tập subnet và câu hỏi ôn tập](/writeups/ccna-theory/on-tap/).
 
 ## 3. Nguồn
 

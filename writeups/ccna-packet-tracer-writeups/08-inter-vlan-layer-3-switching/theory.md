@@ -48,6 +48,26 @@ SVI chỉ `up` khi VLAN tồn tại và có ít nhất một cổng đang lên t
 3. Trunk có cho VLAN đó đi qua không.
 4. Đã bật `ip routing` trên Layer 3 switch chưa.
 
-## 5. Tham Khảo
+## 5. Chọn Cách Nào Và Lệnh Kiểm Tra
+
+Router-on-a-stick hợp với mạng nhỏ, vì mọi traffic giữa VLAN đi qua một link. Mạng lớn dùng Layer 3 switch.
+
+Cổng switch nối router:
+
+```text
+interface g0/1
+ switchport mode trunk
+```
+
+Nếu VLAN nào là native thì subinterface tương ứng khai `encapsulation dot1q 99 native`.
+
+| Lệnh | Cho biết |
+| --- | --- |
+| `show ip interface brief` | Subinterface, SVI có `up/up` không |
+| `show vlans` (trên router) | Subinterface nào gắn VLAN nào |
+| `show ip route` | Mỗi subnet VLAN có route `C` |
+| `show interfaces <cổng> switchport` | Cổng đang là access, trunk hay routed |
+
+## 6. Tham Khảo
 
 - Đề bài Packet Tracer 4.x của Cisco Networking Academy.

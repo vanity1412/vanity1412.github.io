@@ -57,7 +57,20 @@ interface g0/1
 
 PC nhận `169.254.x.x` nghĩa là không có server nào trả lời.
 
-## 6. Tham Khảo
+## 6. Thời Hạn Cấp Và Lỗi Hay Gặp
+
+Địa chỉ được **thuê** theo thời hạn (lease). Hết nửa thời hạn client xin gia hạn. Pool trên IOS mặc định cho thuê 1 ngày, đổi bằng `lease <ngày> <giờ> <phút>`.
+
+| Triệu chứng | Kiểm tra |
+| --- | --- |
+| PC nhận `169.254.x.x` | Cổng LAN, VLAN, `ip helper-address`, pool có đúng subnet không |
+| Nhận IP nhưng không ra ngoài được | `default-router` trong pool |
+| Ping IP được, tên không được | `dns-server` trong pool |
+| Trùng địa chỉ | `show ip dhcp conflict`, khai thêm `excluded-address` |
+
+Relay điền địa chỉ cổng nhận gói (`giaddr`) vào request, server dựa vào đó chọn pool.
+
+## 7. Tham Khảo
 
 - Đề bài Packet Tracer 7.2.10 và 7.4.1 của Cisco Networking Academy.
 - [RFC 2131 - Dynamic Host Configuration Protocol](https://www.rfc-editor.org/rfc/rfc2131)

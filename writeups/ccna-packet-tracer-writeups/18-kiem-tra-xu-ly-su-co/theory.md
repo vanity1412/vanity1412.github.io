@@ -37,3 +37,20 @@ Những điều cần nắm trước khi làm các lab xử lý sự cố.
 | `show vlan brief`, `show interfaces trunk` | Lỗi lớp 2 |
 | `show access-lists` | ACL đang chặn gì |
 | `show cdp neighbors` | Cắm đúng cổng chưa |
+
+## 5. Đọc Trạng Thái Cổng Và Kết Quả Ping
+
+| `show ip interface brief` | Thường là do |
+| --- | --- |
+| `administratively down/down` | Chưa `no shutdown` |
+| `down/down` | Cáp, đầu kia tắt |
+| `up/down` | Lỗi lớp 2 |
+| `up/up` | Lớp 1, 2 ổn, xem tiếp IP và route |
+
+| Ký hiệu ping trên IOS | Nghĩa |
+| --- | --- |
+| `!` | Có trả lời |
+| `.` | Hết giờ chờ |
+| `U` | Destination unreachable |
+
+`.!!!!` ở lần ping đầu là bình thường vì gói đầu chờ ARP. `traceroute` dừng ở hop nào thì xem route ở hop đó, và nhớ kiểm tra **đường về**.

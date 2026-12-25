@@ -123,6 +123,21 @@ interface f0/2
  ipv6 nd raguard attach-policy HOSTS
 ```
 
-## 12. Tham Khảo
+## 12. Cấu Hình SSH
+
+```text
+hostname R1
+ip domain-name lab.local
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
+username admin secret <mật khẩu>
+line vty 0 4
+ transport input ssh
+ login local
+```
+
+Thứ tự quan trọng: phải có hostname (khác `Router`) và domain name trước khi tạo khóa. Kiểm tra bằng `show ip ssh` và `show ssh`. Từ máy khác đăng nhập bằng `ssh -l admin <IP>`.
+
+## 13. Tham Khảo
 
 - Đề bài Packet Tracer 1.3.6, 11.1.10, 11.6.1 và 16.x của Cisco Networking Academy.

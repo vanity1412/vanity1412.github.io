@@ -143,6 +143,39 @@ policy-map PM-TO-CE
 
 `PM-FROM-CORE` gắn chiều vào cổng hướng core, `PM-TO-CE` gắn chiều ra cổng hướng khách.
 
+### Pipe hay Uniform: mặc định đang là gì
+
+[![Pipe giữ nguyên marking của khách, Uniform ghi đè](/assets/img/diagrams/qos-pipe-uniform.svg)](/assets/img/diagrams/qos-pipe-uniform.svg)
+
+Lúc gắn label, IP precedence được chép lên EXP. Lúc gỡ label, EXP **không** được chép xuống. Vì vậy không cấu hình gì thêm thì gói của khách ra khỏi mạng vẫn giữ nguyên marking. Muốn Uniform thì phải tự chép bằng qos-group:
+
+```text
+class-map CM-EXP2
+ match mpls experimental topmost 2
+policy-map PM-EXP-TO-QG
+ class CM-EXP2
+  set qos-group 2
+class-map CM-QG2
+ match qos-group 2
+policy-map PM-QG-TO-IP
+ class CM-QG2
+  set precedence 2
+```
+
+`PM-EXP-TO-QG` gắn chiều vào phía core, `PM-QG-TO-IP` gắn chiều ra phía khách. Đừng quên explicit null, nếu không P cuối đã gỡ mất label mang EXP trước khi gói tới PE.
+
+### QoS cho IPv6
+
+Byte Traffic Class của IPv6 chia giống byte DS của IPv4: 6 bit DSCP và 2 bit ECN.
+
+| Lệnh | Khớp gì |
+| --- | --- |
+| `match dscp ef` | Cả IPv4 và IPv6 |
+| `match ip dscp ef` | Chỉ IPv4 |
+| `set dscp ef` | Áp cho cả hai |
+
+IPv6 có thêm trường **Flow Label** 20 bit. Nó chủ yếu giúp chia tải ECMP, không dùng để đánh dấu QoS như DSCP.
+
 ## 6. DS-TE
 
 MPLS-TE thường chỉ có một kho băng thông, nên nhiều LSP voice có thể dồn cùng một đường và vượt hàng ưu tiên. **DS-TE** đặt chỗ riêng theo **class type** (IOS hỗ trợ CT0 là global pool, CT1 là sub-pool). Đặt chỗ chỉ là việc của control plane, không tự tạo hàng đợi.

@@ -35,6 +35,64 @@ router bgp 65000
 
 Thời gian phát hiện = interval × multiplier. **Echo mode** để gói được đầu kia phản lại ở data plane. Timer quá thấp trên link trễ biến động sẽ gây chớp giả.
 
+### Vì sao cần BFD khi đã có tín hiệu link
+
+[![Link đứt phía sau thiết bị tầng 2 nhưng cổng router vẫn up](/assets/img/diagrams/fast-bfd-l2.svg)](/assets/img/diagrams/fast-bfd-l2.svg)
+
+Hai router nối qua một switch hay thiết bị truyền dẫn ở giữa thì một đoạn cáp đứt không làm cổng đầu bên kia down. Router vẫn thấy link up và chỉ biết có chuyện khi routing protocol hết hold time, với eBGP mặc định là 180 giây. BFD kiểm tra đường đi đầu cuối nên phát hiện được. Nhiều protocol trên cùng link dùng chung một phiên BFD.
+
+### Control packet và echo
+
+[![Gói echo đi vòng qua data plane của đầu bên kia](/assets/img/diagrams/fast-bfd-echo.svg)](/assets/img/diagrams/fast-bfd-echo.svg)
+
+| | Control packet | Echo packet |
+| --- | --- | --- |
+| Cổng UDP | 3784 | 3785 |
+| Việc làm | Lập phiên, trao tham số | Phát hiện lỗi nhanh |
+| Ai xử lý | Đầu bên kia xử lý | Đầu bên kia chỉ chuyển ngược lại ở data plane |
+
+Gói echo có **IP nguồn và IP đích đều là của router gửi**. Đầu bên kia nhận, tra bảng chuyển tiếp và đẩy trả về mà không cần CPU. Vì gói đi ra đúng cổng vừa vào, Cisco khuyên đặt `no ip redirects` trên interface; nếu có uRPF thì kiểm tra nó không bỏ gói echo.
+
+Khi echo đang chạy, control packet giãn ra theo `bfd slow-timers`. Tắt echo (`no bfd echo`) thì control packet phải gánh việc phát hiện ở tốc độ đã cấu hình.
+
+### Hai đầu khác timer thì sao
+
+Mỗi đầu khai báo tốc độ muốn gửi (`interval`) và tốc độ nhanh nhất chịu nhận (`min_rx`). Khoảng gửi thực tế của một đầu là **số lớn hơn** giữa `interval` của nó và `min_rx` của đầu kia.
+
+```text
+R1: bfd interval 100 min_rx 300 multiplier 3
+R2: bfd interval 200 min_rx 150 multiplier 3
+```
+
+R1 gửi mỗi max(100, 150) = 150 ms, R2 gửi mỗi max(200, 300) = 300 ms. Nhờ vậy router yếu không bị đối phương dồn gói.
+
+### Đăng ký thêm client
+
+BFD chỉ lập phiên khi interface có `bfd interval` **và** có ít nhất một protocol đăng ký.
+
+```text
+! IOS XE: static route, phải ghi rõ interface ra
+ip route static bfd GigabitEthernet2 10.1.1.2
+ip route 0.0.0.0 0.0.0.0 GigabitEthernet2 10.1.1.2
+! IS-IS
+router isis 1
+ bfd all-interfaces
+```
+
+IOS XR cấu hình ngay dưới protocol thay vì dưới interface:
+
+```text
+router ospf 1
+ area 0
+  interface GigabitEthernet0/0/0/0
+   bfd fast-detect
+   bfd minimum-interval 150
+   bfd multiplier 3
+router bgp 65000
+ neighbor 10.0.0.1
+  bfd fast-detect
+```
+
 ## 2. Timer Của IGP
 
 ```text

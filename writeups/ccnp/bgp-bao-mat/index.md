@@ -103,6 +103,34 @@ Mỗi lần route chớp, router cộng điểm phạt. Điểm vượt ngưỡn
 
 Khuyến nghị hiện nay (RFC 7196): nếu bật thì nâng ngưỡng suppress lên khoảng 6000 trở lên, vì tham số mặc định phạt oan cả những route chỉ chớp vài lần khi mạng đang hội tụ.
 
+Tính thử với tham số mặc định, mỗi lần route bị rút cộng 1000 điểm:
+
+| Thời điểm | Sự kiện | Điểm | Trạng thái |
+| --- | --- | --- | --- |
+| Phút 0 | Chớp lần 1 | 1000 | Dùng bình thường |
+| Phút 1 | Chớp lần 2 | khoảng 1955 | Vẫn dùng, chưa vượt 2000 |
+| Phút 2 | Chớp lần 3 | khoảng 2866 | Bị suppress |
+| Khoảng phút 31 | Không chớp thêm | dưới 750 | Dùng lại |
+
+Có thể chỉ áp dampening cho một số prefix bằng route-map (IOS XE) hoặc RPL (IOS XR), ví dụ phạt nặng prefix dài và tha prefix quan trọng:
+
+```text
+ip prefix-list LONG seq 5 permit 0.0.0.0/0 ge 24
+route-map DAMP permit 10
+ match ip address prefix-list LONG
+ set dampening 15 2000 6000 60
+router bgp 65000
+ address-family ipv4
+  bgp dampening route-map DAMP
+```
+
+Bốn số sau `set dampening` lần lượt là half-life, reuse, suppress và thời gian giấu tối đa.
+
+```text
+show bgp ipv4 unicast dampening dampened-paths
+show bgp ipv4 unicast dampening flap-statistics
+```
+
 ## 7. RTBH: Hy Sinh Một Địa Chỉ Để Cứu Cả Đường
 
 [![RTBH: trigger quảng bá route để mọi PE bỏ traffic](/assets/img/diagrams/bgpsec-rtbh.svg)](/assets/img/diagrams/bgpsec-rtbh.svg)

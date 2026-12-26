@@ -83,6 +83,8 @@ Ba công cụ nằm ở ba phạm vi khác nhau.
 
 ### 802.3ah: OAM trên một link
 
+[![Discovery của 802.3ah trên một link](/assets/img/diagrams/ce-oam-discovery.svg)](/assets/img/diagrams/ce-oam-discovery.svg)
+
 Chạy giữa PE và thiết bị ở nhà khách, chỉ trên link điểm - điểm full duplex. Phát hiện lỗi đầu xa, giám sát ngưỡng lỗi, và đặt đầu xa vào **loopback** để đo từ xa.
 
 ```text
@@ -92,6 +94,27 @@ interface GigabitEthernet1
 ```
 
 Một đầu phải ở active; hai đầu cùng passive thì không bao giờ bắt đầu.
+
+OAM của 802.3ah đi trong frame "slow protocol", cùng họ với LACP: MAC đích `0180.C200.0002`, EtherType `0x8809`, tối đa 10 frame mỗi giây. Frame này không được switch chuyển tiếp, nên chỉ nói chuyện được với đầu bên kia của đúng đoạn link đó.
+
+Hai đầu trước hết làm **discovery**: mỗi bên gửi khả năng của mình, chờ đối phương xác nhận đã thấy, rồi phiên mới ổn định. Mặc định cổng ở mode active, gửi mỗi giây một bản tin, mất liên lạc 5 giây thì coi là hỏng.
+
+| Tính năng | Dùng để |
+| --- | --- |
+| Link monitoring | Đếm frame lỗi; vượt ngưỡng thấp thì báo đầu kia, vượt ngưỡng cao có thể err-disable cổng |
+| Remote failure indication | Báo lỗi cho đầu kia, gồm **dying gasp** khi thiết bị sắp tắt |
+| Remote loopback | Bắt đầu kia phản lại frame để đo từ xa, khách mất dịch vụ trong lúc đo |
+
+```text
+interface GigabitEthernet1
+ ethernet oam
+ ethernet oam remote-loopback supported
+ ethernet oam link-monitor high-threshold action error-disable-interface
+ ethernet oam remote-failure dying-gasp action error-disable-interface
+!
+show ethernet oam summary
+show ethernet oam status interface GigabitEthernet1
+```
 
 ### CFM: ping và traceroute tầng 2
 
@@ -116,6 +139,31 @@ traceroute ethernet mpid 2 domain PROVIDER service CUST-A
 ```
 
 Pseudowire báo up chỉ chứng minh control plane sống. CCM đi đúng con đường của dữ liệu khách, nên nó mới chứng minh data plane chạy.
+
+### MEP hướng nào: Up hay Down
+
+[![Down MEP ở CPE, Up MEP ở PE](/assets/img/diagrams/ce-mep-direction.svg)](/assets/img/diagrams/ce-mep-direction.svg)
+
+Hướng của MEP nói frame CFM rời thiết bị bằng đường nào so với cổng được cấu hình.
+
+| Loại | Frame CFM đi ra | Thường đặt ở |
+| --- | --- | --- |
+| Down MEP | Thẳng ra sợi cáp của chính cổng đó | CPE của khách, hướng vào mạng nhà cung cấp |
+| Up MEP | Được switch nội bộ đẩy sang cổng khác rồi mới ra ngoài | UNI của PE, hướng vào lõi |
+
+Một domain cho qua CCM có level **cao hơn** nó và chặn CCM có level **thấp hơn**. Vì vậy bản tin của khách (level cao) xuyên được mạng nhà cung cấp, còn bản tin nội bộ của nhà cung cấp không lọt ra phía khách.
+
+Cấu hình MEP trên service instance:
+
+```text
+ethernet evc CUST-A
+interface GigabitEthernet1
+ service instance 10 ethernet CUST-A
+  encapsulation dot1q 10
+  cfm mep domain PROVIDER mpid 1
+```
+
+Hai MEP không thấy nhau thì kiểm tra lần lượt: cùng tên domain (phân biệt hoa thường), cùng level, cùng tên service, MPID khác nhau. CCM mặc định gửi mỗi 10 giây nên chờ đủ lâu trước khi kết luận.
 
 ## 5. Bảo Vệ Vòng Ring
 

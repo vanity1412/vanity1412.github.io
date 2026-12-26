@@ -113,6 +113,23 @@ router pim
   rp-address 10.0.0.100
 ```
 
+XR tách hai việc mà IOS XE gộp trong `ip pim sparse-mode`:
+
+| Stanza | Bật trên | Việc làm |
+| --- | --- | --- |
+| `multicast-routing` | Mọi interface có nguồn, receiver hoặc neighbor | Chuyển tiếp multicast, IGMP (mặc định v3) |
+| `router pim` | Interface nối router PIM khác | Lập neighbor, dựng cây |
+
+XR không có dense mode. Bật PIM là có sparse mode, SSM và BiDir.
+
+| Muốn xem | IOS XE | IOS XR |
+| --- | --- | --- |
+| Bảng cây multicast | `show ip mroute` | `show mrib route`, `show pim topology` |
+| Bảng chuyển tiếp | `show ip mfib` | `show mfib route` |
+| Neighbor | `show ip pim neighbor` | `show pim neighbor` |
+| RP | `show ip pim rp mapping` | `show pim rp mapping` |
+| Nhóm đã join | `show ip igmp groups` | `show igmp groups` |
+
 ## 8. Phá Án
 
 ```text

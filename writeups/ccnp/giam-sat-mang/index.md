@@ -37,7 +37,28 @@ snmp-server enable traps
 
 v1 và v2c gửi community dạng rõ. **MIB** là cây định nghĩa, **OID** là địa chỉ của một đối tượng.
 
+### Siết quyền SNMP
+
+[![NMS học Engine ID trước khi gửi request SNMPv3](/assets/img/diagrams/mon-snmp-engineid.svg)](/assets/img/diagrams/mon-snmp-engineid.svg)
+
+SNMPv3 ghép **group** (mức bảo mật tối thiểu, được xem gì, từ đâu) với **user** (mật khẩu xác thực và mã hóa). User được dùng mức cao hơn group, không được thấp hơn.
+
+```text
+ip access-list standard NMS-ONLY
+ permit 10.0.0.9
+snmp-server view RO-VIEW mib-2 included
+snmp-server group NMS v3 priv read RO-VIEW access NMS-ONLY
+snmp ifmib ifindex persist
+```
+
+- **View** giới hạn nhánh MIB mà NMS đọc được. Community của v2c cũng gắn được view và ACL.
+- **Engine ID** là định danh của agent, mật khẩu v3 được băm cùng với nó. Đổi Engine ID thì phải tạo lại user. NMS hỏi một câu rỗng trước để học Engine ID rồi mới gửi request có xác thực.
+- `snmp ifmib ifindex persist` giữ số thứ tự interface qua lần khởi động lại, nếu không đồ thị lịch sử trên NMS có thể ghép nhầm cổng.
+- User v3 không hiện trong running-config. Xem bằng `show snmp user`.
+
 ## 2. Flexible NetFlow
+
+[![Bốn khối cấu hình của Flexible NetFlow](/assets/img/diagrams/mon-netflow-parts.svg)](/assets/img/diagrams/mon-netflow-parts.svg)
 
 Một flow mặc định được nhận diện bởi nguồn, đích, cổng, protocol, ToS và interface vào. Flexible NetFlow cho tự chọn khóa (`match`) và số liệu thu (`collect`).
 
@@ -66,6 +87,36 @@ show flow exporter EXP statistics
 ```
 
 IPFIX là bản chuẩn IETF dựa trên NetFlow v9.
+
+### Sampler, template và IOS XR
+
+Trên link nhiều traffic, **sampler** chỉ xét một phần gói để đỡ tốn CPU. Đổi lại, số liệu là ước lượng, không dùng để đếm chính xác.
+
+```text
+sampler SM
+ mode random 1 out-of 100
+interface GigabitEthernet1
+ ip flow monitor MON sampler SM input
+```
+
+NetFlow v9 và IPFIX dùng **template**: router gửi bản mô tả "bản ghi số 256 gồm những trường nào, theo thứ tự nào", sau đó mỗi bản ghi chỉ cần trỏ tới số đó. Collector chưa nhận được template thì chưa giải mã được dữ liệu.
+
+IOS XR không cho tự định nghĩa flow record, chỉ chọn loại có sẵn (`ipv4`, `ipv6`, `mpls`), và tên lệnh khác IOS XE:
+
+```text
+flow exporter-map EXP
+ version v9
+ transport udp 2055
+ source Loopback0
+ destination 10.0.0.9
+sampler-map SM
+ random 1 out-of 100
+flow monitor-map MON
+ record ipv4
+ exporter EXP
+interface GigabitEthernet0/0/0/0
+ flow ipv4 monitor MON sampler SM ingress
+```
 
 ## 3. YANG, NETCONF, RESTCONF
 

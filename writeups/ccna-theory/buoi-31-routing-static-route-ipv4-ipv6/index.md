@@ -40,6 +40,8 @@ Trong `[1/0]`, số đầu là **administrative distance**, số sau là **metri
 
 ## Longest prefix match
 
+[![Ví dụ longest prefix match cho đích 10.1.1.130](/assets/img/diagrams/ccna31-longest-match.svg)](/assets/img/diagrams/ccna31-longest-match.svg)
+
 Nhiều dòng cùng khớp đích thì dòng có **prefix dài nhất** thắng.
 
 Gói đến `10.0.4.25`, bảng có `0.0.0.0/0`, `10.0.0.0/8`, `10.0.4.0/24`: router chọn `/24`. Giống đọc địa chỉ: "số 5 ngõ 2 phố X" cụ thể hơn "đâu đó ở Hà Nội".
@@ -53,6 +55,8 @@ Gói đến `10.0.4.25`, bảng có `0.0.0.0/0`, `10.0.0.0/8`, `10.0.4.0/24`: ro
 | Default | Đại diện mọi mạng chưa biết | Đẩy ra ISP, router phía trên |
 
 ## Lab IPv4
+
+[![Ba router với static route hai chiều](/assets/img/diagrams/ccna31-lab-static.svg)](/assets/img/diagrams/ccna31-lab-static.svg)
 
 | Thiết bị | Cổng | Địa chỉ |
 | --- | --- | --- |

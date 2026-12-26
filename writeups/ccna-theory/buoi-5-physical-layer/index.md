@@ -79,6 +79,8 @@ Latency còn có giới hạn vật lý. Ánh sáng trong sợi quang đi khoả
 
 ## Cáp đồng
 
+[![Ba kiểu bấm cáp đồng và trường hợp dùng](/assets/img/diagrams/ccna05-cap-dong.svg)](/assets/img/diagrams/ccna05-cap-dong.svg)
+
 Rẻ, dễ lắp, phổ biến nhất trong LAN. Nhược điểm là tín hiệu yếu dần theo khoảng cách (attenuation) và bị nhiễu.
 
 | Loại | Đặc điểm |
@@ -102,6 +104,8 @@ Hai loại nhiễu hay gặp: **EMI/RFI** từ động cơ, đèn huỳnh quang,
 Nhiều thiết bị hiện đại có **Auto-MDIX**, tự đổi chiều nên cắm cáp nào cũng chạy. Đề thi CCNA và Packet Tracer vẫn yêu cầu bạn biết chọn đúng.
 
 ## Cáp quang
+
+[![So sánh cáp quang single-mode và multimode](/assets/img/diagrams/ccna05-cap-quang.svg)](/assets/img/diagrams/ccna05-cap-quang.svg)
 
 Truyền bằng ánh sáng qua lõi thủy tinh, nên đi rất xa, băng thông lớn và không bị nhiễu điện từ. Đổi lại đắt hơn và cần cẩn thận khi thi công.
 

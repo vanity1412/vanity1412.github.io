@@ -28,6 +28,8 @@ Nguồn bài giảng: [video Buổi 8 trên YouTube](https://www.youtube.com/wat
 
 ## Console trước, SSH sau
 
+[![Các bước thiết lập một phiên SSH](/assets/img/diagrams/ccna08-ssh.svg)](/assets/img/diagrams/ccna08-ssh.svg)
+
 Switch vừa lấy từ kho chưa có IP, nên bạn cắm cáp console từ laptop, mở Terminal để đặt hostname, IP quản trị, mật khẩu và bật SSH.
 
 | | Console | SSH / Telnet |

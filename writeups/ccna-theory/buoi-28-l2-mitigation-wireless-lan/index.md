@@ -29,6 +29,8 @@ Nguồn bài giảng: [video Buổi 28 trên YouTube](https://www.youtube.com/wa
 
 ## DHCP snooping
 
+[![DHCP snooping và DAI với cổng trusted và untrusted](/assets/img/diagrams/ccna28-snooping.svg)](/assets/img/diagrams/ccna28-snooping.svg)
+
 Switch chỉ chấp nhận Offer và ACK từ cổng **trusted** (nối đến DHCP server thật hoặc đường lên nó). Mọi cổng khác là **untrusted**.
 
 ```text

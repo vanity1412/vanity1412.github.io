@@ -107,6 +107,10 @@ Link Ethernet giữa hai router nên đặt point-to-point: lên nhanh hơn vì 
 
 ## 5. Area Và Các Loại LSA
 
+[![Phạm vi của các loại LSA trong OSPF nhiều area](/assets/img/diagrams/ospf-lsa.svg)](/assets/img/diagrams/ospf-lsa.svg)
+
+[![Các loại area đặc biệt và LSA được phép](/assets/img/diagrams/ospf-area-types.svg)](/assets/img/diagrams/ospf-area-types.svg)
+
 Mọi area phải nối vào **area 0**. **ABR** nằm giữa các area, **ASBR** đưa route ngoài vào OSPF.
 
 | LSA | Ai sinh | Nội dung | Phạm vi |
@@ -213,6 +217,8 @@ Kiểm tra: `show ip ospf neighbor`, `show ip ospf interface brief`, `show ip os
 Một bẫy của SP: khi bật LDP-IGP sync mà không tìm thấy LDP neighbor, IOS XE có thể **không gửi hello OSPF**, interface hiện `waiting for LDP`. Đặt `mpls ldp igp sync holddown` để sau một thời gian vẫn lên adjacency.
 
 ## 7. EIGRP: Ý Tưởng Chính
+
+[![Successor và feasible successor](/assets/img/diagrams/eigrp-fs.svg)](/assets/img/diagrams/eigrp-fs.svg)
 
 EIGRP là distance-vector nâng cao, chạy trên IP protocol 88, multicast `224.0.0.10`. Nó chỉ gửi cập nhật khi có thay đổi và dùng thuật toán **DUAL** để đổi đường không loop.
 

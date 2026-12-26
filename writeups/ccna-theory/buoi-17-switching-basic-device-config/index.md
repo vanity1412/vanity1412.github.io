@@ -51,6 +51,8 @@ Nút Mode đổi ý nghĩa của đèn trên cổng giữa STAT, DUPLX, SPEED, P
 
 ## Management VLAN và SVI
 
+[![Management VLAN, SVI và default gateway của switch](/assets/img/diagrams/ccna17-svi.svg)](/assets/img/diagrams/ccna17-svi.svg)
+
 | Khái niệm | Vai trò | Lưu ý |
 | --- | --- | --- |
 | Console | Cấu hình trực tiếp | Không cần IP |

@@ -31,6 +31,8 @@ IPv4 chỉ có 32 bit, địa chỉ public có hạn. Giải pháp: bên trong d
 
 ## NAT hoạt động thế nào?
 
+[![Địa chỉ inside local và inside global khi qua NAT](/assets/img/diagrams/ccna36-nat.svg)](/assets/img/diagrams/ccna36-nat.svg)
+
 1. `192.168.10.10` gửi gói ra ngoài.
 2. Router tra ACL xem có được dịch không, rồi thay **IP nguồn** (và port, nếu PAT) bằng địa chỉ public, ghi vào **bảng NAT**.
 3. Web server trả lời về địa chỉ public.
@@ -55,6 +57,8 @@ Hai máy tình cờ chọn cùng port `50001`, nên router đổi port của PC2
 "Inside/outside" là máy ở phía nào, "local/global" là nhìn từ phía nào.
 
 ## Ba kiểu
+
+[![So sánh static NAT, dynamic NAT và PAT](/assets/img/diagrams/ccna36-ba-kieu-nat.svg)](/assets/img/diagrams/ccna36-ba-kieu-nat.svg)
 
 | Kiểu | Cách ánh xạ | Ưu | Hạn chế |
 | --- | --- | --- | --- |

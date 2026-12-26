@@ -42,6 +42,8 @@ Nếu tên bắt đầu bằng EP (EPL, EP-LAN) thì dịch vụ chiếm nguyên
 
 ## 2. Pseudowire: Sợi Dây Giả
 
+[![Pseudowire nối hai site qua lõi MPLS](/assets/img/diagrams/l2vpn-pw.svg)](/assets/img/diagrams/l2vpn-pw.svg)
+
 ```text
 CE1 --AC-- PE1 ===== mạng MPLS ===== PE2 --AC-- CE2
              |<---- pseudowire ---->|
@@ -123,6 +125,8 @@ Bốn byte này là tùy chọn với Ethernet, hai đầu tự thương lượn
 
 ## 3. VPLS: Cái Switch Giả
 
+[![VPLS với full mesh pseudowire giữa các PE](/assets/img/diagrams/l2vpn-vpls.svg)](/assets/img/diagrams/l2vpn-vpls.svg)
+
 Ba điểm trở lên thì sợi dây không đủ. PE phải cư xử như switch: học MAC nguồn, chuyển theo MAC đích, và **flood** frame broadcast, unknown unicast, multicast (gọi chung là **BUM**).
 
 Các PE nối với nhau bằng **full mesh pseudowire**. Mesh nghĩa là có vòng, vậy chống loop bằng gì khi không ai muốn chạy STP qua core?
@@ -177,6 +181,10 @@ l2vpn vfi context KHACH-A
 EVPN được thiết kế để giải bốn điểm này.
 
 ## 4. EVPN: Học MAC Bằng BGP
+
+[![Năm route type chính của EVPN](/assets/img/diagrams/evpn-route-types.svg)](/assets/img/diagrams/evpn-route-types.svg)
+
+[![CE nối hai PE theo kiểu all-active trong EVPN](/assets/img/diagrams/evpn-multihoming.svg)](/assets/img/diagrams/evpn-multihoming.svg)
 
 Ý tưởng cốt lõi: PE học MAC từ cổng khách như bình thường, rồi **quảng bá MAC đó bằng BGP**. PE khác nhận được là biết ngay MAC ở đâu, không cần flood để tìm.
 
@@ -302,6 +310,8 @@ evpn
 | Kèm định tuyến IP | Không | Không | Có, route loại 2 và 5 |
 
 ## 7. Carrier Ethernet
+
+Bản đầy đủ có cấu hình: [đọc bài riêng](/writeups/ccnp/carrier-ethernet/).
 
 ### Q-in-Q và E-Access
 

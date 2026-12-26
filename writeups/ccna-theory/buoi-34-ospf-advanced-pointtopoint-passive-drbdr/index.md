@@ -53,6 +53,8 @@ router ospf 1
 
 ## DR, BDR, DROTHER
 
+[![DR và BDR giảm số adjacency trên mạng broadcast](/assets/img/diagrams/ccna34-dr-bdr.svg)](/assets/img/diagrams/ccna34-dr-bdr.svg)
+
 | Vai | Ý nghĩa |
 | --- | --- |
 | DR | Đầu mối trao đổi LSA trên segment |

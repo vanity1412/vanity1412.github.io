@@ -49,6 +49,8 @@ Client chưa có IP nên gửi Discover dạng broadcast.
 
 ## Lab: R2 cấp DHCP cho LAN của R1 và R3
 
+[![R2 làm DHCP server cho LAN của R1 và R3](/assets/img/diagrams/ccna25-lab-dhcp.svg)](/assets/img/diagrams/ccna25-lab-dhcp.svg)
+
 ```text
 PC ── R1 ──── R2 (DHCP server) ──── R3 ── PC
    192.168.10.0/24                     192.168.30.0/24

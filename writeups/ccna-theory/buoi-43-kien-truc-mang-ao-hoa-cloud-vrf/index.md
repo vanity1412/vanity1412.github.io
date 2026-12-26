@@ -18,6 +18,10 @@ Học xong, bạn sẽ:
 
 ## Vì sao phải chia tầng?
 
+[![Kiến trúc ba tầng access, distribution, core](/assets/img/diagrams/ccna43-three-tier.svg)](/assets/img/diagrams/ccna43-three-tier.svg)
+
+[![Kiến trúc spine-leaf trong data center](/assets/img/diagrams/ccna43-spine-leaf.svg)](/assets/img/diagrams/ccna43-spine-leaf.svg)
+
 Cứ hết cổng lại cắm thêm một switch vào switch gần nhất. Sau ba năm, bạn có một mớ mà không ai dám đụng vào. Chia tầng là cách giữ cho mạng **lớn lên mà không rối**.
 
 | Tầng | Việc | Tính năng thường đặt ở đây |
@@ -109,6 +113,8 @@ interface port-channel 1
 Coi chừng **tổng công suất** của switch. 48 cổng không có nghĩa là đủ điện cho 48 thiết bị 30 W: chừng đó cần 1.440 W. Xem bằng `show power inline`.
 
 ## Ảo hóa
+
+[![So sánh máy ảo và container](/assets/img/diagrams/ccna43-vm-container.svg)](/assets/img/diagrams/ccna43-vm-container.svg)
 
 ### Vấn đề ban đầu
 

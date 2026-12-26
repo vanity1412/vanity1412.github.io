@@ -106,6 +106,8 @@ interface s0/0/0
 
 ## WAN truyền thống và hiện đại
 
+[![Các lựa chọn kết nối WAN](/assets/img/diagrams/ccna37-wan.svg)](/assets/img/diagrams/ccna37-wan.svg)
+
 | Truyền thống | Ghi chú |
 | --- | --- |
 | Leased line | Đường thuê riêng, ổn định, đắt |

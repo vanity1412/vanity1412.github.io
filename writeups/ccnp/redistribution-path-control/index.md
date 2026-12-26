@@ -43,6 +43,8 @@ access-list 10 permit 172.16.0.0 0.0.255.255
 
 ## 3. Loop Khi Redistribute Hai Chiều
 
+[![Redistribute hai chiều ở hai điểm có thể tạo loop](/assets/img/diagrams/rd-loop.svg)](/assets/img/diagrams/rd-loop.svg)
+
 Route từ miền A đổ sang B ở router 1, rồi router 2 đổ nó ngược về A. Hậu quả là đường đi vòng hoặc loop. Cách chặn:
 
 - **Tag** khi đổ ra, lọc tag khi đổ vào (ví dụ ở [trang Enterprise](/writeups/ccnp/ent-routing-vpn/)).

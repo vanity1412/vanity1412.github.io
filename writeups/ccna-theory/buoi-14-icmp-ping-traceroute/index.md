@@ -96,6 +96,8 @@ ping 10.0.0.10 size 1500 df-bit
 
 ## Traceroute
 
+[![Traceroute dùng TTL tăng dần để lộ từng router](/assets/img/diagrams/ccna14-traceroute.svg)](/assets/img/diagrams/ccna14-traceroute.svg)
+
 Traceroute lợi dụng [TTL](/writeups/ccna-theory/buoi-9-network-layer-routing/):
 
 1. Gửi gói TTL = 1. Router thứ nhất giảm còn 0, bỏ gói, trả **Time Exceeded**. Bạn biết địa chỉ chặng 1.
@@ -111,6 +113,8 @@ Windows dùng `tracert` (gửi ICMP Echo). Linux và Cisco dùng `traceroute` (m
 | TTL | Mặc định của hệ điều hành | Tăng dần từ 1 |
 
 ## Quy trình tìm lỗi
+
+[![Thứ tự ping để khoanh vùng lỗi](/assets/img/diagrams/ccna14-quy-trinh-ping.svg)](/assets/img/diagrams/ccna14-quy-trinh-ping.svg)
 
 Đi từ gần ra xa, dừng ở bước đầu tiên thất bại:
 

@@ -38,6 +38,8 @@ MPLS không thay thế IP routing. Nó dựa vào IP routing để biết đư�
 
 ## 3. Label Trông Như Thế Nào
 
+[![Cấu trúc 32 bit của một MPLS label](/assets/img/diagrams/mpls-shim.svg)](/assets/img/diagrams/mpls-shim.svg)
+
 Label là một mẩu 4 byte chèn giữa header Layer 2 và header IP, nên hay được gọi là "lớp 2,5".
 
 ```text
@@ -64,6 +66,8 @@ Có thể xếp nhiều label thành chồng (**label stack**). Router chỉ x�
 
 ## 4. Ba Thao Tác Với Label
 
+[![Push, swap, pop và PHP dọc một LSP](/assets/img/diagrams/mpls-push-swap-pop.svg)](/assets/img/diagrams/mpls-push-swap-pop.svg)
+
 Bốn router thẳng hàng, R4 giữ mạng `172.16.4.0/24`:
 
 ```text
@@ -79,6 +83,8 @@ Bốn router thẳng hàng, R4 giữ mạng `172.16.4.0/24`:
 Label chỉ có nghĩa **giữa hai router kề nhau**. Số `30` là do R2 tự chọn rồi báo cho R1: "muốn gửi tới `172.16.4.0/24` qua tôi thì dán số 30". Vì vậy câu cần khắc vào đầu là: **bên nhận chọn label, bên gửi dùng label đó**. Label đi ngược chiều với dữ liệu.
 
 ## 5. Control Plane, Data Plane Và Bốn Cái Bảng
+
+[![Bốn bảng dùng trong MPLS](/assets/img/diagrams/mpls-4-bang.svg)](/assets/img/diagrams/mpls-4-bang.svg)
 
 Phần này nhiều người học lướt rồi vướng mãi, nên đi chậm một chút.
 
@@ -155,6 +161,8 @@ Giả sử R3 gộp `10.0.0.4/32` thành `10.0.0.0/16` rồi mới quảng bá c
 Với IP thường thì không sao. Với VPN, R3 nhìn thấy label dịch vụ mà nó không hề cấp, và gói bị bỏ hoặc chuyển nhầm. Quy tắc: loopback PE đi trong IGP ở dạng `/32`, không gộp. Khi mạng quá lớn cho một IGP thì dùng Unified MPLS ở mục 13.
 
 ## 10. LDP Lập Quan Hệ Như Thế Nào
+
+[![Trình tự lập phiên LDP](/assets/img/diagrams/mpls-ldp-session.svg)](/assets/img/diagrams/mpls-ldp-session.svg)
 
 LDP làm hai việc bằng hai giao thức khác nhau.
 

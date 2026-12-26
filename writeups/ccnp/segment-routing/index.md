@@ -13,6 +13,8 @@ Thay vì mỗi ngã tư phải nhớ từng chuyến xe đi đâu, tài xế đ�
 
 ## 1. Ý Tưởng
 
+[![Segment Routing: đường đi nằm trong label stack của gói](/assets/img/diagrams/sr-label-stack.svg)](/assets/img/diagrams/sr-label-stack.svg)
+
 Trong MPLS truyền thống, IGP quảng bá prefix rồi LDP quảng bá label cho đúng các prefix đó. Segment Routing bỏ sự trùng lặp: **IGP mang luôn label**. Hệ quả:
 
 - Không cần LDP, không còn lỗi LDP-IGP sync.
@@ -32,6 +34,8 @@ Trong MPLS truyền thống, IGP quảng bá prefix rồi LDP quảng bá label 
 | BGP Peering-SID | Cục bộ | Ra đúng BGP peer này |
 
 ## 3. SRGB Và Cách Tính Label
+
+[![Label của prefix SID bằng gốc SRGB cộng index](/assets/img/diagrams/sr-srgb.svg)](/assets/img/diagrams/sr-srgb.svg)
 
 **SRGB** là dải label dành cho SID toàn cục, mặc định trên Cisco là **16000 đến 23999**. Router quảng bá **index**, label là:
 
@@ -126,6 +130,8 @@ Với IS-IS nhiều level, prefix-SID đi kèm khi prefix được leak. Nhớ l
 
 ## 6. TI-LFA
 
+[![TI-LFA tính sẵn đường dự phòng theo đường sau hội tụ](/assets/img/diagrams/sr-tilfa.svg)](/assets/img/diagrams/sr-tilfa.svg)
+
 **TI-LFA** tính sẵn đường dự phòng cho link, node hoặc SRLG, và đường đó trùng với đường IGP sẽ chọn sau khi hội tụ. Khi có lỗi, router đẩy thêm vài label và chuyển ngay, mục tiêu dưới 50 ms.
 
 | Khái niệm | Nghĩa |
@@ -179,6 +185,8 @@ TI-LFA dùng được ngay cả khi mạng vẫn ưu tiên LDP, miễn là SR đ
 Router phát hiện lỗi chỉ thấy link mất, không biết router bên kia còn sống không. Vì thế node và SRLG protection là phán đoán an toàn hơn, đổi lại đường dự phòng có thể dài hơn cần thiết.
 
 ## 7. SR-TE
+
+[![Các phần của một SR-TE policy](/assets/img/diagrams/sr-te-policy.svg)](/assets/img/diagrams/sr-te-policy.svg)
 
 **SR Policy** định danh bằng ba thứ: **headend, color, endpoint**. Policy có các **candidate path** (preference cao được dùng), mỗi path là một hoặc nhiều **segment list**.
 
@@ -239,6 +247,8 @@ router isis CORE
 So với SR policy: policy có thể cần ba, bốn label để ép đường. Flex-Algo chỉ cần **một**, vì mọi router đã cùng thống nhất cách tính. Đổi lại, mọi router tham gia đều phải được cấu hình.
 
 ## 9. SRv6
+
+[![Cấu trúc SRv6 SID và header SRH](/assets/img/diagrams/sr-srv6.svg)](/assets/img/diagrams/sr-srv6.svg)
 
 SID là địa chỉ IPv6 dạng **locator:function:argument**. Locator được định tuyến như prefix bình thường, nên router không hỗ trợ SRv6 vẫn chuyển được. Danh sách segment nằm trong **SRH**.
 

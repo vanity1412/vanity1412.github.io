@@ -20,6 +20,8 @@ Bạn cần đổi được nhị phân sang thập phân. Nếu còn chậm, xe
 
 ## Phần mạng và phần host
 
+[![Chia địa chỉ thành phần mạng và phần host với /26](/assets/img/diagrams/ccna11-network-host.svg)](/assets/img/diagrams/ccna11-network-host.svg)
+
 IPv4 dài 32 bit, viết thành bốn octet. Một địa chỉ gồm **network portion** (thuộc mạng nào) và **host portion** (máy nào trong mạng đó). Giống số nhà: tên đường chung cho cả phố, số nhà riêng từng hộ.
 
 Chỉ nhìn IP thì không biết ranh giới ở đâu. **Subnet mask** chỉ ra điều đó: các bit 1 liên tục từ trái sang đánh dấu phần mạng, phần còn lại là bit 0. Không có mask kiểu `11111111.00001111`. Ký hiệu **CIDR** `/x` nói rằng x bit đầu là phần mạng.
@@ -64,6 +66,8 @@ Máy tính làm phép này trước **mỗi** lần gửi: AND địa chỉ củ
 Số host dùng được là **2^h − 2**, với h là số bit host. (Ngoại lệ: link point-to-point có thể dùng `/31` với cả hai địa chỉ, và `/32` chỉ một máy.)
 
 ## Cách tính nhanh: bước nhảy
+
+[![Chia 192.168.1.0/24 thành bốn subnet /26](/assets/img/diagrams/ccna11-bon-subnet.svg)](/assets/img/diagrams/ccna11-bon-subnet.svg)
 
 1. Tìm octet đang bị chia, tức octet có mask khác 255 và 0.
 2. **Bước nhảy = 256 − giá trị mask ở octet đó.**

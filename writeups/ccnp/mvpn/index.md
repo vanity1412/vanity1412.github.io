@@ -13,6 +13,8 @@ Bài này ghép hai thứ bạn đã học: L3VPN và multicast. Khách muốn p
 
 ## 1. Bài Toán
 
+[![mVPN profile 0: multicast của khách bọc GRE đi trong MDT](/assets/img/diagrams/mvpn-mdt.svg)](/assets/img/diagrams/mvpn-mdt.svg)
+
 Khách hàng L3VPN muốn chạy multicast giữa các site. Core của nhà mạng phải chở traffic đó mà không để lẫn giữa các khách và không giữ state cho từng group của khách.
 
 | Lớp | Tên | Chạy giữa |

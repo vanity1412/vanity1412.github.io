@@ -28,6 +28,8 @@ Nguồn bài giảng: [video Buổi 21 trên YouTube](https://www.youtube.com/wa
 
 ## Vòng lặp tầng 2
 
+[![Broadcast quay vòng khi ba switch nối thành tam giác](/assets/img/diagrams/ccna21-loop.svg)](/assets/img/diagrams/ccna21-loop.svg)
+
 IP có TTL để gói lạc tự chết. **Ethernet frame không có TTL**, nên nó quay mãi. Switch flood broadcast và unknown unicast ra mọi cổng trừ cổng vào; nếu các switch tạo vòng thì frame quay về, lại bị flood tiếp. Hậu quả:
 
 - **Broadcast storm**: frame nhân lên đến khi nghẽn hết. Trong tam giác S1–S2–S3, một ARP từ PC ở S1 được flood sang cả S2 và S3; S2 chuyển sang S3, S3 chuyển sang S2, rồi cả hai bản quay về S1 và S1 lại flood tiếp. PC chỉ gửi **một** gói, còn mạng thì không bao giờ xong việc với nó.
@@ -78,6 +80,8 @@ Mỗi đoạn link có đúng một **designated port**, là cổng ở phía sw
 
 ### Ví dụ tam giác
 
+[![Vai trò cổng STP trong tam giác ba switch](/assets/img/diagrams/ccna21-ket-qua-stp.svg)](/assets/img/diagrams/ccna21-ket-qua-stp.svg)
+
 S1, S2, S3 nối đôi một bằng link FastEthernet, priority mặc định, MAC: S1 < S2 < S3.
 
 1. S1 là root (MAC thấp nhất).
@@ -85,6 +89,8 @@ S1, S2, S3 nối đôi một bằng link FastEthernet, priority mặc định, M
 3. Link S2–S3: cost về root bằng nhau (19), S2 có Bridge ID thấp hơn nên cổng S2 là designated, **cổng S3 bị chặn**.
 
 ## Trạng thái cổng
+
+[![Các trạng thái cổng STP và thời gian chuyển](/assets/img/diagrams/ccna21-trang-thai-cong.svg)](/assets/img/diagrams/ccna21-trang-thai-cong.svg)
 
 | Trạng thái | Chuyển dữ liệu | Học MAC | Thời gian |
 | --- | --- | --- | --- |

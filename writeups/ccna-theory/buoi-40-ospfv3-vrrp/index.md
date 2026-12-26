@@ -136,6 +136,8 @@ Hãy đọc từng mảnh: `O` là học từ OSPF, `110` là AD, `3` là cost (
 
 ## Phần 2: VRRP
 
+[![VRRP với master và backup](/assets/img/diagrams/ccna40-vrrp.svg)](/assets/img/diagrams/ccna40-vrrp.svg)
+
 ### Vì sao có tới hai giao thức?
 
 HSRP là của Cisco. Công ty có một router Cisco và một router hãng khác thì hai máy không dự phòng cho nhau bằng HSRP được. **VRRP** là chuẩn mở, làm đúng việc đó: hai router dùng chung một IP ảo, một chiếc làm, một chiếc chờ.

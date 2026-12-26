@@ -11,6 +11,8 @@ Các ý của đề v2.0 mà những buổi trước mới nói lướt. Lệnh 
 
 ## 1. Sóng và nhiễu Wi-Fi
 
+[![Nhiễu đồng kênh và nhiễu kênh lân cận](/assets/img/diagrams/ccna46-nhieu.svg)](/assets/img/diagrams/ccna46-nhieu.svg)
+
 | Băng | Ưu | Nhược |
 | --- | --- | --- |
 | 2.4 GHz | Đi xa, xuyên tường tốt | Chỉ có kênh 1, 6, 11 không chồng nhau, đông |

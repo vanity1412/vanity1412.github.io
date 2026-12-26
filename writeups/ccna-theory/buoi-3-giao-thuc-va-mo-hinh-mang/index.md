@@ -76,6 +76,8 @@ Ngoài ra còn các giao thức cần phối hợp. Lướt web là HTTP hoặc 
 
 ## Vì sao chia thành tầng?
 
+[![Đối chiếu mô hình OSI với mô hình TCP/IP](/assets/img/diagrams/ccna03-osi-tcpip.svg)](/assets/img/diagrams/ccna03-osi-tcpip.svg)
+
 Gửi một kiện hàng đi xa qua nhiều công đoạn: người bán gói hàng, bưu cục phân loại, xe tải chở đi. Người lái xe không cần biết trong hộp có gì. Mạng cũng chia việc như thế, mỗi tầng lo một phần và chỉ cần làm đúng giao diện với tầng trên, tầng dưới.
 
 Lợi ích:

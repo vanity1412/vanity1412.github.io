@@ -38,6 +38,8 @@ ip route 10.0.4.0 255.255.255.0 g0/0 10.0.12.2
 
 ## Administrative distance
 
+[![Bảng administrative distance thường gặp](/assets/img/diagrams/ccna32-ad.svg)](/assets/img/diagrams/ccna32-ad.svg)
+
 AD là độ tin cậy của **nguồn** route. Cùng một đích mà có nhiều nguồn thì AD **thấp nhất** được đưa vào bảng.
 
 | Nguồn | AD |
@@ -69,6 +71,8 @@ Gói tới `10.0.4.10` đi đâu? AD của static là 1, "đáng tin" hơn hẳn
 Lý do là hai câu hỏi được trả lời ở hai thời điểm khác nhau. **AD** trả lời "route nào được **vào bảng**" khi nhiều nguồn cùng nói về **đúng một prefix**. `/24` và `/8` là hai prefix khác nhau nên không tranh nhau, cả hai đều vào. **Longest prefix match** trả lời "gói này dùng dòng nào", và `/24` cụ thể hơn.
 
 ## Floating static route
+
+[![Floating static route làm đường dự phòng](/assets/img/diagrams/ccna32-floating.svg)](/assets/img/diagrams/ccna32-floating.svg)
 
 Thêm số AD **cao hơn** route chính vào cuối lệnh. Route này "nổi" bên ngoài bảng, chỉ hạ xuống khi route chính biến mất.
 

@@ -33,6 +33,8 @@ Laptop ở nhà nhận `192.168.1.107`, đến trường nhận IP khác, còn c
 
 ## ARP trong IPv4
 
+[![ARP request broadcast và ARP reply unicast](/assets/img/diagrams/ccna10-arp.svg)](/assets/img/diagrams/ccna10-arp.svg)
+
 **ARP** (RFC 826) chỉ hoạt động trong mạng cục bộ. Giống hỏi giữa xóm:
 
 | | ARP Request | ARP Reply |
@@ -52,6 +54,8 @@ clear arp-cache        router Cisco
 ```
 
 ## Đích ở mạng khác
+
+[![Khi đích ở mạng khác, máy hỏi ARP của default gateway](/assets/img/diagrams/ccna10-arp-gateway.svg)](/assets/img/diagrams/ccna10-arp-gateway.svg)
 
 Máy lấy IP đích so với subnet mask của mình:
 
@@ -74,6 +78,8 @@ PC1 **không bao giờ** biết MAC của PC2, và cũng không cần biết. Br
 Vì phải hỏi hai lần nên lần ping đầu tiên sang mạng khác hay mất một, hai gói rồi mới thông.
 
 ## NDP trong IPv6
+
+[![Neighbor Solicitation và Neighbor Advertisement](/assets/img/diagrams/ccna10-ndp.svg)](/assets/img/diagrams/ccna10-ndp.svg)
 
 IPv6 không có ARP và không có broadcast. Thay vào đó là **Neighbor Discovery Protocol** (NDP, RFC 4861), chạy trên ICMPv6.
 

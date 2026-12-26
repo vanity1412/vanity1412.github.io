@@ -21,6 +21,8 @@ Gần như mọi sự cố BGP rơi vào một trong ba câu đó.
 
 ## 1. BGP Dùng Để Làm Gì
 
+[![eBGP giữa các AS và iBGP trong một AS](/assets/img/diagrams/bgp-ebgp-ibgp.svg)](/assets/img/diagrams/bgp-ebgp-ibgp.svg)
+
 BGP trao đổi route giữa các **AS** (autonomous system), tức các mạng do những tổ chức khác nhau quản lý. Trong mạng nhà mạng, nó còn chở route VPN, EVPN và nhiều loại thông tin khác. IGP chỉ giữ loopback và link hạ tầng.
 
 - Chạy trên **TCP 179**. TCP lo phần gửi lại và đúng thứ tự, nên BGP không cần tự làm.
@@ -94,6 +96,8 @@ Community có sẵn hay dùng: `no-export` (không ra khỏi AS nhận), `no-adv
 
 ## 4. Chọn Best Path
 
+[![Thứ tự chọn best path của BGP trên Cisco](/assets/img/diagrams/bgp-best-path.svg)](/assets/img/diagrams/bgp-best-path.svg)
+
 Trước khi so sánh, route phải **hợp lệ**: next hop tới được và AS_PATH không chứa AS của mình. Sau đó Cisco so lần lượt, dừng ở tiêu chí đầu tiên có khác biệt:
 
 1. **Weight** cao nhất
@@ -129,6 +133,8 @@ Dù cài nhiều đường, router vẫn chỉ có **một** best path và chỉ
 `maximum-paths eibgp` coi eBGP và iBGP ngang nhau. Router sẽ cảnh báo có thể gây loop, vì hai router biên có thể chọn gửi qua nhau.
 
 ## 5. iBGP: Ba Cái Bẫy
+
+[![Route reflector thay cho full mesh iBGP](/assets/img/diagrams/bgp-rr.svg)](/assets/img/diagrams/bgp-rr.svg)
 
 Hình dung AS 65000 có PE1 và PE2 ở biên, P ở giữa. PE1 học `172.16.0.0/16` từ khách.
 
@@ -284,6 +290,8 @@ RPL đọc như một đoạn code, có `if`, có tham số và gọi policy kh�
 **RPKI** so prefix và **AS nguồn** với bản ghi ROA có chữ ký: Valid, Invalid, NotFound. Nó không kiểm tra phần còn lại của đường đi. **BGPsec** làm việc đó bằng cách ký từng chặng, nhưng gần như chưa ai triển khai.
 
 ### RTBH và Flowspec khi bị DDoS
+
+Bản đầy đủ có cấu hình: [đọc bài riêng](/writeups/ccnp/bgp-bao-mat/).
 
 **RTBH** (remotely triggered black hole): mọi PE có sẵn một route tĩnh tới `192.0.2.1` ra `Null0`. Khi `203.0.113.10` bị tấn công, một router phát qua iBGP route `203.0.113.10/32` với next hop `192.0.2.1`. Mọi PE bỏ traffic đó ngay ở biên. Cái giá: máy bị tấn công cũng mất mạng, nhưng phần còn lại sống.
 

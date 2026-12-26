@@ -13,6 +13,8 @@ Unicast là gọi điện cho từng người. Broadcast là bắc loa cả xóm
 
 ## 1. Vì Sao Cần Multicast
 
+[![Nguồn gửi một bản, router nhân bản ở chỗ rẽ nhánh](/assets/img/diagrams/mc-so-sanh.svg)](/assets/img/diagrams/mc-so-sanh.svg)
+
 Gửi một luồng video tới 1000 người bằng unicast là 1000 bản sao. Multicast cho nguồn gửi **một** bản, router chỉ nhân bản tại chỗ đường đi tách nhánh.
 
 | Thuật ngữ | Nghĩa |
@@ -62,6 +64,8 @@ Với IPv6, việc này do **MLD** làm: MLDv1 tương đương IGMPv2, MLDv2 t�
 
 ## 4. RPF
 
+[![Kiểm tra RPF chống loop](/assets/img/diagrams/mc-rpf.svg)](/assets/img/diagrams/mc-rpf.svg)
+
 Unicast hỏi "đích ở đâu". Multicast hỏi "gói có đến đúng hướng không". Router chỉ nhận gói multicast nếu nó đến từ interface mà router sẽ dùng để đi **về phía nguồn** (hoặc về RP với cây chung). Sai thì bỏ, gọi là **RPF failure**. Đây là cơ chế chống loop.
 
 RPF dựa trên bảng unicast, nên đổi IGP cũng đổi cây multicast. Nếu đường unicast đi qua link không bật PIM, multicast đứt.
@@ -80,6 +84,8 @@ Nhớ hai câu này là đọc được mọi bảng mroute:
 | Dùng khi | Gần như không còn dùng | Chuẩn hiện tại |
 
 ## 6. PIM-SM Từng Bước
+
+[![PIM sparse mode: shared tree qua RP rồi chuyển sang SPT](/assets/img/diagrams/mc-pim-sm.svg)](/assets/img/diagrams/mc-pim-sm.svg)
 
 1. Receiver gửi IGMP join group `239.1.1.1`.
 2. LHR tạo `(*,G)` và gửi PIM Join về phía RP. Mỗi router trên đường thêm interface vào OIL. Đó là **shared tree**.

@@ -31,6 +31,8 @@ Buổi trước nói rằng [tầng vật lý](/writeups/ccna-theory/buoi-5-phys
 
 ## Binary sang decimal
 
+[![Trọng số của tám bit trong một octet](/assets/img/diagrams/ccna06-trong-so-bit.svg)](/assets/img/diagrams/ccna06-trong-so-bit.svg)
+
 Mỗi octet IPv4 có 8 bit, mỗi vị trí mang một trọng số. Thuộc hàng này là xong một nửa:
 
 | Vị trí | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |

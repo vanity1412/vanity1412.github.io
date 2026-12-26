@@ -31,6 +31,8 @@ Thiếu một trong bốn thì dữ liệu không tới nơi. Hai máy cắm chu
 
 ## Switch, hub và router khác nhau ở đâu?
 
+[![So sánh hub, switch và router](/assets/img/diagrams/ccna01-hub-switch-router.svg)](/assets/img/diagrams/ccna01-hub-switch-router.svg)
+
 Ba thiết bị này trông khá giống nhau, đều là hộp có nhiều cổng.
 
 **Hub** làm việc đơn giản nhất: nhận tín hiệu ở một cổng rồi phát ra mọi cổng còn lại. Giống như gọi tên một người bằng loa phường, cả xóm đều nghe.
@@ -42,6 +44,8 @@ Ba thiết bị này trông khá giống nhau, đều là hộp có nhiều cổ
 Nói ngắn gọn: switch chuyển dữ liệu bên trong một mạng, router chuyển giữa các mạng. Hub ngày nay gần như không còn dùng, nhưng đặt nó cạnh switch trong lab sẽ giúp bạn thấy rõ switch "khôn" hơn ở chỗ nào.
 
 ## Địa chỉ IP và Default Gateway
+
+[![Hai mạng LAN nối với nhau qua router, mỗi mạng có default gateway riêng](/assets/img/diagrams/ccna01-hai-mang.svg)](/assets/img/diagrams/ccna01-hai-mang.svg)
 
 Địa chỉ IP là địa chỉ để thiết bị tìm nhau trong mạng, ví dụ `192.168.1.2`. Đi kèm nó là subnet mask, thứ cho biết phần nào của địa chỉ là "tên mạng". Với mask `255.255.255.0` (viết tắt là `/24`), ba số đầu là tên mạng:
 

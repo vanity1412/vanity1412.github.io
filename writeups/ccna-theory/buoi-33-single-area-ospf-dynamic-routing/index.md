@@ -47,6 +47,8 @@ Nguồn bài giảng: [video Buổi 33 trên YouTube](https://www.youtube.com/wa
 
 ## Năm loại gói
 
+[![Năm loại gói OSPF](/assets/img/diagrams/ccna33-ospf-goi.svg)](/assets/img/diagrams/ccna33-ospf-goi.svg)
+
 | Gói | Vai trò |
 | --- | --- |
 | Hello | Phát hiện và giữ quan hệ hàng xóm |
@@ -58,6 +60,8 @@ Nguồn bài giảng: [video Buổi 33 trên YouTube](https://www.youtube.com/wa
 OSPF chạy trực tiếp trên IP (protocol 89), gửi tới multicast `224.0.0.5` (mọi router OSPF) và `224.0.0.6` (DR/BDR).
 
 ## Trở thành hàng xóm
+
+[![Các trạng thái neighbor của OSPF](/assets/img/diagrams/ccna33-ospf-state.svg)](/assets/img/diagrams/ccna33-ospf-state.svg)
 
 Down → Init → **2-Way** → ExStart → Exchange → Loading → **Full**.
 

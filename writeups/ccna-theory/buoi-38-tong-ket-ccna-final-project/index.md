@@ -65,6 +65,8 @@ Nối LAN ở nhiều nơi qua nhà cung cấp. Topology: point-to-point, hub-an
 
 ## Project tích hợp
 
+[![Mô hình mạng tổng hợp cuối khóa](/assets/img/diagrams/ccna38-project.svg)](/assets/img/diagrams/ccna38-project.svg)
+
 Đề bài tự luyện gom cả ba kỳ. Một công ty có trụ sở và một chi nhánh:
 
 | Yêu cầu | Chi tiết |

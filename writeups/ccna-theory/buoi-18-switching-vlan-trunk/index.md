@@ -53,6 +53,8 @@ Switch thu nhỏ collision domain, nhưng chưa chia VLAN thì mọi cổng vẫ
 
 ## VLAN
 
+[![VLAN trải trên hai switch nối bằng trunk](/assets/img/diagrams/ccna18-vlan-trunk.svg)](/assets/img/diagrams/ccna18-vlan-trunk.svg)
+
 Mỗi **VLAN** là một broadcast domain riêng. Máy cùng VLAN liên lạc ở tầng 2, kể cả khi ở hai switch khác nhau. Máy khác VLAN thì bị tách dù cắm chung một switch; muốn liên lạc phải qua [thiết bị tầng 3](/writeups/ccna-theory/buoi-20-intervlan-routing/).
 
 Lợi ích: ít broadcast, tổ chức theo phòng ban hay chức năng thay vì theo vị trí cắm dây, và kiểm soát truy cập dễ hơn.

@@ -47,6 +47,8 @@ VLAN là cách **phân vùng theo mục đích**, không chỉ là câu lệnh c
 
 ## Trunk và tag
 
+[![Thẻ 802.1Q được chèn vào Ethernet frame](/assets/img/diagrams/ccna19-dot1q.svg)](/assets/img/diagrams/ccna19-dot1q.svg)
+
 Nhiều VLAN mà mỗi VLAN một sợi dây thì không chịu nổi, nên dùng trunk. Switch gắn **tag 802.1Q** mang VLAN ID:
 
 | Frame | Switch xử lý | Kết quả |
@@ -95,6 +97,8 @@ interface g0/1
 Cẩn thận: `allowed vlan 30` **không có `add`** sẽ thay cả danh sách bằng đúng VLAN 30. Đây là lỗi kinh điển làm mất mạng cả tòa nhà.
 
 ## DTP
+
+[![Kết quả DTP theo mode ở hai đầu link](/assets/img/diagrams/ccna19-dtp.svg)](/assets/img/diagrams/ccna19-dtp.svg)
 
 **Dynamic Trunking Protocol** là giao thức riêng của Cisco để hai đầu thương lượng có làm trunk hay không.
 

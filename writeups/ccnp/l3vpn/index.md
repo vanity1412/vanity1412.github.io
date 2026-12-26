@@ -26,6 +26,8 @@ MPLS L3VPN lấy phần tốt của cả hai. Khách chỉ cần **một** kết
 
 ## 2. Ai Biết Gì
 
+[![Mô hình MPLS L3VPN với CE, PE và P](/assets/img/diagrams/l3vpn-topo.svg)](/assets/img/diagrams/l3vpn-topo.svg)
+
 ```text
  CE1 ---- PE1 ---- P ---- PE2 ---- CE2
  khách    |<--- mạng nhà cung cấp --->|   khách
@@ -68,6 +70,8 @@ Tên VRF chỉ có nghĩa trên router đó, phân biệt hoa thường. Hai PE 
 VRF không cần MPLS. Dùng riêng VRF để tách mạng trên một router gọi là **VRF-lite**.
 
 ## 4. RD: Làm Cho Địa Chỉ Hết Trùng
+
+[![RD ghép với prefix thành route VPNv4](/assets/img/diagrams/l3vpn-rd.svg)](/assets/img/diagrams/l3vpn-rd.svg)
 
 Khách A và khách B đều có `10.1.1.0/24`. Khi PE1 gửi cả hai qua BGP, router nhận sẽ nghĩ đó là hai đường tới **cùng một** mạng và chọn một, bỏ một.
 
@@ -124,6 +128,8 @@ Mạng `10.2.0.0/24` ở sau CE2, đi về phía CE1:
 VPN label do BGP mang, không phải LDP. LDP chỉ lo label tới loopback PE.
 
 ## 7. Hành Trình Của Một Gói Tin
+
+[![Hai lớp label trên đường đi của gói L3VPN](/assets/img/diagrams/l3vpn-label-stack.svg)](/assets/img/diagrams/l3vpn-label-stack.svg)
 
 CE1 gửi tới `10.2.0.5`. Vì sao một label không đủ? Label transport đưa gói tới PE2, nhưng ở đó PE2 chỉ thấy một gói IP tới `10.2.0.5` mà không biết là của khách nào. Label thứ hai trả lời câu đó.
 
@@ -302,6 +308,8 @@ router bgp 65000
 Với cả ba cách, nhớ kiểm tra **đường về**. Gói đi ra được mà không về là lỗi thường gặp nhất ở phần này.
 
 ## 11. Khách Nằm Trên Hai Nhà Mạng: Inter-AS
+
+[![Ba phương án Inter-AS L3VPN](/assets/img/diagrams/l3vpn-interas.svg)](/assets/img/diagrams/l3vpn-interas.svg)
 
 Hai nhà mạng nối nhau qua hai router biên **ASBR**. Có ba cách, ngày càng tin nhau nhiều hơn:
 

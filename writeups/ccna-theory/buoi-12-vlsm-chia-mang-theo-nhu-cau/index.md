@@ -66,6 +66,8 @@ Còn nếu rải mạng nhỏ lung tung, ví dụ một `/28` ở `.0` và một
 
 ## Ví dụ: chia 192.168.1.0/24
 
+[![Bản đồ VLSM trên một mạng /24](/assets/img/diagrams/ccna12-vlsm.svg)](/assets/img/diagrams/ccna12-vlsm.svg)
+
 Nhu cầu: 110, 50, 20, 10, 2 và 2 host.
 
 | Mạng | Cần | Prefix | Network | Dải dùng được | Broadcast |

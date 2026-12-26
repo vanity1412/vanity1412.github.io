@@ -58,6 +58,8 @@ Muốn lái đường thì chỉnh **delay**. Chỉnh `bandwidth` còn ảnh hư
 
 ## 4. DUAL
 
+[![Passive và Active trong DUAL](/assets/img/diagrams/eigrp-dual.svg)](/assets/img/diagrams/eigrp-dual.svg)
+
 | Khái niệm | Nghĩa |
 | --- | --- |
 | RD (reported/advertised distance) | Metric neighbor tự tính tới đích |

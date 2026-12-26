@@ -47,6 +47,8 @@ Nên việc khó được đẩy ra **hai đầu**. Router chỉ hỏi "gói nà
 
 ## Header IPv4
 
+[![Header IPv4](/assets/img/diagrams/ccna09-ipv4-header.svg)](/assets/img/diagrams/ccna09-ipv4-header.svg)
+
 Dài tối thiểu 20 byte.
 
 | Trường | Ý nghĩa |
@@ -64,6 +66,8 @@ Dài tối thiểu 20 byte.
 **TTL** giảm 1 mỗi khi qua một router. Về 0 thì gói bị bỏ và router gửi ICMP *Time Exceeded* về nguồn. Nhờ vậy gói lạc trong vòng lặp không sống mãi, và lệnh `traceroute` cũng dựa vào cơ chế này.
 
 ## Header IPv6
+
+[![Header IPv6 cố định 40 byte](/assets/img/diagrams/ccna09-ipv6-header.svg)](/assets/img/diagrams/ccna09-ipv6-header.svg)
 
 Dài cố định 40 byte, gọn hơn để router xử lý nhanh.
 

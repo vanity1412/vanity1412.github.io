@@ -13,6 +13,8 @@ Config và lệnh trong trang này **chưa được chạy trên thiết bị**;
 
 ## 1. Vấn Đề Mà IGP Không Tự Giải Được
 
+[![Bài toán con cá: IGP dồn hết traffic lên đường ngắn](/assets/img/diagrams/te-fish.svg)](/assets/img/diagrams/te-fish.svg)
+
 ```text
           100 Mbps        100 Mbps
       R2 ---------- R3 ---------- R4 --- R5
@@ -88,6 +90,8 @@ Kiểu `exclude-address` thường dễ sống hơn: chỉ nói chỗ cần trá
 Khai nhiều `path-option`, số nhỏ được thử trước. Luôn để một lựa chọn `dynamic` ở cuối, nếu không, hỏng một router trong danh sách là tunnel sập hẳn.
 
 ## 5. Bước 3: RSVP-TE Dựng Đường
+
+[![RSVP PATH đi xuôi và RESV đi ngược](/assets/img/diagrams/te-rsvp.svg)](/assets/img/diagrams/te-rsvp.svg)
 
 ```text
           PATH: "cần 60M, đi theo ERO này, xin label" -->
@@ -195,6 +199,8 @@ mpls ldp discovery targeted-hello accept
 ```
 
 ## 8. Fast Reroute
+
+[![Fast Reroute bảo vệ link bằng backup tunnel tính sẵn](/assets/img/diagrams/te-frr.svg)](/assets/img/diagrams/te-frr.svg)
 
 Không có FRR, khi link đứt phải lần lượt: phát hiện, IGP phát tán, headend tính lại, RSVP dựng đường mới. Có thể mất cả giây.
 

@@ -56,6 +56,8 @@ Không. IS-IS dùng kiểu địa chỉ của OSI để đặt tên router, như
 
 ## 2. Địa Chỉ NET
 
+[![Cấu trúc địa chỉ NET của IS-IS](/assets/img/diagrams/isis-net.svg)](/assets/img/diagrams/isis-net.svg)
+
 Router IS-IS được định danh bằng **NET** (địa chỉ kiểu CLNS):
 
 ```text
@@ -73,6 +75,8 @@ Router IS-IS được định danh bằng **NET** (địa chỉ kiểu CLNS):
 Cách đặt system ID hay dùng: viết loopback `10.0.0.1` thành `010.000.000.001` rồi ngắt nhóm 4 số được `0100.0000.0001`. Nhìn LSDB là biết router nào. Một router có thể có nhiều NET khác area, nhưng system ID phải giống nhau.
 
 ## 3. Level 1, Level 2 Và Area
+
+[![IS-IS level 1, level 2 và router L1/L2](/assets/img/diagrams/isis-level.svg)](/assets/img/diagrams/isis-level.svg)
 
 | Loại router | Làm gì | Gần giống trong OSPF |
 | --- | --- | --- |
@@ -146,6 +150,8 @@ router isis CORE
 L2 phải liền mạch. Nếu hai nhóm router L2 chỉ nối được với nhau qua một router L1, backbone đã bị tách làm hai, dù cáp vẫn cắm đủ. Khi thấy thiếu route của cả một khu vực, hãy kiểm tra mọi router trên đường nối có chạy L2 không.
 
 ## 4. PDU Và Cách Lên Adjacency
+
+[![Three-way handshake của IS-IS point-to-point](/assets/img/diagrams/isis-adj.svg)](/assets/img/diagrams/isis-adj.svg)
 
 | Nhóm | PDU | Việc |
 | --- | --- | --- |

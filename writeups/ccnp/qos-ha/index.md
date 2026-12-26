@@ -45,6 +45,8 @@ MPLS chỉ có 3 bit, tức 8 giá trị, trong khi DSCP có 64. Nhà mạng ph�
 
 ## 3. Ba Kiểu QoS Trong MPLS
 
+[![Ba chế độ DiffServ tunneling trong MPLS](/assets/img/diagrams/qos-mpls-mode.svg)](/assets/img/diagrams/qos-mpls-mode.svg)
+
 Khách đánh dấu gói của họ. Giữa đường nhà mạng muốn hạ mức gói vượt hợp đồng. Dấu của khách có bị sửa không?
 
 | Kiểu | Dấu IP của khách | PE ra xếp hàng theo |
@@ -58,6 +60,8 @@ Uniform hợp khi core và site cùng một chủ. Với khách thuê dịch v�
 **Chuyện PHP.** Router áp chót gỡ label ngoài, nên thông tin TC trên label đó mất trước khi tới PE. Cách xử lý là cho PE xin **explicit null**: gói tới PE vẫn còn một label số 0 mang TC.
 
 ## 4. Policing Và Shaping
+
+[![Policing cắt phần vượt, shaping đệm lại phát sau](/assets/img/diagrams/qos-police-shape.svg)](/assets/img/diagrams/qos-police-shape.svg)
 
 | | Policing | Shaping |
 | --- | --- | --- |
@@ -121,6 +125,8 @@ policy-map SHAPE-50M
 Đọc kết quả bằng `show policy-map interface`: lớp nào có gói, có drop không, có đúng lớp mình nghĩ không. Mọi gói rơi vào `class-default` nghĩa là phân loại sai.
 
 ## 6. Phát Hiện Lỗi Nhanh: BFD
+
+[![BFD báo cho giao thức định tuyến khi mất kết nối](/assets/img/diagrams/qos-bfd.svg)](/assets/img/diagrams/qos-bfd.svg)
 
 Cáp đứt thì interface down ngay. Nhưng nếu giữa hai router có một switch, router không thấy gì và phải chờ giao thức hết hạn chờ: OSPF 40 giây, IS-IS 30 giây, BGP 180 giây.
 

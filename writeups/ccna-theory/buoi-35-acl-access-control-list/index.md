@@ -19,6 +19,8 @@ Nguồn bài giảng: [video Buổi 35 trên YouTube](https://www.youtube.com/wa
 
 ## ACL là gì?
 
+[![Thứ tự xử lý gói qua ACL](/assets/img/diagrams/ccna35-acl-xu-ly.svg)](/assets/img/diagrams/ccna35-acl-xu-ly.svg)
+
 Danh sách câu lệnh `permit` / `deny` để lọc gói dựa trên header. Giống danh sách của bảo vệ ở cửa.
 
 Ba quy tắc:
@@ -41,6 +43,8 @@ Chiều: **in** là gói đi vào router qua cổng đó, **out** là đi ra. Lu
 | Tất cả | 255.255.255.255 | `any` |
 
 ## Standard và extended
+
+[![Vị trí đặt ACL standard và extended](/assets/img/diagrams/ccna35-vi-tri-acl.svg)](/assets/img/diagrams/ccna35-vi-tri-acl.svg)
 
 | | Standard | Extended |
 | --- | --- | --- |

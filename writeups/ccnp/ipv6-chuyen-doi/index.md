@@ -9,6 +9,8 @@ Phục vụ mục 1.6 của đề SPRI 300-510. Cấu hình trong trang này **c
 
 ## 1. Ba Nhóm Cách Làm
 
+[![Ba nhóm kỹ thuật chuyển đổi IPv6](/assets/img/diagrams/v6-ba-nhom.svg)](/assets/img/diagrams/v6-ba-nhom.svg)
+
 | Cách | Ý tưởng | Ví dụ |
 | --- | --- | --- |
 | Dual stack | Chạy song song IPv4 và IPv6 | Mọi mạng mới |
@@ -46,6 +48,8 @@ ipv6 route 2002::/16 Tunnel0
 Phần relay công cộng của 6to4 (anycast `192.88.99.1`) đã bị khai tử ([RFC 7526](https://www.rfc-editor.org/rfc/rfc7526)). Học để thi, không triển khai mới.
 
 ## 4. 6PE: IPv6 Qua Core MPLS IPv4
+
+[![6PE chở IPv6 qua lõi MPLS IPv4](/assets/img/diagrams/v6-6pe.svg)](/assets/img/diagrams/v6-6pe.svg)
 
 Core và P router giữ nguyên IPv4. Chỉ PE chạy dual stack, trao đổi route IPv6 bằng iBGP **kèm label**. Gói IPv6 đi trong LSP IPv4 với hai label.
 
@@ -122,3 +126,14 @@ interface GigabitEthernet0/1
 4. Không giữ trạng thái ở nhà mạng, mỗi thuê bao có dải port tính trước.
 
 </details>
+## Thêm: 6rd Và DS-Lite
+
+| | 6rd (RFC 5969) | DS-Lite (RFC 6333) |
+| --- | --- | --- |
+| Lõi nhà mạng | IPv4 | IPv6 |
+| Khách dùng được | IPv6 qua lõi IPv4 | IPv4 qua lõi IPv6 |
+| Cách làm | Prefix IPv6 của khách **tính ra từ địa chỉ IPv4** của CE, bọc IPv6 trong IPv4 | CE (**B4**) bọc IPv4 trong IPv6 tới **AFTR**, AFTR làm NAT44 tập trung |
+| Trạng thái ở nhà mạng | Border relay không giữ trạng thái | AFTR giữ bảng NAT |
+
+6rd khác 6to4 ở chỗ dùng **prefix của chính nhà mạng** thay cho `2002::/16`, nên đường về do nhà mạng kiểm soát. Với DS-Lite, nhiều khách trùng địa chỉ riêng vẫn phân biệt được vì AFTR ghi thêm địa chỉ IPv6 của B4 vào bảng NAT.
+

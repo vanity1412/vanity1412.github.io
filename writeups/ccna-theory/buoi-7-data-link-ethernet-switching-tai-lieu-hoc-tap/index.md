@@ -43,6 +43,8 @@ Học switching thì tập trung vào phân lớp MAC, vì switch lớp 2 quyế
 
 ## Cấu trúc Ethernet frame
 
+[![Cấu trúc Ethernet II frame và 802.1Q](/assets/img/diagrams/ccna07-ethernet-frame.svg)](/assets/img/diagrams/ccna07-ethernet-frame.svg)
+
 | Trường | Độ dài | Ý nghĩa |
 | --- | --- | --- |
 | Preamble + SFD | 7 + 1 byte | Đồng bộ và báo bắt đầu frame, không tính vào kích thước frame |
@@ -75,6 +77,8 @@ Mạng switch full duplex ngày nay không còn va chạm, nhưng con số 64 v�
 Xem MAC máy bạn: `ipconfig /all` trên Windows, `ip link` trên Linux.
 
 ## Switch học và chuyển frame
+
+[![Switch học địa chỉ MAC rồi flood hoặc chuyển đúng cổng](/assets/img/diagrams/ccna07-switch-hoc-mac.svg)](/assets/img/diagrams/ccna07-switch-hoc-mac.svg)
 
 Switch có một **MAC address table** ghi "MAC này nằm sau cổng nào". Khi một frame đến:
 

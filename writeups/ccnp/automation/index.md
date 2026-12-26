@@ -148,6 +148,8 @@ Chạy thử bằng `ansible-playbook ntp.yml --check --diff` để xem sẽ đ�
 
 ## 5. NETCONF, RESTCONF Và gNMI
 
+[![NETCONF, RESTCONF và gNMI cùng dựa trên mô hình YANG](/assets/img/diagrams/auto-api.svg)](/assets/img/diagrams/auto-api.svg)
+
 | | NETCONF | RESTCONF | gNMI |
 | --- | --- | --- | --- |
 | Truyền qua | SSH 830 | HTTPS 443 | gRPC |
@@ -278,6 +280,8 @@ telemetry ietf subscription 101
 **NetFlow/IPFIX** cho biết ai nói chuyện với ai. Bảy trường xác định một flow: IP nguồn, IP đích, port nguồn, port đích, giao thức, ToS, interface vào. Flow chỉ có một chiều, nên một phiên TCP là hai flow. **Syslog** cho biết sự kiện.
 
 ## 7. NSO: Quản Lý Cả Mạng Như Một Thiết Bị
+
+[![NSO quản lý thiết bị qua NED và giữ bản sao cấu hình](/assets/img/diagrams/auto-nso.svg)](/assets/img/diagrams/auto-nso.svg)
 
 Script và Ansible làm việc với từng router. **Cisco NSO** nhìn theo **dịch vụ**.
 

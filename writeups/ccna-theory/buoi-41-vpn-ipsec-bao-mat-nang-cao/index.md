@@ -18,6 +18,10 @@ Học xong, bạn sẽ:
 
 ## Phần 1: VPN IPsec
 
+[![Đàm phán IPsec qua IKE](/assets/img/diagrams/ccna41-ike.svg)](/assets/img/diagrams/ccna41-ike.svg)
+
+[![Gói IPsec ESP ở transport mode và tunnel mode](/assets/img/diagrams/ccna41-esp.svg)](/assets/img/diagrams/ccna41-esp.svg)
+
 ### VPN phải bảo đảm bốn điều
 
 | Yêu cầu | Câu hỏi | Làm bằng |

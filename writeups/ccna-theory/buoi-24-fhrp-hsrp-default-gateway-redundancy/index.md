@@ -19,6 +19,8 @@ Nguồn bài giảng: [video Buổi 24 trên YouTube](https://www.youtube.com/wa
 
 ## FHRP
 
+[![So sánh HSRP, VRRP và GLBP](/assets/img/diagrams/ccna24-fhrp.svg)](/assets/img/diagrams/ccna24-fhrp.svg)
+
 **First Hop Redundancy Protocol** là nhóm giao thức dự phòng cho chặng đầu tiên của client. Ý tưởng: nhiều router thật giả làm **một router ảo**. PC trỏ gateway vào địa chỉ ảo và không cần biết router thật nào đang phục vụ. Giống số hotline: gọi một số, ai trực thì người đó nghe.
 
 | Giao thức | Nguồn | Cách chia việc |
@@ -28,6 +30,8 @@ Nguồn bài giảng: [video Buổi 24 trên YouTube](https://www.youtube.com/wa
 | GLBP | Cisco | Chia tải giữa nhiều router |
 
 ## HSRP
+
+[![HSRP với một gateway ảo dùng chung](/assets/img/diagrams/ccna24-hsrp.svg)](/assets/img/diagrams/ccna24-hsrp.svg)
 
 | Khái niệm | Ý nghĩa |
 | --- | --- |

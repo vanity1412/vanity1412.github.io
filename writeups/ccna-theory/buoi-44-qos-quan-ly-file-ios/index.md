@@ -18,6 +18,10 @@ Học xong, bạn sẽ:
 
 ## Phần 1: QoS
 
+[![Trình tự xử lý QoS trên một thiết bị](/assets/img/diagrams/ccna44-qos.svg)](/assets/img/diagrams/ccna44-qos.svg)
+
+[![Giá trị DSCP hay gặp](/assets/img/diagrams/ccna44-dscp.svg)](/assets/img/diagrams/ccna44-dscp.svg)
+
 ### QoS không tạo thêm băng thông
 
 Đường WAN 100 Mbps. Ai đó tải bộ cài 5 GB, đúng lúc giám đốc đang gọi video. Gói tin của cả hai dồn vào cùng một hàng đợi, và mặc định router xử lý kiểu **ai đến trước phục vụ trước**.

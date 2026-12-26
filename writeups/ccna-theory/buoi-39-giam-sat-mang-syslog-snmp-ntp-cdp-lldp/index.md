@@ -29,6 +29,8 @@ Học xong, bạn sẽ:
 
 ## NTP: chỉnh giờ trước đã
 
+[![Phân cấp stratum của NTP](/assets/img/diagrams/ccna39-ntp.svg)](/assets/img/diagrams/ccna39-ntp.svg)
+
 Router ghi cổng rớt lúc 02:03. Switch ghi mất kết nối lúc 01:47. Cái nào xảy ra trước, cái nào là nguyên nhân? Nếu đồng hồ hai máy lệch nhau 20 phút thì hai dòng log đó gần như vô dụng.
 
 **NTP** (Network Time Protocol, UDP 123) cho mọi thiết bị lấy giờ từ một nguồn chung. Khoảng cách tới nguồn chuẩn đo bằng **stratum**:
@@ -62,6 +64,8 @@ show ntp associations
 Trong `show ntp associations`, dấu `*` đứng đầu dòng nghĩa là "đang đồng bộ với nguồn này". Vừa cấu hình xong mà chưa thấy `*` thì chờ thêm: NTP cần nhiều lần trao đổi mới tin một nguồn, thường mất vài phút.
 
 ## Syslog: nhật ký của thiết bị
+
+[![Tám mức severity của syslog](/assets/img/diagrams/ccna39-syslog.svg)](/assets/img/diagrams/ccna39-syslog.svg)
 
 Bạn đã thấy syslog nhiều lần rồi. Mỗi khi gõ `no shutdown`, dòng chữ nhảy ra giữa lúc bạn đang gõ chính là nó:
 
@@ -117,6 +121,8 @@ line console 0
 `logging synchronous` giữ cho dòng lệnh bạn đang gõ dở không bị log chen ngang. Xem lại bằng `show logging`.
 
 ## SNMP: hỏi thăm sức khỏe
+
+[![SNMP get, set và trap](/assets/img/diagrams/ccna39-snmp.svg)](/assets/img/diagrams/ccna39-snmp.svg)
 
 Syslog chỉ nói khi có chuyện. Muốn vẽ biểu đồ băng thông cả tháng, bạn phải chủ động hỏi đều đặn. Đó là việc của **SNMP**.
 

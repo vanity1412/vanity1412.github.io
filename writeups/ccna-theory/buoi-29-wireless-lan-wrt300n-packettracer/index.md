@@ -70,6 +70,8 @@ Passphrase `123456789` chỉ để lab. Mạng thật cần chuỗi dài, khó �
 
 ## Kịch bản 2: WRT300N làm wireless router
 
+[![WRT300N làm wireless router có NAT và DHCP](/assets/img/diagrams/ccna29-wireless-router.svg)](/assets/img/diagrams/ccna29-wireless-router.svg)
+
 WRT300N định tuyến và NAT, tạo mạng Wi-Fi riêng.
 
 ```text

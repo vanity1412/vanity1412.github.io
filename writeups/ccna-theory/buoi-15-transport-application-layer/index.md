@@ -29,6 +29,8 @@ IP đưa gói đến đúng **máy**. Transport layer đưa dữ liệu đến �
 
 ## TCP và UDP
 
+[![So sánh TCP và UDP](/assets/img/diagrams/ccna15-tcp-udp.svg)](/assets/img/diagrams/ccna15-tcp-udp.svg)
+
 TCP như gửi bảo đảm có ký nhận. UDP như thả bưu thiếp vào hòm.
 
 | | TCP | UDP |
@@ -81,6 +83,8 @@ Mở web HTTPS, máy bạn chọn port nguồn tạm, ví dụ 51524, và gửi 
 
 ## Bắt tay ba bước
 
+[![Bắt tay ba bước của TCP](/assets/img/diagrams/ccna15-bat-tay.svg)](/assets/img/diagrams/ccna15-bat-tay.svg)
+
 | Bước | Ai gửi | Cờ | Nghĩa |
 | --- | --- | --- | --- |
 | 1 | Client → Server | SYN | "Tôi muốn nói chuyện, số bắt đầu của tôi là x" |
@@ -111,6 +115,8 @@ Client gửi ba mảnh, mỗi mảnh 100 byte, bắt đầu từ số 1:
 ACK luôn mang nghĩa "tôi đang chờ byte này". Server nhận được mảnh ba nhưng vẫn đòi 101, và client hiểu ngay mảnh nào thiếu. Khi lỗ hổng được vá, một ACK 301 xác nhận cả hai mảnh cùng lúc.
 
 ## Đóng kết nối
+
+[![Đóng kết nối TCP bằng bốn bước](/assets/img/diagrams/ccna15-dong-ket-noi.svg)](/assets/img/diagrams/ccna15-dong-ket-noi.svg)
 
 Mỗi chiều đóng riêng, thường thành bốn bước: FIN → ACK, rồi FIN → ACK từ phía kia. Đóng có kiểm soát để dữ liệu còn trên đường không bị mất. Cờ **RST** thì cắt ngay, hay gặp khi bạn gõ vào port không có dịch vụ nào nghe.
 

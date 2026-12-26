@@ -78,6 +78,8 @@ Tháng sau Lan chuyển công ty. Quản trị viên khóa **một** tài khoả
 
 ## RADIUS và TACACS+
 
+[![So sánh RADIUS và TACACS+](/assets/img/diagrams/ccna26-radius-tacacs.svg)](/assets/img/diagrams/ccna26-radius-tacacs.svg)
+
 Thay vì mỗi thiết bị tự giữ tài khoản, chúng hỏi một **AAA server**.
 
 | | RADIUS | TACACS+ |
@@ -135,6 +137,8 @@ aaa accounting exec default start-stop group tacacs+
 Ba dòng cuối đúng là ba chữ A: ai được vào, được quyền gì, và ghi lại giờ vào giờ ra. Trong Packet Tracer, nhớ chọn loại **Tacacs** cho client ở **Services → AAA** của Server.
 
 ## 802.1X
+
+[![Ba vai trò trong 802.1X](/assets/img/diagrams/ccna26-8021x.svg)](/assets/img/diagrams/ccna26-8021x.svg)
 
 Xác thực **trước khi** cổng được dùng. Ba vai:
 

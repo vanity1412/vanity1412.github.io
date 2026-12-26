@@ -63,6 +63,8 @@ Trong Packet Tracer:
 
 ## Các chế độ lệnh
 
+[![Các chế độ lệnh của Cisco IOS và lệnh chuyển qua lại](/assets/img/diagrams/ccna02-che-do-ios.svg)](/assets/img/diagrams/ccna02-che-do-ios.svg)
+
 IOS chia CLI thành nhiều tầng quyền. Mỗi chế độ chỉ nhận một nhóm lệnh, nên gõ đúng lệnh ở sai chế độ vẫn báo lỗi. Hãy nhìn dấu nhắc để biết mình đang ở đâu.
 
 Hình dung như một tòa nhà: sảnh ai cũng vào được, phòng điều hành cần chìa khóa, và muốn sửa thứ gì thì phải vào đúng phòng chứa nó.
@@ -186,6 +188,8 @@ end
 `ip default-gateway` cần thiết khi bạn quản trị switch từ một mạng khác.
 
 ## Lưu cấu hình
+
+[![Các loại bộ nhớ trên thiết bị Cisco và lệnh chép cấu hình](/assets/img/diagrams/ccna02-bo-nho.svg)](/assets/img/diagrams/ccna02-bo-nho.svg)
 
 IOS giữ cấu hình ở hai nơi:
 

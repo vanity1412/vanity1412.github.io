@@ -82,6 +82,10 @@ Nhờ mỗi VLAN một cây, bạn có thể cho S1 làm root của VLAN 10, S2 
 
 ## EtherChannel
 
+[![EtherChannel gộp nhiều link vật lý thành một link logic](/assets/img/diagrams/ccna22-etherchannel.svg)](/assets/img/diagrams/ccna22-etherchannel.svg)
+
+[![Các mode EtherChannel: tổ hợp nào lên được](/assets/img/diagrams/ccna22-lacp-pagp.svg)](/assets/img/diagrams/ccna22-lacp-pagp.svg)
+
 Gộp 2 đến 8 link vật lý thành một **Port-Channel**. STP coi nó là một link, nên không chặn từng sợi. Được thêm băng thông và dự phòng: đứt một sợi, các sợi còn lại vẫn chạy.
 
 Hiểu nhầm phổ biến nhất: gộp bốn sợi 1 Gbps thì chép file sẽ nhanh 4 Gbps. **Không.** Hãy nghĩ đến bốn quầy thu ngân: siêu thị phục vụ được nhiều khách hơn, nhưng riêng bạn vẫn chỉ đứng ở một quầy.

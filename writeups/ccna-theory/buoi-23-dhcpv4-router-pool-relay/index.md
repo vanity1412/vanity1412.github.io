@@ -31,6 +31,8 @@ Nguồn bài giảng: [video Buổi 23 trên YouTube](https://www.youtube.com/wa
 
 ## DORA
 
+[![Bốn bản tin DHCP DORA](/assets/img/diagrams/ccna23-dora.svg)](/assets/img/diagrams/ccna23-dora.svg)
+
 | Bước | Bản tin | Hướng | Nội dung |
 | --- | --- | --- | --- |
 | 1 | **D**iscover | Client → broadcast | Có DHCP server nào không? |
@@ -123,6 +125,8 @@ ip dhcp pool VLAN4
 Cổng switch nối router phải là **trunk**.
 
 ## Server tập trung và relay
+
+[![DHCP relay với ip helper-address](/assets/img/diagrams/ccna23-relay.svg)](/assets/img/diagrams/ccna23-relay.svg)
 
 Đưa DHCP server sang mạng riêng, ví dụ `10.0.0.254`. Broadcast không qua router, nên trên **mỗi cổng gateway phía client**:
 

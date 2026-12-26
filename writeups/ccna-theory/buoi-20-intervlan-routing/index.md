@@ -63,6 +63,8 @@ PC ở VLAN nào dùng gateway là IP cổng router của VLAN đó. Ba VLAN c�
 
 ## Cách 2: Router-on-a-stick
 
+[![Router-on-a-stick với hai subinterface](/assets/img/diagrams/ccna20-roas.svg)](/assets/img/diagrams/ccna20-roas.svg)
+
 Một đường **trunk** lên router, router chia cổng vật lý thành các **subinterface**.
 
 Trên switch:
@@ -94,6 +96,8 @@ Cần nhớ:
 - Cổng trunk phía switch phải đặt cứng: router không thương lượng DTP.
 
 ## Cách 3: Switch layer 3 với SVI
+
+[![Switch layer 3 định tuyến giữa các SVI](/assets/img/diagrams/ccna20-svi.svg)](/assets/img/diagrams/ccna20-svi.svg)
 
 Switch tự định tuyến bằng phần cứng, mỗi VLAN một SVI làm gateway.
 

@@ -25,6 +25,8 @@ Khi người dùng báo "mất mạng", hỏi bốn câu theo thứ tự, câu n
 
 ## 2. Trạng thái cổng
 
+[![Đọc dòng trạng thái của show interfaces](/assets/img/diagrams/ccna45-interface-status.svg)](/assets/img/diagrams/ccna45-interface-status.svg)
+
 `show interfaces` và `show ip interface brief` cho hai cột: lớp 1 và giao thức lớp 2.
 
 | Trạng thái | Thường là |

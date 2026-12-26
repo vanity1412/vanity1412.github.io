@@ -70,6 +70,8 @@ ping vrf CUST-A 10.1.1.2
 
 ## 4. DMVPN
 
+[![DMVPN hub và spoke với tunnel spoke-to-spoke động](/assets/img/diagrams/ent-dmvpn.svg)](/assets/img/diagrams/ent-dmvpn.svg)
+
 Hub-and-spoke nhưng spoke nói thẳng với nhau được.
 
 | Thành phần | Việc |

@@ -31,6 +31,8 @@ Nguồn bài giảng: [video Buổi 13 trên YouTube](https://www.youtube.com/wa
 
 ## Cấu trúc và rút gọn
 
+[![Cấu trúc địa chỉ IPv6 global unicast và cách rút gọn](/assets/img/diagrams/ccna13-cau-truc-ipv6.svg)](/assets/img/diagrams/ccna13-cau-truc-ipv6.svg)
+
 Tám **hextet**, mỗi hextet 16 bit, không phân biệt hoa thường:
 
 ```text
@@ -90,6 +92,8 @@ LAN gần như luôn dùng `/64`, vì SLAAC yêu cầu như vậy. Chia subnet I
 
 ## Interface ID từ đâu ra: EUI-64
 
+[![Các bước tạo interface ID theo EUI-64](/assets/img/diagrams/ccna13-eui64.svg)](/assets/img/diagrams/ccna13-eui64.svg)
+
 Từ MAC `001A.2B3C.4D5E`:
 
 1. Chẻ đôi và chèn `FFFE` vào giữa: `001A:2BFF:FE3C:4D5E`.
@@ -98,6 +102,8 @@ Từ MAC `001A.2B3C.4D5E`:
 Kết quả: `021A:2BFF:FE3C:4D5E`. Thấy `FF:FE` ở giữa là dấu hiệu EUI-64. Vì cách này lộ MAC, nhiều hệ điều hành dùng interface ID **ngẫu nhiên**.
 
 ## Máy nhận địa chỉ bằng cách nào?
+
+[![Ba cách host nhận địa chỉ IPv6 theo cờ trong RA](/assets/img/diagrams/ccna13-slaac-dhcpv6.svg)](/assets/img/diagrams/ccna13-slaac-dhcpv6.svg)
 
 | Cách | Lấy địa chỉ từ | Lấy thông tin khác (DNS…) |
 | --- | --- | --- |

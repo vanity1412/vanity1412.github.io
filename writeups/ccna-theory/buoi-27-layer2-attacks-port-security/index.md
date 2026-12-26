@@ -40,6 +40,8 @@ Không có mật khẩu nào bị phá. Switch chỉ làm đúng thiết kế c�
 
 ## VLAN hopping
 
+[![Tấn công double tagging](/assets/img/diagrams/ccna27-vlan-hopping.svg)](/assets/img/diagrams/ccna27-vlan-hopping.svg)
+
 Đưa traffic sang VLAN khác mà không qua router.
 
 | Dạng | Cách làm |
@@ -50,6 +52,8 @@ Không có mật khẩu nào bị phá. Switch chỉ làm đúng thiết kế c�
 Phòng: cổng người dùng đặt `mode access`, trunk cấu hình tay kèm `nonegotiate`, native VLAN là VLAN không dùng, không cho người dùng ở VLAN 1.
 
 ## Tấn công DHCP
+
+[![DHCP server giả mạo trên mạng LAN](/assets/img/diagrams/ccna27-rogue-dhcp.svg)](/assets/img/diagrams/ccna27-rogue-dhcp.svg)
 
 | Tấn công | Cách làm |
 | --- | --- |
@@ -77,6 +81,8 @@ Ngoài ra còn tấn công STP (gửi BPDU để giành làm root) và giả m�
 Các giao thức này ra đời khi mọi người trong LAN đều quen nhau. Mỗi biện pháp phòng thủ bạn học ở đây và ở Buổi 28 chính là thêm một câu "chứng minh đi" vào một dòng trong bảng.
 
 ## Port security
+
+[![Ba chế độ vi phạm của port security](/assets/img/diagrams/ccna27-violation.svg)](/assets/img/diagrams/ccna27-violation.svg)
 
 | Khái niệm | Nghĩa |
 | --- | --- |

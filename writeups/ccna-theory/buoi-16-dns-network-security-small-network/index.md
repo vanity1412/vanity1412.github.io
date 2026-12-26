@@ -20,6 +20,8 @@ Nguồn bài giảng: [video Buổi 16 trên YouTube](https://www.youtube.com/wa
 
 ## DNS
 
+[![Quá trình phân giải tên miền](/assets/img/diagrams/ccna16-dns.svg)](/assets/img/diagrams/ccna16-dns.svg)
+
 **DNS** (Domain Name System) ánh xạ tên miền sang địa chỉ IP, như danh bạ điện thoại. Gõ tên miền vào trình duyệt thì gần như luôn có bước phân giải DNS trước; gõ thẳng IP thì không cần.
 
 Đường đi của một câu hỏi: máy bạn xem cache → hỏi DNS server được cấu hình (resolver) → resolver hỏi tiếp **root** → **TLD** (`.vn`, `.com`) → server **authoritative** của tên miền → trả IP về, kèm thời gian được lưu cache (**TTL**).
@@ -81,6 +83,8 @@ Tình huống giả định, ghép từ những lỗi rất thường gặp:
 Không bước nào cần kỹ thuật cao siêu. Và chỉ cần chặn được **một** bước là câu chuyện kết thúc khác hẳn: đổi mật khẩu, tách VLAN, hoặc có bản backup ngoài mạng. Phòng thủ nhiều lớp chính là ý này.
 
 ## Phòng thủ theo chiều sâu
+
+[![Phòng thủ nhiều lớp từ Internet vào máy trạm](/assets/img/diagrams/ccna16-phong-thu.svg)](/assets/img/diagrams/ccna16-phong-thu.svg)
 
 Không lớp nào đủ một mình, nên xếp nhiều lớp:
 

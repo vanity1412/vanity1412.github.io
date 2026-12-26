@@ -25,6 +25,8 @@ Các switch cùng region phải giống **tên, revision và bảng VLAN-instanc
 
 ## 2. SPAN, RSPAN, ERSPAN
 
+[![SPAN, RSPAN và ERSPAN](/assets/img/diagrams/ent-span.svg)](/assets/img/diagrams/ent-span.svg)
+
 | Loại | Chép traffic tới |
 | --- | --- |
 | SPAN | Cổng trên cùng switch |
@@ -88,6 +90,8 @@ event manager applet IF-DOWN
 NTP đủ cho log, sai số cỡ mili giây. **PTP** (IEEE 1588) đóng dấu thời gian bằng phần cứng, chính xác dưới micro giây, dùng cho viễn thông và công nghiệp.
 
 ## 7. AAA Và CoPP
+
+Bản đầy đủ có cấu hình: [đọc bài riêng](/writeups/ccnp/bao-mat-control-plane/).
 
 ```text
 aaa new-model

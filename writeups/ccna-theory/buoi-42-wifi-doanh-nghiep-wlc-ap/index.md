@@ -20,6 +20,8 @@ Học xong, bạn sẽ:
 
 ## Sóng: chọn kênh cho đúng
 
+[![Kênh không chồng lấn ở các băng tần Wi-Fi](/assets/img/diagrams/ccna42-kenh.svg)](/assets/img/diagrams/ccna42-kenh.svg)
+
 ### Vì sao 2,4 GHz chỉ có ba kênh dùng được?
 
 Các kênh 2,4 GHz cách nhau 5 MHz, nhưng mỗi kênh phát rộng khoảng 20 MHz. Giống những chiếc xe tải rộng bốn làn chạy trên đường kẻ vạch từng làn: muốn không quệt nhau phải cách nhau năm làn. Vì vậy chỉ có **1, 6, 11**.
@@ -115,6 +117,8 @@ Vì sao có FlexConnect? Chi nhánh Cần Thơ in một trang ra máy in cách b
 
 ## WLC nối vào mạng thế nào
 
+[![AP lightweight nối WLC bằng đường hầm CAPWAP](/assets/img/diagrams/ccna42-capwap.svg)](/assets/img/diagrams/ccna42-capwap.svg)
+
 Cổng vật lý trên WLC:
 
 | Cổng | Dùng để |
@@ -197,6 +201,8 @@ Ví dụ: SSID `NhanVien`, VLAN 20, WPA2-PSK.
 Bấm **Apply**, sau đó **Save Configuration**.
 
 ## WPA, WPA2, WPA3
+
+[![Bắt tay bốn bước của WPA2](/assets/img/diagrams/ccna42-4way.svg)](/assets/img/diagrams/ccna42-4way.svg)
 
 | | WPA | WPA2 | WPA3 |
 | --- | --- | --- | --- |

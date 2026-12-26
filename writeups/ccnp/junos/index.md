@@ -81,6 +81,8 @@ set system services netconf ssh
 
 ## 3. Commit: Phần Quan Trọng Nhất
 
+[![Vòng đời cấu hình candidate và active trên Junos](/assets/img/diagrams/junos-commit.svg)](/assets/img/diagrams/junos-commit.svg)
+
 ```text
 configure        ->  tạo candidate, chép từ active
 set / delete     ->  chỉ sửa candidate, mạng chưa đổi
@@ -162,6 +164,8 @@ Với `authentication-order [ radius tacplus password ]`, Junos thử lần lư�
 - Không server nào trả lời: Junos vẫn thử user cục bộ, để bạn không bị khóa ngoài.
 
 ## 5. Bảng Định Tuyến
+
+[![Các bảng định tuyến chính của Junos](/assets/img/diagrams/junos-tables.svg)](/assets/img/diagrams/junos-tables.svg)
 
 | Bảng | Chứa |
 | --- | --- |

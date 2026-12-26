@@ -33,10 +33,29 @@ Phần tiếp theo sau [CCNA](/writeups/ccna-theory/). Mỗi chủ đề có lý
 | 12 | [Network Automation](/writeups/ccnp/automation/) | YANG, NETCONF, telemetry, NSO |
 | 13 | [Junos cho người quen Cisco](/writeups/ccnp/junos/) | Commit, policy, filter, dựng PE |
 | 14 | [Chuyển đổi sang IPv6](/writeups/ccnp/ipv6-chuyen-doi/) | Tunnel, 6PE, NAT64, MAP-T |
+| 15 | [Bảo mật BGP](/writeups/ccnp/bgp-bao-mat/) | TTL security, max-prefix, RPKI, RTBH, Flowspec |
+| 16 | [Carrier Ethernet](/writeups/ccnp/carrier-ethernet/) | EVC, service instance, CFM, REP, G.8032 |
+| 17 | [Bảo vệ control plane](/writeups/ccnp/bao-mat-control-plane/) | CoPP, LPTS, uRPF, iACL |
+| 18 | [Truyền dẫn và truy nhập](/writeups/ccnp/truyen-dan-truy-nhap/) | SDH, DWDM, OTN, xPON, RAN 4G/5G, NFV |
+| 19 | [Routing policy](/writeups/ccnp/routing-policy/) | Prefix list, regex, community, route map, RPL |
+| 20 | [Hội tụ nhanh](/writeups/ccnp/hoi-tu-nhanh/) | BFD, LFA, BGP PIC, NSF, NSR |
+| 21 | [LDP nâng cao và MPLS OAM](/writeups/ccnp/ldp-nang-cao/) | IGP sync, session protection, LSP ping |
+| 22 | [SR-TE nâng cao](/writeups/ccnp/sr-te-nang-cao/) | Chuyển từ LDP, TI-LFA, ODN, PCE |
+| 23 | [L3VPN nâng cao](/writeups/ccnp/l3vpn-nang-cao/) | Extranet, Inter-AS, CSC, Unified MPLS |
+| 24 | [Multicast nâng cao](/writeups/ccnp/multicast-nang-cao/) | RP, BiDir, SSM, MSDP |
+| 25 | [QoS nâng cao](/writeups/ccnp/qos-nang-cao/) | MQC, LLQ, shaping, MPLS QoS, DS-TE, CBTS |
+| 26 | [Xử lý sự cố định tuyến](/writeups/ccnp/xu-ly-su-co-dinh-tuyen/) | State OSPF, IS-IS, multipath, dampening |
+| 27 | [Giám sát mạng](/writeups/ccnp/giam-sat-mang/) | SNMP, NetFlow, NETCONF, RESTCONF, telemetry |
+| 28 | [MPLS-TE nâng cao](/writeups/ccnp/mpls-te-nang-cao/) | TED, RSVP, CSPF, autoroute, FRR |
+| 29 | [EVPN nâng cao](/writeups/ccnp/evpn-nang-cao/) | Multihoming, DF, mass withdraw, IRB |
 
 ## Phần Enterprise (ENCOR, ENARSI)
 
 - [Kiến trúc: SD-WAN, SD-Access, LISP, VXLAN](/writeups/ccnp/ent-kien-truc/)
+- [Layer 2: trunk, EtherChannel, RSTP, MST](/writeups/ccnp/ent-layer2/)
+- [CEF, TCAM, StackWise, vPC, bảo mật IPv6](/writeups/ccnp/ent-chuyen-mach/)
+- [Phương pháp xử lý sự cố (TSHOOT, ENARSI)](/writeups/ccnp/ent-xu-ly-su-co/)
+- [FHRP, NAT, tunnel IPsec, AAA, CoPP](/writeups/ccnp/ent-dich-vu-bao-mat/)
 - [EIGRP đầy đủ](/writeups/ccnp/eigrp/) và [lab EIGRP](/writeups/ccnp/eigrp-lab/)
 - [Lab OSPF](/writeups/ccnp/ospf-lab/)
 - [Redistribution, AD, PBR, IP SLA](/writeups/ccnp/redistribution-path-control/) và [lab](/writeups/ccnp/redistribution-lab/)
@@ -49,6 +68,11 @@ Phần tiếp theo sau [CCNA](/writeups/ccna-theory/). Mỗi chủ đề có lý
 
 - [Lab MPLS L3VPN](/writeups/ccnp/lab-mpls-l3vpn/): hai khách hàng trùng địa chỉ, xem hai lớp label trong capture
 - [Câu hỏi ôn MPLS và L3VPN](/writeups/ccnp/on-tap-mpls/)
+- [Mười lab thử thách SP](/writeups/ccnp/lab-thu-thach-sp/): một topology chung, có tiêu chí đạt và đáp án
+- [Thư viện lab và repo trên GitHub](/writeups/ccnp/thu-vien-lab/)
+- [Blog và tài liệu đọc thêm](/writeups/ccnp/nguon-doc/)
+- [Bộ bài tập SP đủ dạng](/writeups/ccnp/bai-tap-sp/): trắc nghiệm, ghép cặp, đọc output, viết cấu hình
+- [Bộ bài tập Enterprise đủ dạng](/writeups/ccnp/bai-tap-enterprise/)
 
 ## Thi Và Tài Liệu
 

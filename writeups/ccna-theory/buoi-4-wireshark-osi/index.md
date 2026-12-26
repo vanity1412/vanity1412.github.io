@@ -69,6 +69,8 @@ Mẹo nhớ từ dưới lên bằng tiếng Anh: *Please Do Not Throw Sausage P
 
 ## Encapsulation: gói lồng trong gói
 
+[![Đóng gói dữ liệu qua từng tầng](/assets/img/diagrams/ccna04-encapsulation.svg)](/assets/img/diagrams/ccna04-encapsulation.svg)
+
 Khi gửi, dữ liệu đi từ tầng trên xuống, mỗi tầng bọc thêm một lớp thông tin, giống thư bỏ vào phong bì, phong bì bỏ vào thùng, thùng dán phiếu vận chuyển.
 
 | Tầng | Tên khối dữ liệu (PDU) | Được thêm vào |
@@ -82,6 +84,8 @@ Khi gửi, dữ liệu đi từ tầng trên xuống, mỗi tầng bọc thêm m
 Bên nhận làm ngược lại, mở từng lớp một. Việc đó gọi là **de-encapsulation**.
 
 ## Đời sống của một gói tin: IP và MAC
+
+[![IP giữ nguyên từ đầu đến cuối, MAC đổi ở mỗi chặng](/assets/img/diagrams/ccna04-ip-va-mac.svg)](/assets/img/diagrams/ccna04-ip-va-mac.svg)
 
 PC `192.168.1.2` gửi dữ liệu tới server `172.16.1.10`, giữa đường có một router.
 

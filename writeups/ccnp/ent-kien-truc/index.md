@@ -19,6 +19,8 @@ Tính sẵn sàng đến từ đường dự phòng, gateway dự phòng (HSRP, 
 
 ## 2. Catalyst SD-WAN
 
+[![Bốn thành phần của Catalyst SD-WAN](/assets/img/diagrams/ent-sdwan.svg)](/assets/img/diagrams/ent-sdwan.svg)
+
 | Thành phần | Tên cũ | Việc | Mặt phẳng |
 | --- | --- | --- | --- |
 | SD-WAN Manager | vManage | Giao diện, template, giám sát | Management |
@@ -64,6 +66,8 @@ Tách địa chỉ thành **EID** (máy là ai) và **RLOC** (đang ở sau rout
 Router chỉ hỏi khi cần (**pull**), thay vì được đẩy toàn bộ bảng như BGP.
 
 ## 5. VXLAN
+
+[![Đóng gói VXLAN](/assets/img/diagrams/ent-vxlan.svg)](/assets/img/diagrams/ent-vxlan.svg)
 
 Bọc frame lớp 2 trong UDP (cổng **4789**) để kéo VLAN qua mạng IP. **VNI** 24 bit cho khoảng 16 triệu segment, so với 4094 VLAN. Đầu bọc và mở là **VTEP**. Phần bọc thêm khoảng 50 byte, underlay cần tăng MTU.
 
